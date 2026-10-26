@@ -1,0 +1,31 @@
+{
+  "version": "0.2.5",
+  "execution_mode": "research_only",
+  "market_scope": [
+    "US",
+    "Europe"
+  ],
+  "capabilities": {
+    "workspace_config": "persistent_organization_scoped",
+    "daily_market_data": "adapter_implemented_credentials_and_entitlement_required",
+    "economic_news": "fed_ecb_rss_polling",
+    "speaker_context": "official_source_capture_and_explicit_ai_impact_analysis",
+    "strategy_catalog": "40_definitions_11_daily_observation_methods",
+    "monaco_dracula": "user_rules_required",
+    "technical_score": "descriptive_index_not_probability",
+    "native_ai_research": "durable_submission_provider_access_required",
+    "alpaca_mcp": "launcher_prepared_not_attached",
+    "alpha_vantage_mcp": "documented_not_connected",
+    "backtesting": "planned",
+    "intraday_streaming": "not_implemented",
+    "orders_and_funds": "not_available",
+    "news_impact_agent": "durable_research_with_accepted_critic_and_validated_materiality_score_provider_access_required",
+    "broker_accounts": "alpaca_trading212_read_only_adapters_implemented_user_credentials_and_account_entitlement_required",
+    "broker_onboarding": "encrypted_server_keys_explicit_manual_verification_and_rendered_guides",
+    "ibkr_accounts": "documented_gateway_or_oauth_connector_not_implemented",
+    "website_access": "admin_controlled_private_or_public_introduction_private_workspace_always_authenticated",
+    "strategy_teams": "persistent_per_strategy_coordinator_research_critic_choices_frozen_per_run",
+    "custom_rules": "complete_user_rule_forms_research_only_no_automated_evaluator",
+    "research_retry_delivery": "scoped_idempotency_key_retained_until_acknowledged_same_tab_reload_recovery"
+  }
+}

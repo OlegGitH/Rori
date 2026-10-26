@@ -1,0 +1,184 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"paro/internal/databaseconfig"
+	"strconv"
+	"time"
+)
+
+type environmentLookup func(string) string
+
+type startupConfig struct {
+	Mode           string
+	Environment    string
+	DatabaseURL    string
+	BootstrapToken string
+}
+
+func value(lookup environmentLookup, key, fallback string) string {
+	if configured := lookup(key); configured != "" {
+		return configured
+	}
+	return fallback
+}
+
+func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, error) {
+	if len(args) != 2 {
+		return startupConfig{}, errors.New("usage: jarvisd api|worker|migrate|reencrypt-credentials|health")
+	}
+	config := startupConfig{Mode: args[1], Environment: value(lookup, "JARVIS_ENV", "development"), DatabaseURL: lookup("DATABASE_URL")}
+	if (lookup("K_SERVICE") != "" || lookup("CLOUD_RUN_JOB") != "" || lookup("CLOUD_RUN_WORKER_POOL") != "") && lookup("JARVIS_ENV") != "production" {
+		return startupConfig{}, errors.New("managed Cloud Run services require explicit JARVIS_ENV=production")
+	}
+	if config.Environment != "development" && config.Environment != "test" && config.Environment != "production" {
+		return startupConfig{}, errors.New("JARVIS_ENV must be development, test or production")
+	}
+	switch config.Mode {
+	case "health":
+		return config, nil
+	case "api", "worker", "migrate", "reencrypt-credentials":
+	default:
+		return startupConfig{}, errors.New("unknown service mode")
+	}
+	if config.DatabaseURL == "" {
+		return startupConfig{}, errors.New("DATABASE_URL is required")
+	}
+	if config.Environment == "production" {
+		if err := databaseconfig.RequireVerifiedTLS(config.DatabaseURL); err != nil {
+			return startupConfig{}, err
+		}
+	}
+	if config.Mode == "api" {
+		token, err := loadBootstrapToken(config.Environment, lookup)
+		if err != nil {
+			return startupConfig{}, err
+		}
+		config.BootstrapToken = token
+	}
+	if err := validateManagedDependencies(config, lookup); err != nil {
+		return startupConfig{}, err
+	}
+	return config, nil
+}
+
+func loadBootstrapToken(environment string, lookup environmentLookup) (string, error) {
+	disabled, err := strconv.ParseBool(value(lookup, "JARVIS_DISABLE_BOOTSTRAP_TOKEN", "false"))
+	if err != nil {
+		return "", errors.New("JARVIS_DISABLE_BOOTSTRAP_TOKEN must be true or false")
+	}
+	allowShort, err := strconv.ParseBool(value(lookup, "JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN", "false"))
+	if err != nil {
+		return "", errors.New("JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN must be true or false")
+	}
+	token := lookup("JARVIS_API_TOKEN")
+	if disabled {
+		return "", nil
+	}
+	if environment == "production" {
+		return "", errors.New("JARVIS_API_TOKEN bootstrap authentication must be disabled in production")
+	}
+	if len(token) < 32 && !allowShort {
+		return "", errors.New("JARVIS_API_TOKEN must contain at least 32 characters")
+	}
+	if len(token) < 4 {
+		return "", errors.New("JARVIS_API_TOKEN must contain at least 4 characters in short-token mode")
+	}
+	return token, nil
+}
+
+func validateManagedDependencies(config startupConfig, lookup environmentLookup) error {
+	if config.Mode == "reencrypt-credentials" && lookup("JARVIS_KMS_KEY") == "" {
+		return errors.New("JARVIS_KMS_KEY is required to re-encrypt credentials")
+	}
+	if config.Environment != "production" || config.Mode == "migrate" {
+		return nil
+	}
+	if lookup("JARVIS_KMS_KEY") == "" {
+		return errors.New("JARVIS_KMS_KEY is required in production")
+	}
+	if config.Mode == "api" || config.Mode == "worker" {
+		endpoint, err := url.Parse(lookup("REDIS_URL"))
+		if err != nil || endpoint.Scheme != "rediss" || endpoint.Host == "" {
+			return errors.New("production Redis requires an explicit rediss URL")
+		}
+		password, hasPassword := endpoint.User.Password()
+		if !hasPassword || password == "" {
+			return errors.New("production Redis requires AUTH credentials supplied through the secret URL")
+		}
+		if lookup("REDIS_CA_CERT_FILE") == "" {
+			return errors.New("REDIS_CA_CERT_FILE is required for managed Redis in production")
+		}
+	}
+	if config.Mode == "worker" {
+		if lookup("REDIS_URL") == "" {
+			return errors.New("REDIS_URL is required in production")
+		}
+		return nil
+	}
+	if config.Mode != "api" {
+		return nil
+	}
+	required := []struct{ key, message string }{
+		{"WORKOS_ISSUER", "WORKOS_ISSUER and WORKOS_AUDIENCE are required in production"},
+		{"WORKOS_AUDIENCE", "WORKOS_ISSUER and WORKOS_AUDIENCE are required in production"},
+		{"WORKOS_JWKS_URL", "WORKOS_JWKS_URL is required in production"},
+		{"WORKOS_WEBHOOK_SECRET", "WORKOS_WEBHOOK_SECRET is required in production"},
+		{"WORKOS_API_KEY", "WORKOS_API_KEY is required in production"},
+		{"REDIS_URL", "REDIS_URL is required in production"},
+	}
+	for _, item := range required {
+		if lookup(item.key) == "" {
+			return errors.New(item.message)
+		}
+	}
+	return nil
+}
+
+func checkHealth(ctx context.Context, endpoint string, client *http.Client) error {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return err
+	}
+	if client == nil {
+		client = &http.Client{Timeout: 2 * time.Second}
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return fmt.Errorf("unhealthy: %d", response.StatusCode)
+	}
+	return nil
+}
+
+type providerEnvironment struct {
+	APIKey   string
+	Endpoint string
+}
+
+func providerFromEnvironment(name string, lookup environmentLookup) providerEnvironment {
+	if name == "openai" {
+		return providerEnvironment{APIKey: lookup("OPENAI_API_KEY"), Endpoint: value(lookup, "OPENAI_BASE_URL", "https://api.openai.com/v1/responses")}
+	}
+	variables := map[string][2]string{
+		"google-gemini": {"GEMINI_API_KEY", "GEMINI_BASE_URL"},
+		"anthropic":     {"ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"},
+		"perplexity":    {"PERPLEXITY_API_KEY", "PERPLEXITY_BASE_URL"},
+		"mistral":       {"MISTRAL_API_KEY", "MISTRAL_BASE_URL"},
+		"groq":          {"GROQ_API_KEY", "GROQ_BASE_URL"},
+		"openrouter":    {"OPENROUTER_API_KEY", "OPENROUTER_BASE_URL"},
+		"huggingface":   {"HF_TOKEN", "HUGGINGFACE_BASE_URL"},
+	}
+	keys, ok := variables[name]
+	if !ok {
+		return providerEnvironment{}
+	}
+	return providerEnvironment{APIKey: lookup(keys[0]), Endpoint: lookup(keys[1])}
+}

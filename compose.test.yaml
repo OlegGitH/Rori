@@ -1,0 +1,30 @@
+# Explicit opt-in loopback ports for host integration tests only.
+services:
+  postgres:
+    ports: !override ["127.0.0.1:${TEST_POSTGRES_PORT:-15432}:5432"]
+  temporal:
+    ports: !override ["127.0.0.1:${TEST_TEMPORAL_PORT:-17233}:7233"]
+  api:
+    ports: !override ["127.0.0.1:${TEST_API_PORT:-18080}:8080"]
+  console:
+    ports: !override ["127.0.0.1:${TEST_CONSOLE_PORT:-13000}:3000"]
+  mock-openai:
+    image: paro:0.2-integration
+    build:
+      context: .
+      target: integration-test
+    entrypoint: [/app/mockopenai]
+    environment:
+      MOCK_LISTEN: :8090
+      MOCK_DELAY: 2s
+    healthcheck:
+      test: [CMD, /app/mockopenai, health]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+  worker:
+    environment:
+      OPENAI_API_KEY: integration-test
+      OPENAI_BASE_URL: http://mock-openai:8090/v1/responses
+    depends_on:
+      mock-openai: {condition: service_healthy}

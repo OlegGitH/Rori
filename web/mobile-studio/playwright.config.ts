@@ -1,0 +1,2 @@
+import {defineConfig,devices} from "@playwright/test";
+export default defineConfig({testDir:"./tests/e2e",workers:1,timeout:60000,expect:{timeout:15000},webServer:{command:"node tests/e2e/fixture-server.mjs",url:"http://127.0.0.1:3702/login",reuseExistingServer:false,timeout:90000},use:{baseURL:"http://127.0.0.1:3702",...devices["Desktop Chrome"]},reporter:[["list"],["html",{outputFolder:process.env.STUDIO_REPORT_DIR??"../../artifacts/mobile-app-studio-20261020/browser-report",open:"never"}]]});

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="AlienBrain Idea Map — an interactive roadmap for fly-connectome NeuroAI research.">
+  <title>AlienBrain Idea Map · Fly-Brain NeuroAI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/data.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#idea-map">Skip to idea map</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AlienBrain home"><span class="brand-mark">AB</span><span><b>ALIENBRAIN</b><small>FLY-BRAIN NEUROAI</small></span></a>
+    <div class="system-state"><span class="pulse"></span><span>Idea workspace · v0.1.2</span><span class="divider"></span><span id="clock">UTC --:--:--</span></div>
+    <a class="control-link" href="http://127.0.0.1:3000/portfolio?project=ffbde33e9019959880cb364540a92eeb">Rori CONTROL PLANE ↗</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">PRJ-004 · INTERACTIVE RESEARCH ROADMAP</p>
+        <h1>From one reconstructed brain,<br><em>many possible futures.</em></h1>
+        <p class="lede">Explore how a fly connectome can learn, play, communicate, evolve, and reveal the construction rules of biological intelligence.</p>
+      </div>
+      <div class="hero-metrics" aria-label="Project metrics">
+        <div><strong id="idea-count">—</strong><span>research branches</span></div>
+        <div><strong id="active-count">—</strong><span>active experiments</span></div>
+        <div><strong id="impact-average">—</strong><span>mean impact · self-rated</span></div>
+      </div>
+    </section>
+
+    <section class="sync-panel" aria-label="Workspace storage">
+      <span class="sync-badge" id="workspace-badge">PRIVATE · LOADING</span>
+      <p id="workspace-status" role="status" aria-live="polite">Loading private server workspace…</p>
+      <div class="sync-actions">
+        <button id="retry-save" type="button" hidden>Retry save</button>
+        <button id="reload-workspace" type="button">Load latest server version</button>
+        <button id="migrate-legacy" type="button" hidden>Save legacy browser ideas to server</button>
+        <button id="copy-examples" type="button" hidden>Copy bundled examples to private workspace</button>
+      </div>
+      <p class="sync-help">Private ideas belong to your organization’s project. Browser legacy data is copied only when you choose to save it. Export preserves an unsaved draft.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Idea map controls">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search ideas, tags, outcomes…" autocomplete="off"></label>
+      <div class="filter-row" id="filters" role="group" aria-label="Filter ideas"></div>
+      <div class="view-actions">
+        <button class="segmented active" data-view="map" type="button">Map</button>
+        <button class="segmented" data-view="roadmap" type="button">Roadmap</button>
+        <button class="icon-button" id="export" type="button" title="Export JSON">Export</button>
+        <label class="icon-button file-button" title="Import JSON">Import<input id="import" type="file" accept="application/json"></label>
+        <button class="primary-button" id="add-idea" type="button">＋ Add idea</button>
+      </div>
+    </section>
+
+    <section class="workspace" id="idea-map" aria-label="Fly-brain idea network">
+      <aside class="map-aside">
+        <p class="aside-label">MAP SIGNALS</p>
+        <div id="status-legend" class="legend"></div>
+        <div class="aside-card"><span>Selected branch</span><strong id="selected-label">Core connectome</strong><p id="selected-summary">The biological origin from which every experiment branches.</p></div>
+        <div class="aside-card"><span>Visible scope</span><strong id="visible-count">15 ideas</strong><p>Filters change the analytical view without deleting project data.</p></div>
+      </aside>
+
+      <div class="map-shell">
+        <p id="workspace-empty" class="workspace-empty" hidden></p>
+        <div class="map-grid" aria-hidden="true"></div>
+        <div id="network" class="network">
+          <svg id="connections" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="edge" x1="0" x2="1"><stop stop-color="#33d6c4" stop-opacity=".55"/><stop offset="1" stop-color="#e5a34a" stop-opacity=".3"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="line-layer"></g></svg>
+          <button class="core-node" id="core-node" type="button" aria-label="Core Fly Connectome"><span class="orbit one"></span><span class="orbit two"></span><span class="fly-glyph" aria-hidden="true"><i class="wing left"></i><i class="wing right"></i><i class="body"></i></span><b>FLY CONNECTOME</b><small>CORE ORIGIN</small></button>
+          <div id="nodes"></div>
+        </div>
+        <div id="roadmap" class="roadmap" hidden></div>
+        <div class="map-footer"><span>Click any branch to inspect scientific value, impact, dependencies, and next action.</span><span id="result-count">15 / 15 visible</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="backdrop" id="backdrop" hidden></div>
+  <aside class="drawer" id="drawer" aria-labelledby="drawer-title" aria-hidden="true">
+    <header><div><p id="drawer-category" class="eyebrow"></p><h2 id="drawer-title">Idea details</h2></div><button id="close-drawer" class="close" type="button" aria-label="Close details">×</button></header>
+    <div id="drawer-content" class="drawer-content"></div>
+  </aside>
+
+  <dialog id="idea-dialog">
+    <form id="idea-form" method="dialog">
+      <header><div><p class="eyebrow">PRIVATE PROJECT IDEA EDITOR</p><h2>Add a research branch</h2></div><button class="close" value="cancel" aria-label="Close">×</button></header>
+      <div class="form-grid">
+        <label>Idea name<input name="title" required maxlength="80"></label>
+        <label>Status<select name="status"><option>Not started</option><option>Researching</option><option>Prototype</option><option>In progress</option><option>Experimental</option><option>Implemented</option></select></label>
+        <label class="wide">One-line purpose<input name="shortDescription" required maxlength="180"></label>
+        <label>Category<input name="category" required value="Research"></label>
+        <label>Difficulty<select name="difficulty"><option>Medium</option><option>High</option><option>Very high</option></select></label>
+        <label>Impact score<input name="impactScore" type="number" min="1" max="100" value="75"></label>
+        <label>Feasibility score<input name="feasibilityScore" type="number" min="1" max="100" value="50"></label>
+      </div>
+      <footer><button value="cancel" class="icon-button">Cancel</button><button value="default" class="primary-button">Add branch</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

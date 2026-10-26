@@ -1,0 +1,7 @@
+.git
+.env
+.paro
+bin
+artifacts
+coverage.out
+web

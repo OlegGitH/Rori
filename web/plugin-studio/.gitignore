@@ -1,0 +1,4 @@
+build/
+.env*
+!*.example
+node_modules/

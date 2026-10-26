@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "investment-market-data": {
+      "command": "/ABSOLUTE/PATH/TO/Paro/scripts/investment-mcp.sh",
+      "args": []
+    }
+  }
+}

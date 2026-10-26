@@ -1,0 +1,13 @@
+{
+  "name": "mobile-app-studio",
+  "version": "0.1.3",
+  "private": true,
+  "scripts": {
+    "dev": "../node_modules/.bin/next dev --hostname 127.0.0.1 --port 3700",
+    "build": "../node_modules/.bin/next build",
+    "typecheck": "../node_modules/.bin/tsc --noEmit",
+    "test": "../node_modules/.bin/vitest run --config vitest.config.mts",
+    "start": "../node_modules/.bin/next start --hostname 127.0.0.1 --port 3700",
+    "test:e2e": "../node_modules/.bin/playwright test --config playwright.config.ts"
+  }
+}

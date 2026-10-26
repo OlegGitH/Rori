@@ -1,0 +1,13 @@
+import {afterEach,expect,it,vi} from "vitest";
+const api=vi.hoisted(()=>vi.fn());
+vi.mock("@/services/server-api",()=>({jarvisAPI:api,JarvisAPIError:class extends Error{constructor(public status:number,message:string){super(message)}}}));
+import {GET} from "@/app/api/control-plane/event-feed/route";
+import {POST,PUT} from "@/app/api/control-plane/notifications/[...path]/route";
+const context=(...path:string[])=>({params:Promise.resolve({path})});
+const mutation=(method:string,body="{}")=>new Request("http://console/x",{method,headers:{Origin:"http://console"},body});
+afterEach(()=>api.mockReset());
+it("forwards only recognized feed filters",async()=>{api.mockResolvedValue({items:[]});const response=await GET(new Request("http://console/x?notifications=true&organization_id=foreign&user_id=other&limit=5"));expect(api).toHaveBeenCalledWith("/v1/event-feed?notifications=true&limit=5");expect(response.headers.get("Cache-Control")).toBe("private, no-store")});
+it("requires same-origin notification mutations",async()=>{expect((await POST(new Request("http://console/x",{method:"POST",body:"{}"}),context("read"))).status).toBe(403);expect(api).not.toHaveBeenCalled()});
+it("refuses arbitrary paths and oversized mutation bodies",async()=>{expect((await PUT(mutation("PUT"),context("other-user","preferences"))).status).toBe(404);expect((await POST(mutation("POST","x".repeat(10001)),context("read"))).status).toBe(413);expect(api).not.toHaveBeenCalled()});
+it("forwards personal state without user or organization overrides",async()=>{api.mockResolvedValue({read:true});await POST(mutation("POST",'{"event_ids":["1"]}'),context("read"));expect(api).toHaveBeenCalledWith("/v1/notifications/read",{method:"POST",body:'{"event_ids":["1"]}'})});
+it("sanitizes upstream errors",async()=>{api.mockRejectedValue(new Error("secret detail"));const response=await GET(new Request("http://console/x"));expect(response.status).toBe(503);expect(JSON.stringify(await response.json())).not.toContain("secret")});

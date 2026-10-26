@@ -1,0 +1,15 @@
+node_modules
+.next
+**/.next
+**/*.tsbuildinfo
+playwright-report*
+test-results
+npm-debug.log
+
+# Isolated release candidates and nested app dependencies are not source.
+**/.next-build-*
+**/node_modules
+**/playwright-report*
+**/test-results
+.env*
+!.env.example

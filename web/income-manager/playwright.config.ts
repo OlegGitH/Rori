@@ -1,0 +1,2 @@
+import { defineConfig, devices } from "@playwright/test";
+export default defineConfig({testDir:"./tests/e2e",workers:1,timeout:60000,expect:{timeout:20000},webServer:{command:"node tests/e2e/fixture-server.mjs",url:"http://127.0.0.1:3502/login",reuseExistingServer:false,timeout:90000},use:{baseURL:process.env.INCOME_E2E_URL??"http://127.0.0.1:3502",...devices["Desktop Chrome"]},reporter:[["list"],["html",{outputFolder:"../../artifacts/income-manager-20261017/browser-report",open:"never"}]]});

@@ -1,0 +1,37 @@
+project_id = "your-gcp-project"
+temporal_address = "your-account.tmprl.cloud:7233"
+temporal_namespace = "jarvis-beta.your-account"
+temporal_server_name = "your-account.tmprl.cloud"
+workos_issuer = "https://api.workos.com"
+workos_audience = "client_replace"
+workos_client_id = "client_replace"
+domains = { console="control.example.com", api="api.example.com", radar="radar.example.com", fly_brain="fly-brain.example.com" }
+images = {
+  api="europe-west1-docker.pkg.dev/your-gcp-project/jarvis/backend@sha256:replace"
+  worker="europe-west1-docker.pkg.dev/your-gcp-project/jarvis/backend@sha256:replace"
+  console="europe-west1-docker.pkg.dev/your-gcp-project/jarvis/console@sha256:replace"
+  radar="europe-west1-docker.pkg.dev/your-gcp-project/jarvis/radar@sha256:replace"
+  fly_brain="europe-west1-docker.pkg.dev/your-gcp-project/jarvis/fly-brain@sha256:replace"
+}
+
+workos_jwks_url = "https://api.workos.com/sso/jwks/client_replace"
+# Replace with approved numeric versions; populate distinct runtime/migration DSNs.
+secret_versions = {
+  database-url = "1"
+  migration-database-url = "1"
+  database-url-dr = "1"
+  migration-database-url-dr = "1"
+  workos-api-key = "1"
+  workos-cookie-password = "1"
+  workos-webhook-secret = "1"
+  temporal-api-key = "1"
+}
+# Private core only until separate apps pass deployed-origin entitlement tests.
+include_project_apps = false
+radar_project_id = ""
+fly_brain_project_id = ""
+active_region = "primary"
+dr_database_promoted = false
+
+# Must already exist and reject unsigned/unapproved candidates in a negative test.
+binary_authorization_policy = "projects/your-gcp-project/platforms/cloudRun/rori-release"

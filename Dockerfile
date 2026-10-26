@@ -1,0 +1,33 @@
+FROM golang:1.25.0-bookworm@sha256:81dc45d05a7444ead8c92a389621fafabc8e40f8fd1a19d7e5df14e61e98bc1a AS source
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+FROM source AS build
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    mkdir -p /out/installers && \
+    CGO_ENABLED=0 go build -trimpath -o /out/jarvisd ./cmd/jarvisd && \
+    CGO_ENABLED=0 go build -trimpath -o /out/restorecheck ./cmd/restorecheck && \
+    CGO_ENABLED=0 go build -trimpath -o /out/jarvis-device ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o /out/installers/jarvis-device-linux-amd64 ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o /out/installers/jarvis-device-linux-arm64 ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -o /out/installers/jarvis-device-darwin-amd64 ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -o /out/installers/jarvis-device-darwin-arm64 ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o /out/installers/jarvis-device-windows-amd64.exe ./cmd/jarvis-device && \
+    CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -o /out/installers/jarvis-device-windows-arm64.exe ./cmd/jarvis-device
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS runtime-base
+
+# Mock provider is available only through the explicit integration-test target.
+FROM source AS mock-build
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -trimpath -o /out/mockopenai ./cmd/mockopenai
+FROM runtime-base AS integration-test
+COPY --from=mock-build /out/mockopenai /app/mockopenai
+ENTRYPOINT ["/app/mockopenai"]
+
+# Last/default target is the production runtime and has no mock executable.
+FROM runtime-base AS production
+COPY --from=build /out/jarvisd /app/jarvisd
+COPY --from=build /out/restorecheck /app/restorecheck
+COPY --from=build /out/jarvis-device /app/jarvis-device
+COPY --from=build /out/installers /app/installers
+ENTRYPOINT ["/app/jarvisd"]

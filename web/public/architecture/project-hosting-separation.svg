@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1060" viewBox="0 0 1400 1060" role="img" aria-labelledby="title description">
+  <title id="title">Independent project tools, one private Rori control plane</title>
+  <desc id="description">Proposed deployment design. Administrators access private Rori directly. Each product has its own user entry, runtime, access and data boundary. A planned scoped management gateway sends jobs to product connectors and receives status and usage. Fly-Brain currently stores ideas in the browser; Telegram and independent product boundaries are planned.</desc>
+  <defs>
+    <marker id="request" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#52675a"/></marker>
+    <marker id="management" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#a87955"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#2a2824}
+      .title{font-size:30px;font-weight:700}.subtitle{font-size:15px;fill:#6f6961}
+      .heading{font-size:21px;font-weight:700}.label{font-size:15px;font-weight:700}
+      .body{font-size:14px}.small{font-size:12px;fill:#6f6961}.domain{font-size:14px;fill:#52675a}
+      .user{fill:#eee8de;stroke:#ddd5c9;stroke-width:1.5}.boundary{fill:#fcfaf5;stroke:#d3cabd;stroke-width:1.5}
+      .runtime{fill:#f0f2eb;stroke:#c9d2c2}.data{fill:#eee8de;stroke:#d4cbbc}
+      .connector{fill:#f5ecdf;stroke:#a87955;stroke-width:1.5;stroke-dasharray:5 4}
+      .solid{fill:none;stroke:#52675a;stroke-width:2;marker-end:url(#request)}
+      .dashed{fill:none;stroke:#a87955;stroke-width:2;stroke-dasharray:6 5}
+      .muted{fill:#6f6961}.badge{font-size:11px;font-weight:700;letter-spacing:1px;fill:#854e50}
+    </style>
+  </defs>
+  <rect width="1400" height="1060" rx="18" fill="#f5f1e8"/>
+  <text x="40" y="55" class="title">Separate tools. One private control plane.</text>
+  <text x="40" y="86" class="subtitle">Hosting target · independent access, releases and data ownership · domain names are examples</text>
+  <rect x="1118" y="33" width="242" height="34" rx="17" fill="#e6d1cc"/>
+  <text x="1239" y="55" text-anchor="middle" class="badge">PROPOSED · NOT DEPLOYED</text>
+
+  <rect x="40" y="125" width="300" height="66" rx="12" class="user"/>
+  <text x="190" y="152" text-anchor="middle" class="label">Administrators / operators</text>
+  <text x="190" y="175" text-anchor="middle" class="small">Private organization access</text>
+  <rect x="380" y="125" width="300" height="66" rx="12" class="user"/>
+  <text x="530" y="152" text-anchor="middle" class="label">Radar readers</text>
+  <text x="530" y="175" text-anchor="middle" class="small">Private, invited or published read-only</text>
+  <rect x="720" y="125" width="300" height="66" rx="12" class="user"/>
+  <text x="870" y="152" text-anchor="middle" class="label">Fly-Brain users</text>
+  <text x="870" y="175" text-anchor="middle" class="small">Independent workspace access</text>
+  <rect x="1060" y="125" width="300" height="66" rx="12" class="user"/>
+  <text x="1210" y="152" text-anchor="middle" class="label">Telegram owner / team</text>
+  <text x="1210" y="175" text-anchor="middle" class="small">Private posts and folders</text>
+  <path d="M190 191V253" class="solid"/>
+  <path d="M530 191V253" class="solid"/>
+  <path d="M870 191V253" class="solid"/>
+  <path d="M1210 191V253" class="solid"/>
+  <text x="206" y="226" class="small">HTTPS + admin identity</text>
+  <text x="546" y="226" class="small">HTTPS + app access</text>
+  <text x="886" y="226" class="small">HTTPS + app access</text>
+  <text x="1226" y="218" class="small">HTTPS +</text>
+  <text x="1226" y="235" class="small">private app access</text>
+
+  <rect x="40" y="258" width="300" height="400" rx="14" class="boundary"/>
+  <text x="62" y="291" class="heading">Rori</text>
+  <text x="62" y="317" class="domain">control.example.com</text>
+  <text x="62" y="341" class="small">PRIVATE MANAGEMENT PLANE</text>
+  <rect x="60" y="366" width="260" height="76" rx="9" class="runtime"/>
+  <text x="76" y="395" class="label">Console + Go API + workers</text>
+  <text x="76" y="419" class="small">Identity · policy · jobs · Temporal</text>
+  <path d="M190 442V482" class="solid"/>
+  <text x="205" y="467" class="small">Control records</text>
+  <rect x="60" y="487" width="260" height="75" rx="9" class="data"/>
+  <text x="76" y="517" class="label">Private control data + vault</text>
+  <text x="76" y="542" class="small">PostgreSQL · Redis · workflow history</text>
+  <text x="62" y="596" class="body">Own operator sessions and secrets.</text>
+  <text x="62" y="621" class="small">No product reader gets admin authority.</text>
+
+  <rect x="380" y="258" width="300" height="400" rx="14" class="boundary"/>
+  <text x="402" y="291" class="heading">World Future Radar</text>
+  <text x="402" y="317" class="domain">futureradar.example.com</text>
+  <text x="402" y="341" class="small">PRODUCT BOUNDARY · TO SEPARATE</text>
+  <rect x="400" y="366" width="260" height="76" rx="9" class="runtime"/>
+  <text x="416" y="395" class="label">Radar web + bounded product API</text>
+  <text x="416" y="419" class="small">Independent release and app membership</text>
+  <path d="M530 442V482" class="solid"/>
+  <text x="545" y="467" class="small">Own app data only</text>
+  <rect x="400" y="487" width="260" height="75" rx="9" class="data"/>
+  <text x="416" y="517" class="label">Radar data / published snapshots</text>
+  <text x="416" y="542" class="small">Private drafts stay outside public output</text>
+  <text x="402" y="596" class="body">Today: uses the shared Rori API.</text>
+  <text x="402" y="621" class="small">Target: serve published content independently.</text>
+
+  <rect x="720" y="258" width="300" height="400" rx="14" class="boundary"/>
+  <text x="742" y="291" class="heading">Fly-Brain NeuroAI</text>
+  <text x="742" y="317" class="domain">flybrain.example.com</text>
+  <text x="742" y="341" class="small">SEPARATE STATIC APP EXISTS</text>
+  <rect x="740" y="366" width="260" height="76" rx="9" class="runtime"/>
+  <text x="756" y="395" class="label">Static web / future app backend</text>
+  <text x="756" y="419" class="small">Access gate required for private hosting</text>
+  <path d="M870 442V482" class="solid"/>
+  <text x="885" y="467" class="small">Workspace data</text>
+  <rect x="740" y="487" width="260" height="75" rx="9" class="data"/>
+  <text x="756" y="517" class="label">Browser storage today</text>
+  <text x="756" y="542" class="small">Shared cloud persistence is future work</text>
+  <text x="742" y="596" class="body">Export / import before changing origin.</text>
+  <text x="742" y="621" class="small">New hostname does not move localStorage.</text>
+
+  <rect x="1060" y="258" width="300" height="400" rx="14" class="boundary"/>
+  <text x="1082" y="291" class="heading">Telegram Organizer</text>
+  <text x="1082" y="317" class="domain">inbox.example.com</text>
+  <text x="1082" y="341" class="small">PLANNED APPLICATION</text>
+  <rect x="1080" y="366" width="260" height="76" rx="9" class="runtime"/>
+  <text x="1096" y="395" class="label">Private web + ingestion backend</text>
+  <text x="1096" y="419" class="small">Signed webhook · classification · latest feed</text>
+  <path d="M1210 442V482" class="solid"/>
+  <text x="1225" y="467" class="small">Private posts</text>
+  <rect x="1080" y="487" width="260" height="75" rx="9" class="data"/>
+  <text x="1096" y="517" class="label">Inbox DB + attachments</text>
+  <text x="1096" y="542" class="small">Own retention and backup boundaries</text>
+  <text x="1082" y="596" class="body">Build the service before hosting.</text>
+  <text x="1082" y="621" class="small">Project registration is not app deployment.</text>
+
+  <path d="M190 658V721" class="dashed" marker-start="url(#management)" marker-end="url(#management)"/>
+  <path d="M530 658V721" class="dashed" marker-start="url(#management)" marker-end="url(#management)"/>
+  <path d="M870 658V721" class="dashed" marker-start="url(#management)" marker-end="url(#management)"/>
+  <path d="M1210 658V721" class="dashed" marker-start="url(#management)" marker-end="url(#management)"/>
+  <text x="206" y="696" class="small">Authority checks</text>
+  <text x="546" y="696" class="small">Bounded operations</text>
+  <text x="886" y="696" class="small">Future backend adapter</text>
+  <text x="1226" y="685" class="small">Bounded</text>
+  <text x="1226" y="702" class="small">operations</text>
+
+  <rect x="40" y="726" width="300" height="92" rx="12" class="connector"/>
+  <text x="62" y="754" class="label">Management gateway · planned</text>
+  <text x="62" y="779" class="body">Scoped jobs, approval and budgets</text>
+  <text x="62" y="800" class="small">Accepts correlated results and usage</text>
+  <rect x="380" y="726" width="300" height="92" rx="12" class="connector"/>
+  <text x="402" y="754" class="label">Radar connector · planned</text>
+  <text x="402" y="779" class="body">Health · approved refresh · release</text>
+  <text x="402" y="800" class="small">App-scoped service identity</text>
+  <rect x="720" y="726" width="300" height="92" rx="12" class="connector"/>
+  <text x="742" y="754" class="label">Fly-Brain connector · planned</text>
+  <text x="742" y="779" class="body">Health · version · approved release</text>
+  <text x="742" y="800" class="small">Does not read browser-local ideas</text>
+  <rect x="1060" y="726" width="300" height="92" rx="12" class="connector"/>
+  <text x="1082" y="754" class="label">Inbox connector · planned</text>
+  <text x="1082" y="779" class="body">Health · ingest status · usage</text>
+  <text x="1082" y="800" class="small">No general database or vault access</text>
+  <path d="M190 818V861H1210V818" class="dashed" marker-start="url(#management)" marker-end="url(#management)"/>
+  <path d="M530 861V818" class="dashed" marker-end="url(#management)"/>
+  <path d="M870 861V818" class="dashed" marker-end="url(#management)"/>
+  <text x="700" y="893" text-anchor="middle" class="label">Authenticated management channel: jobs → apps; status / results / usage → Rori</text>
+  <text x="700" y="917" text-anchor="middle" class="small">Stable task and operation IDs · per-app authority · no direct cross-app database access</text>
+
+  <rect x="40" y="947" width="1320" height="79" rx="12" fill="#eee8de"/>
+  <text x="60" y="975" class="label">Independent websites do not require independent servers on day one.</text>
+  <text x="60" y="1000" class="body">Private pilot: isolated containers / database roles. Public growth: separate compute and data services. Shared hosts still share outage risk.</text>
+</svg>

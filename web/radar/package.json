@@ -1,0 +1,13 @@
+{
+  "name": "world-future-radar",
+  "version": "0.1.5",
+  "private": true,
+  "scripts": {
+    "dev": "../node_modules/.bin/next dev --hostname 127.0.0.1 --port 3100",
+    "build": "../node_modules/.bin/next build",
+    "start": "../node_modules/.bin/next start --hostname 0.0.0.0 --port 3100",
+    "typecheck": "../node_modules/.bin/tsc --noEmit",
+    "test:unit": "../node_modules/.bin/vitest run --config vitest.config.mts",
+    "lint": "cd .. && node_modules/.bin/eslint radar/src radar/tests"
+  }
+}

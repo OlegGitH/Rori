@@ -1,0 +1,109 @@
+# Local demonstration stack. Run `make env` once to generate .env with random
+# credentials; nothing secret is stored in this file.
+name: agentreconcile
+
+x-database: &database
+  AR_DATABASE_URL: postgres://agentreconcile:${AR_POSTGRES_PASSWORD:?run make env first}@postgres:5432/agentreconcile?sslmode=disable
+
+x-provider: &provider
+  AR_TICKET_URL: http://ticketlab:8092
+  AR_TICKET_TOKEN: ${AR_TICKET_TOKEN:?run make env first}
+
+services:
+  postgres:
+    image: postgres:16.10-alpine
+    environment:
+      POSTGRES_USER: agentreconcile
+      POSTGRES_DB: agentreconcile
+      POSTGRES_PASSWORD: ${AR_POSTGRES_PASSWORD:?run make env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "agentreconcile", "-d", "agentreconcile"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    build: .
+    image: agentreconcile:local
+    command: ["migrate", "up"]
+    environment: *database
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Synthetic external provider. It keeps its own records in the ticketlab
+  # schema and never shares a transaction with the journal.
+  ticketlab:
+    image: agentreconcile:local
+    command: ["mock-ticket"]
+    environment:
+      <<: *database
+      AR_TICKET_TOKEN: ${AR_TICKET_TOKEN}
+      AR_MOCK_LISTEN: 0.0.0.0:8092
+    ports:
+      - "127.0.0.1:8092:8092"
+    healthcheck:
+      test: ["CMD", "/agentreconcile", "probe", "http://127.0.0.1:8092/healthz"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  api:
+    image: agentreconcile:local
+    command: ["serve"]
+    environment:
+      <<: [*database, *provider]
+      AR_LISTEN: 0.0.0.0:8091
+      AR_CREDENTIALS_JSON: ${AR_CREDENTIALS_JSON:?run make env first}
+    ports:
+      - "127.0.0.1:8091:8091"
+    healthcheck:
+      test: ["CMD", "/agentreconcile", "probe", "http://127.0.0.1:8091/readyz"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker:
+    image: agentreconcile:local
+    command: ["worker"]
+    environment:
+      <<: [*database, *provider]
+      AR_WORKER_CONCURRENCY: "4"
+      AR_METRICS_LISTEN: 0.0.0.0:9091
+      AR_CREDENTIALS_JSON: ${AR_CREDENTIALS_JSON}
+    ports:
+      - "127.0.0.1:9091:9091"
+    healthcheck:
+      test: ["CMD", "/agentreconcile", "probe", "http://127.0.0.1:9091/healthz"]
+      interval: 2s
+      retries: 30
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ticketlab:
+        condition: service_healthy
+    restart: unless-stopped
+
+  demo:
+    image: agentreconcile:local
+    profiles: ["demo"]
+    command: ["demo"]
+    environment:
+      <<: *provider
+      AR_API_URL: http://api:8091
+      AR_API_TOKEN: ${AR_API_TOKEN:?run make env first}
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_started
+
+volumes:
+  pgdata:

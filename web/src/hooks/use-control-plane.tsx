@@ -1,0 +1,141 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { browserControlPlaneService } from "@/services/browser-control-plane";
+import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
+import type { ControlPlaneSnapshot } from "@/types/control-plane";
+import type { BackendDeviceJob } from "@/types/control-plane";
+import type { BackendDeviceJobSubmission } from "@/services/backend-types";
+import type { BackendProjectRecord } from "@/types/control-plane";
+import type { Readiness } from "@/types/readiness";
+import { fetchReadiness } from "@/services/readiness";
+
+// The console starts empty and "connecting". It never substitutes sample
+// records: an unreachable backend shows empty views marked unavailable.
+const connectingSnapshot = emptyControlPlaneSnapshot();
+const activeRunStatuses = new Set(["queued", "running", "waiting_provider"]);
+
+interface ControlPlaneContextValue {
+  snapshot: ControlPlaneSnapshot;
+  loading: boolean;
+  error: string | null;
+  dismissError: () => void;
+  selectedProjectID: string;
+  selectedProject: BackendProjectRecord | null;
+  selectProject: (id: string) => void;
+  refresh: () => Promise<void>;
+  cancelRun: (id: string) => Promise<void>;
+  resumeRun: (id: string) => Promise<void>;
+  /** Requests cancellation of every queued, running, or paused run. */
+  stopAllRuns: () => Promise<number>;
+  readiness: Readiness | null;
+  readinessError: string | null;
+  refreshReadiness: () => Promise<void>;
+  decide: (id: string, action: "accept" | "reject" | "supersede") => Promise<void>;
+	proposeDecision: (input: { title: string; recommendation: string; rationale: string; project_id?: string; evidence_ids: string[]; result_ids: string[]; supersedes_id?: string }) => Promise<void>;
+	actOnApproval: (id: string, action: "approve" | "deny") => Promise<void>;
+  launchMission: (input: { title: string; message: string; model?: string; project_id?: string; objective_id?: string }) => Promise<{ id: string; session_id: string; status: string; workflow_id: string }>;
+	dispatchDeviceJob: (input: { device_id: string; action: BackendDeviceJob["action"]; input: Record<string, unknown>; timeout_seconds?: number }) => Promise<BackendDeviceJobSubmission>;
+	cancelDeviceJob: (id: string) => Promise<void>;
+	updateDevice: (id: string, status: "active" | "suspended" | "revoked") => Promise<void>;
+}
+const ControlPlaneContext = createContext<ControlPlaneContextValue | null>(null);
+
+export function ControlPlaneProvider({ children }: { children: React.ReactNode }) {
+  // Polls can overlap when dependencies recover. A late response may not
+  // replace a newer observation or turn a healthy connection offline.
+  const mounted = useRef(true);
+  const snapshotRequest = useRef(0);
+  const readinessRequest = useRef(0);
+  const [snapshot, setSnapshot] = useState<ControlPlaneSnapshot>(connectingSnapshot);
+  const [readiness, setReadiness] = useState<Readiness | null>(null);
+  const [readinessError, setReadinessError] = useState<string | null>(null);
+  const refreshReadiness = useCallback(async () => {
+    const request = ++readinessRequest.current;
+    try {
+      const next = await fetchReadiness();
+      if (!mounted.current || request !== readinessRequest.current) return;
+      setReadiness(next); setReadinessError(null);
+    } catch (cause) {
+      if (!mounted.current || request !== readinessRequest.current) return;
+      setReadinessError(cause instanceof Error ? cause.message : "Readiness check unavailable");
+    }
+  }, []);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [snapshotError, setSnapshotError] = useState<string | null>(null);
+  const [selectedProjectID, setSelectedProjectID] = useState("");
+  const refresh = useCallback(async () => {
+    const request = ++snapshotRequest.current;
+    try {
+      const next = await browserControlPlaneService.getSnapshot();
+      if (!mounted.current || request !== snapshotRequest.current) return;
+      setSnapshot(next); setSnapshotError(null);
+      let saved = "";
+      try { saved = window.localStorage.getItem("jarvis:project-scope") ?? ""; } catch { /* Project scope still works without browser storage. */ }
+      setSelectedProjectID((current) => {
+        if (current && next.records.projects.some((project) => project.id === current)) return current;
+        return saved && next.records.projects.some((project) => project.id === saved) ? saved : "";
+      });
+    } catch (reason) {
+      if (!mounted.current || request !== snapshotRequest.current) return;
+      setSnapshotError(reason instanceof Error ? reason.message : "Backend unavailable");
+      setSnapshot((current) => current.source === "live" ? { ...current, backendStatus: "unavailable" } : { ...connectingSnapshot, backendStatus: "unavailable" });
+    } finally { if (mounted.current && request === snapshotRequest.current) setLoading(false); }
+  }, []);
+  const invalidatePendingRequests = useCallback(() => {
+    mounted.current = false;
+    ++snapshotRequest.current;
+    ++readinessRequest.current;
+  }, []);
+  useEffect(() => {
+    mounted.current = true;
+    const initial = window.setTimeout(() => { void refresh(); void refreshReadiness(); }, 0);
+    const timer = window.setInterval(() => void refresh(), 5000);
+    const readinessTimer = window.setInterval(() => void refreshReadiness(), 30_000);
+    return () => { invalidatePendingRequests(); window.clearTimeout(initial); window.clearInterval(timer); window.clearInterval(readinessTimer); };
+  }, [refresh, refreshReadiness, invalidatePendingRequests]);
+  const selectProject = useCallback((id: string) => {
+    setSelectedProjectID(id);
+    try {
+      if (id) window.localStorage.setItem("jarvis:project-scope", id);
+      else window.localStorage.removeItem("jarvis:project-scope");
+    } catch { /* Keep the selection for this visit when storage is unavailable. */ }
+  }, []);
+  const selectedProject = snapshot.records.projects.find((project) => project.id === selectedProjectID) ?? null;
+  const value = useMemo<ControlPlaneContextValue>(() => ({
+    snapshot, loading, error: error ?? snapshotError, dismissError: () => { setError(null); setSnapshotError(null); }, refresh, selectedProjectID, selectedProject, selectProject, readiness, readinessError, refreshReadiness,
+    stopAllRuns: async () => {
+      setError(null);
+      const active = snapshot.records.runs.filter((run) => activeRunStatuses.has(run.status));
+      const results = await Promise.allSettled(active.map((run) => browserControlPlaneService.cancelRun(run.id)));
+      const failed = results.filter((result) => result.status === "rejected").length;
+      await refresh();
+      if (failed) setError(`${failed} of ${active.length} runs could not be stopped; try again.`);
+      return active.length - failed;
+    },
+    cancelRun: async (id) => { setError(null); try { await browserControlPlaneService.cancelRun(id); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Cancellation failed"); } },
+    resumeRun: async (id) => { setError(null); try { await browserControlPlaneService.resumeRun(id); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Resume failed"); } },
+    decide: async (id, action) => { setError(null); try { await browserControlPlaneService.decide(id, action); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Decision update failed"); } },
+		proposeDecision: async (input) => { setError(null); try { await browserControlPlaneService.proposeDecision(input); await refresh(); } catch (reason) { const message = reason instanceof Error ? reason.message : "Decision proposal failed"; setError(message); throw new Error(message); } },
+		actOnApproval: async (id, action) => { setError(null); try { await browserControlPlaneService.actOnApproval(id, action); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Approval update failed"); } },
+    launchMission: async (input) => {
+      setError(null);
+      try { const run = await browserControlPlaneService.launchMission(input); await refresh(); return run; }
+      catch (reason) { const message = reason instanceof Error ? reason.message : "Mission submission failed"; setError(message); throw new Error(message); }
+    },
+		dispatchDeviceJob: async (input) => {
+      setError(null);
+			try { const job = await browserControlPlaneService.dispatchDeviceJob(input); await refresh(); return job; }
+			catch (reason) { const message = reason instanceof Error ? reason.message : "Device job submission failed"; setError(message); throw new Error(message); }
+		},
+		cancelDeviceJob: async (id) => { setError(null); try { await browserControlPlaneService.cancelDeviceJob(id); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Device cancellation failed"); } },
+		updateDevice: async (id, status) => { setError(null); try { await browserControlPlaneService.updateDevice(id, status); await refresh(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Device update failed"); } },
+  }), [snapshot, loading, error, snapshotError, refresh, selectedProjectID, selectedProject, selectProject, readiness, readinessError, refreshReadiness]);
+  return <ControlPlaneContext.Provider value={value}>{children}</ControlPlaneContext.Provider>;
+}
+
+export function useControlPlane() {
+  const context = useContext(ControlPlaneContext);
+  if (!context) throw new Error("useControlPlane must be used within ControlPlaneProvider");
+  return context;
+}

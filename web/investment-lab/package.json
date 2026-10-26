@@ -1,0 +1,13 @@
+{
+  "name": "investment-idea-lab",
+  "version": "0.2.7",
+  "private": true,
+  "scripts": {
+    "dev": "../node_modules/.bin/next dev --hostname 127.0.0.1 --port 3400",
+    "build": "../node_modules/.bin/next build",
+    "start": "../node_modules/.bin/next start --hostname 0.0.0.0 --port 3400",
+    "typecheck": "../node_modules/.bin/tsc --noEmit",
+    "test": "../node_modules/.bin/vitest run --config vitest.config.mts",
+    "test:e2e": "../node_modules/.bin/playwright test --config playwright.config.ts"
+  }
+}

@@ -1,0 +1,40 @@
+import {expect,test} from '@playwright/test';
+test('private sign-in, scenario details, filters and mobile layout',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/');await expect(page).toHaveURL(/login/);
+ await page.getByLabel('Password or access token').fill('fixture');await page.getByRole('button',{name:'Open workspace'}).click();
+ await expect(page.getByRole('heading',{name:'Original educational Reels'})).toBeVisible();
+ await expect(page.getByText('Not connected',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'View plan'}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.getByText('No-sale first-month cash result')).toBeVisible();
+ await expect(page.getByRole('link',{name:'support.google.com'})).toHaveAttribute('href','https://support.google.com/youtube/answer/72851');
+ await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
+ await page.getByRole('button',{name:'services',exact:true}).click();await expect(page.getByText('No matching opportunities.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'All opportunities',exact:true}).click();
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.getByRole('button',{name:'Research opportunities',exact:true}).click();await expect(page.getByLabel('Maximum setup budget (PLN)')).toHaveValue('100');await page.keyboard.press('Escape');
+ expect(errors).toEqual([]);
+});
+test('Implement creates visible tracked work; mutations reject cross-origin and unauthenticated requests',async({page,request})=>{
+ await page.context().addCookies([{name:'income_access',value:'fixture',url:'http://127.0.0.1:3502',httpOnly:true}]);await page.goto('/');
+ await page.getByRole('button',{name:'Implement',exact:true}).click();await expect(page.getByRole('status')).toContainText('Rori work started');
+ await expect(page.getByText('TSK-001 · implementation')).toBeVisible();await page.reload();await expect(page.getByText('TSK-001 · implementation')).toBeVisible();
+ expect((await request.post('/api/actions/research',{headers:{Origin:'https://attacker.invalid'},data:{}})).status()).toBe(403);
+ expect((await request.post('/api/actions/opportunities/idea-1/implement',{headers:{Origin:'http://127.0.0.1:3502'},data:{}})).status()).toBe(401);
+});
+test('saved research recovers after failed admission and browser reload',async({page})=>{
+ await page.context().addCookies([{name:'income_access',value:'fixture',url:'http://127.0.0.1:3502',httpOnly:true}]);
+ await page.goto('/');
+ await page.getByRole('button',{name:'Research opportunities',exact:true}).click();
+ await page.getByRole('button',{name:'Start Rori research',exact:true}).click();
+ await expect(page.getByRole('dialog').getByRole('alert')).toContainText('research task saved');
+ await page.reload();
+ const work=page.locator('.work-list article').filter({hasText:'TSK-002 · research'});
+ await expect(work.getByText('Task saved · not started',{exact:true})).toBeVisible();
+ await work.getByRole('button',{name:'Retry start',exact:true}).click();
+ await expect(work.getByText('queued',{exact:true})).toBeVisible();
+ await expect(work.getByRole('button',{name:'Retry start',exact:true})).toHaveCount(0);
+ await page.reload();
+ await expect(page.locator('.work-list article').filter({hasText:'TSK-002 · research'})).toHaveCount(1);
+});

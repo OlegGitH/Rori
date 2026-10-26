@@ -1,0 +1,14 @@
+# Local source development uses the same durable volumes as the normal stack.
+# Only loopback ports are published; do not use this override for deployment.
+services:
+  postgres:
+    ports: ["127.0.0.1:55433:5432"]
+  redis:
+    ports: ["127.0.0.1:56379:6379"]
+  radar:
+    environment:
+      JARVIS_API_URL: http://host.docker.internal:8080
+
+  fly-brain:
+    environment:
+      JARVIS_API_URL: http://host.docker.internal:8080

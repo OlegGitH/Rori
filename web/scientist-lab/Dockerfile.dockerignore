@@ -1,0 +1,13 @@
+# Overrides the Go root ignore file for this Next.js build only.
+**
+!web/
+!web/package.json
+!web/package-lock.json
+!web/scientist-lab/
+!web/scientist-lab/**
+web/scientist-lab/.env*
+!web/scientist-lab/.env.example
+web/scientist-lab/.next*
+web/scientist-lab/node_modules
+web/scientist-lab/test-results
+web/scientist-lab/*.tsbuildinfo

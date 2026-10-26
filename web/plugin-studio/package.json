@@ -1,0 +1,24 @@
+{
+  "name": "rori-agent-plugin-studio",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build/server.mjs",
+    "typecheck": "../node_modules/.bin/tsc --noEmit",
+    "test": "../node_modules/.bin/vitest run --config vitest.config.mts",
+    "test:health-sentinel": "node --test plugins/health-sentinel/index.test.mjs",
+    "test:e2e": "node --test tests/browser.test.mjs",
+    "pretest:e2e": "npm run build"
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "lucide-react": "1.46.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "rolldown": "1.2.9"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-build-0.2.24/types/**/*.ts",
+    ".next-build-0.2.24/dev/types/**/*.ts",
+    ".next-build-0.2.25/types/**/*.ts",
+    ".next-build-0.2.25/dev/types/**/*.ts",
+    ".next-build-0.2.26/types/**/*.ts",
+    ".next-build-0.2.26/dev/types/**/*.ts",
+    ".next-build-0.2.27/types/**/*.ts",
+    ".next-build-0.2.27/dev/types/**/*.ts",
+    ".next-build-0.2.28/types/**/*.ts",
+    ".next-build-0.2.28/dev/types/**/*.ts",
+    ".next-build-0.2.29/types/**/*.ts",
+    ".next-build-0.2.29/dev/types/**/*.ts",
+    ".next-build-0.2.30/types/**/*.ts",
+    ".next-build-0.2.30/dev/types/**/*.ts",
+    ".next-build-0.2.31/types/**/*.ts",
+    ".next-build-0.2.31/dev/types/**/*.ts",
+    ".next-build-0.2.32/types/**/*.ts",
+    ".next-build-0.2.32/dev/types/**/*.ts",
+    ".next-build-0.2.32-r2/types/**/*.ts",
+    ".next-build-0.2.32-r2/dev/types/**/*.ts",
+    ".next-build-0.2.32-r3/types/**/*.ts",
+    ".next-build-0.2.32-r3/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "radar",
+    "investment-lab",
+    "income-manager",
+    "scientist-lab",
+    "mobile-studio",
+    "plugin-studio"
+  ]
+}

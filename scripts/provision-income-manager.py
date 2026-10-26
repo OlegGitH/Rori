@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Idempotently register the separate IncomeManager app and unvalidated starter ideas."""
+import json, os
+from pathlib import Path
+from urllib.request import Request, urlopen
+ROOT=Path(__file__).resolve().parents[1]
+def environment():
+    values=dict(os.environ)
+    for line in (ROOT/'.env').read_text().splitlines():
+        if '=' in line and not line.lstrip().startswith('#'):
+            key,value=line.split('=',1);values.setdefault(key.strip(),value.strip().strip('\"\''))
+    return values
+
+def catalog():
+    # Revenue quantities/prices are deliberately hypothetical, not market estimates.
+    entries=[
+      ('Original Instagram Reels studio','content','Create useful short videos for one niche, then test whether local businesses will pay for a small original content package.','Local Polish service businesses','Original short-video package',2,350,40,100,5,'2–8 weeks, uncertain','Research niche demand;Draft six original scripts and one sample;Ask the owner to review outreach and publishing plans;Validate one paid pilot before scaling','An Instagram account and approved official publishing integration (not connected);Owner-approved outreach;Licensed footage, voice and music;Clear commercial disclosures', ['https://www.facebook.com/help/354736791367645/']),
+      ('AI workflow setup service','services','Offer one narrowly scoped automation that removes a repetitive business task. Start with a demo on synthetic data.','Small businesses with a repetitive admin workflow','Fixed-scope setup project',2,700,60,50,6,'2–6 weeks, uncertain','Interview a target niche;Map one repetitive workflow;Build a demo using synthetic data;Quote a fixed pilot with a clear maintenance boundary','Client agreement and data access approval;Approved automation service or scoped device workspace;No credentials or personal data in prompts', ['https://docs.n8n.io/']),
+      ('Digital template shop','products','Build one original spreadsheet, checklist or document pack for a specific recurring problem. Validate demand before building a large catalogue.','Freelancers and small business owners','Original downloadable template pack',20,39,30,50,4,'2–12 weeks, uncertain','Choose one repeatable problem;Create a useful original template;Test with three potential users;Draft a product page and wait for publishing approval','Store and payout account (not connected);Original or licensed design assets;Owner-approved pricing and publication;Check platform fees before launch', ['https://gumroad.com/pricing','https://gumroad.com/terms']),
+      ('YouTube practical explainers','content','Create original problem-solving tutorials. Test a product or service offer first; do not assume advertising eligibility or income from views.','People learning one practical skill','Related digital product or service sale, not assumed ad revenue',10,49,50,100,6,'1–6 months, uncertain','Research questions with demand;Draft three original tutorials;Review facts and originality;Measure qualified interest before producing more','YouTube account and publication approval;Original recordings and licensed audio;Review current partner-program rules;No bought views or automated engagement', ['https://support.google.com/youtube/answer/72851','https://support.google.com/youtube/answer/12504220']),
+      ('Niche research briefing','services','Turn a narrow industry topic into a useful source-linked briefing that a small group of professionals might buy.','Professionals in a niche you understand','Monthly briefing subscription',10,39,50,0,5,'1–3 months, uncertain','Interview five potential readers;Draft one fact-checked sample;Test willingness to pay;Publish only with owner approval','Licensed sources and citations;Approved email provider and consent-based subscribers;Payment account;No unsolicited bulk email', ['https://support.substack.com/hc/en-us']),
+      ('Small-business website care','services','Sell a clearly bounded maintenance and content-refresh package. Begin with one demonstration site and a checklist.','Local owners with an existing website','Monthly website-care package',3,250,50,0,5,'2–8 weeks, uncertain','Identify one business segment;Draft an accessible sample update;Define backup and rollback checks;Get a client-approved pilot scope','Authorized repository and hosting access;Client approval for every deployment;Backup and restore evidence;Scoped secrets and device permissions', ['https://developer.mozilla.org/en-US/docs/Learn_web_development']),
+      ('Single-purpose micro-tool','software','Build one tiny web tool for a validated business workflow. A paid pilot matters more than a large feature list.','One narrowly defined professional workflow','Monthly tool subscription',15,29,100,100,7,'1–6 months, uncertain','Interview target users before writing code;Prototype one workflow;Prepare privacy, cost and support constraints;Deploy a private pilot after approval','Separate repository and approved hosting target;Payment and authentication integrations;User testing;Spend and release approval', ['https://docs.stripe.com/payments']),
+      ('Original UGC product videos','content','Make short, original demonstration videos for brands. Charge for production work rather than assuming follower or view payouts.','Small brands with a genuine product to demonstrate','Original video deliverable',3,250,50,100,5,'2–8 weeks, uncertain','Choose a product niche;Draft three original concepts;Prepare a sample with assets you own;Agree rights and revisions before accepting a commission','Rights to show the product;Licensed footage and music;Clear contract and commercial disclosures;Owner-approved outreach', ['https://www.facebook.com/help/354736791367645/']),
+    ]
+    out=[]
+    for title,category,description,audience,monetization,units,price,monthly,startup,hours,first,steps,requirements,sources in entries:
+        out.append({'title':title,'content':{'category':category,'description':description,'audience':audience,'monetization':monetization,'units_low':0,'units_high':units,'price_pln':price,'monthly_cost_pln':monthly,'startup_cost_pln':startup,'weekly_hours':hours,'first_income':first,'assumptions':f'Hypothetical planning scenario: 0–{units} sales/month at {price} PLN each. No demand, conversion rate, buyer acquisition cost or earnings have been measured. Ongoing cash cost assumption: {monthly} PLN/month. Fees, refunds and delivery effort must be validated before launch.','risks':'No buyers or eligible monetization; platform and content-rights restrictions; higher acquisition/AI/hosting costs; time-consuming delivery. Stop or change the offer if the small validation experiment does not show willingness to pay.','agents':['Opportunity researcher','Original asset drafter','Implementation planner','Independent critic'],'steps':steps.split(';'),'requirements':requirements.split(';'),'sources':sources,'origin':'starter'}})
+    return out
+
+def main():
+    env=environment();base=env.get('JARVIS_API_URL','http://127.0.0.1:8080').rstrip('/');token=env.get('JARVIS_API_TOKEN','')
+    if not token: raise SystemExit('Configure JARVIS_API_TOKEN in the server environment.')
+    def api(path,method='GET',body=None,key=None):
+        headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
+        if key:headers['Idempotency-Key']=key
+        request=Request(base+path,data=None if body is None else json.dumps(body).encode(),method=method,headers=headers)
+        with urlopen(request,timeout=30) as response:
+            raw=response.read();return json.loads(raw) if raw else None
+    brief={'outcome':'Compare legitimate income models and coordinate bounded implementation experiments through Rori.','criteria':['A separate private website lists opportunities, descriptions, assumptions, costs and PLN revenue scenarios.','Research uses configured agents and reports actual retrieval capability and evidence.','Implement creates tracked durable work; external publishing, payments and spending require separate authority.','Data survives restart, is organization-isolated, and does not claim hypothetical income as measured earnings.'],'scope':'Income discovery, validation plans, original asset drafts, source links, agent work and cost tracking.','exclusions':'No unapproved purchases, spam, stolen content, account creation, external messages or autonomous publishing.','constraints':'Separate application; existing organization identity and durable work; source material is untrusted.','deliverable':'Private IncomeManager web application with operator documentation and verification.','priority':'normal','sensitivity':'internal','uncertainty':'state_assumptions'}
+    work=api('/v1/work-items','POST',{'kind':'project','title':'IncomeManager','brief':brief},'income-manager-project-v1')
+    project=work['project_id']
+    for i,idea in enumerate(catalog()):api(f'/v1/projects/{project}/income/opportunities','POST',idea,f'income-starter-v1-{i}')
+    current=api('/v1/projects/'+project)
+    if not current.get('application_url'):
+        api('/v1/projects/'+project,'PATCH',{'project_type':'software_delivery','development_status':'testing','deployment_status':'not_deployed','version':'0.1.0','application_url':'http://127.0.0.1:3500','logs_url':'http://127.0.0.1:3000/activity?project='+project})
+    config='JARVIS_API_URL='+base+'\nJARVIS_CONTROL_URL='+env.get('JARVIS_CONTROL_URL','http://127.0.0.1:3000')+'\nINCOME_PROJECT_ID='+project+'\n'
+    (ROOT/'web/income-manager/.env.local').write_text(config)
+    context={'goal':brief['outcome'],'rules':brief['constraints']+' '+brief['exclusions']+' Hypothetical cash scenarios are never observed revenue. Preserve context for another Alien Agent.','architecture':'Separate Next.js application on port 3500. Typed Go income endpoints reuse PostgreSQL work inputs, RLS, events and native Temporal runs. No new authority or schema bypass.','setup':'Start Rori API and worker; run npm run dev in web/income-manager. Provider credentials remain server-side in the existing vault.','current_state':'Starter opportunities persisted. Private board and tracked agent work implemented. Social, payment and publishing integrations are not connected.','next_steps':'Validate one income hypothesis; inspect source-linked research; approve a bounded experiment. External releases require exact scoped authority and evidence.','references':['http://127.0.0.1:3500','http://127.0.0.1:3000/docs/income-manager'],'base_version':0,'operation_key':'income-context-v1'}
+    existing=api('/v1/alien-project-context/'+project)
+    if not existing.get('current'):api('/v1/alien-project-context/'+project,'POST',context)
+    manifest={'project_id':project,'project_ref':api('/v1/projects/'+project)['ref'],'version':'0.1.0','application_url':'http://127.0.0.1:3500','opportunities':len(catalog())}
+    directory=ROOT/'artifacts/income-manager-20261017';directory.mkdir(parents=True,exist_ok=True);(directory/'project.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    print(json.dumps(manifest,indent=2))
+if __name__=='__main__':main()

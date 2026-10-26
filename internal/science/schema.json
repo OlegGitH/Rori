@@ -1,0 +1,2619 @@
+{
+  "program": {
+    "label": "Research program",
+    "prefix": "PRG",
+    "statuses": [
+      "active",
+      "paused",
+      "completed"
+    ],
+    "fields": [
+      {
+        "key": "mission",
+        "label": "Research mission",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "label": "Scope",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "principles",
+        "label": "Scientific principles",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "next_action",
+        "label": "Next important action",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "track": {
+    "label": "Research track",
+    "prefix": "TRK",
+    "statuses": [
+      "active",
+      "upcoming",
+      "paused"
+    ],
+    "fields": [
+      {
+        "key": "program",
+        "label": "Program",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "program"
+        ]
+      },
+      {
+        "key": "purpose",
+        "label": "Why this matters",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "known_problems",
+        "label": "Known problems",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "open_questions",
+        "label": "Open questions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "project_ideas",
+        "label": "Project ideas",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "novelty",
+        "label": "Novelty confidence (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "fit",
+        "label": "Personal fit (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "assessment_rationale",
+        "label": "Score rationale",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "idea": {
+    "label": "Research idea",
+    "prefix": "R",
+    "statuses": [
+      "idea",
+      "exploring",
+      "literature_review",
+      "candidate",
+      "pilot",
+      "active_study",
+      "completed",
+      "published",
+      "rejected"
+    ],
+    "fields": [
+      {
+        "key": "track",
+        "label": "Research track",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "track"
+        ]
+      },
+      {
+        "key": "question",
+        "label": "Research question",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "problem",
+        "label": "Problem",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "novelty",
+        "label": "Novelty (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "feasibility",
+        "label": "Feasibility (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "fit",
+        "label": "Personal fit (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "impact",
+        "label": "Scientific impact (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "assessment_rationale",
+        "label": "Assessment rationale",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "difficulty",
+        "label": "Implementation difficulty",
+        "type": "select",
+        "required": false,
+        "options": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      {
+        "key": "cost_pln",
+        "label": "Estimated cash budget (PLN)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100000
+      },
+      {
+        "key": "collaborators",
+        "label": "Collaborators needed",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "knowledge",
+        "label": "Domain knowledge needed",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "publication_potential",
+        "label": "Publication potential",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "next_action",
+        "label": "Smallest next action",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "study": {
+    "label": "Research workspace",
+    "prefix": "A",
+    "statuses": [
+      "draft",
+      "active",
+      "analysis",
+      "publication_ready",
+      "completed",
+      "archived"
+    ],
+    "fields": [
+      {
+        "key": "program",
+        "label": "Program",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "program"
+        ]
+      },
+      {
+        "key": "idea",
+        "label": "Starting idea",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "idea"
+        ]
+      },
+      {
+        "key": "question",
+        "label": "Primary research question",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "problem",
+        "label": "Problem",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "significance",
+        "label": "Why it matters",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "gap",
+        "label": "Research gap",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "secondary_questions",
+        "label": "Secondary questions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "hypothesis",
+        "label": "Working hypothesis",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "null_hypothesis",
+        "label": "Null hypothesis",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternative explanations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "definitions",
+        "label": "Operational definitions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "operationalization",
+        "label": "What will actually be measured",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "next_action",
+        "label": "Next important action",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "question": {
+    "label": "Research question",
+    "prefix": "Q",
+    "statuses": [
+      "curiosity",
+      "question",
+      "researchable",
+      "literature_needed",
+      "candidate_study",
+      "active",
+      "answered",
+      "rejected"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "idea",
+        "label": "Research idea",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "idea"
+        ]
+      },
+      {
+        "key": "question",
+        "label": "Question",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "importance",
+        "label": "Why it matters",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "answer",
+        "label": "Current answer (uncertain unless supported)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "evidence_state",
+        "label": "Evidence state",
+        "type": "select",
+        "required": false,
+        "options": [
+          "unassessed",
+          "unsupported",
+          "mixed",
+          "supported",
+          "contradicted"
+        ]
+      },
+      {
+        "key": "novelty",
+        "label": "Novelty (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "feasibility",
+        "label": "Feasibility (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "cost_pln",
+        "label": "Estimated cost (PLN)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100000
+      },
+      {
+        "key": "assessment_rationale",
+        "label": "Score rationale",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "gap",
+        "label": "Originating scientific gap",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "gap"
+        ]
+      }
+    ]
+  },
+  "paper": {
+    "label": "Paper",
+    "prefix": "P",
+    "statuses": [
+      "to_read",
+      "reading",
+      "read",
+      "excluded"
+    ],
+    "fields": [
+      {
+        "key": "authors",
+        "label": "Authors",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "year",
+        "label": "Year",
+        "type": "number",
+        "required": false,
+        "min": 1800,
+        "max": 2100
+      },
+      {
+        "key": "venue",
+        "label": "Venue",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "doi",
+        "label": "DOI",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "url",
+        "label": "Source URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "topic",
+        "label": "Topics",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "ideas",
+        "label": "Related ideas",
+        "type": "references",
+        "required": false,
+        "kinds": [
+          "idea"
+        ]
+      },
+      {
+        "key": "research_question",
+        "label": "Research question",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "methodology",
+        "label": "Methodology",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "dataset",
+        "label": "Dataset",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "sample_size",
+        "label": "Sample size description",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "models",
+        "label": "Models",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "findings",
+        "label": "Main findings",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "open_questions",
+        "label": "Open questions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "epistemic_state",
+        "label": "Knowledge panel",
+        "type": "select",
+        "required": false,
+        "options": [
+          "what_we_know",
+          "what_we_think",
+          "unknown",
+          "contradiction"
+        ]
+      },
+      {
+        "key": "relevance",
+        "label": "Relevance (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "confidence",
+        "label": "Confidence in findings (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "assessment_rationale",
+        "label": "Assessment rationale",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "notes",
+        "label": "Personal notes",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "literature_note": {
+    "label": "Literature note",
+    "prefix": "LN",
+    "statuses": [
+      "draft",
+      "reviewed"
+    ],
+    "fields": [
+      {
+        "key": "paper",
+        "label": "Paper",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "paper"
+        ]
+      },
+      {
+        "key": "content",
+        "label": "Critical reading note",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "questions",
+        "label": "Questions raised",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "gap": {
+    "label": "Research gap",
+    "prefix": "G",
+    "statuses": [
+      "unassessed",
+      "exploring",
+      "candidate",
+      "converted",
+      "rejected"
+    ],
+    "fields": [
+      {
+        "key": "papers",
+        "label": "Related papers",
+        "type": "references",
+        "required": false,
+        "kinds": [
+          "paper"
+        ]
+      },
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "known",
+        "label": "What is known",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "unknown",
+        "label": "What remains unknown",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "novelty",
+        "label": "Novelty (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "importance",
+        "label": "Importance (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "tractability",
+        "label": "Tractability (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "data_availability",
+        "label": "Available data",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "complexity",
+        "label": "Implementation complexity",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "publication_potential",
+        "label": "Publication potential",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "assessment_rationale",
+        "label": "Assessment rationale",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "hypothesis": {
+    "label": "Hypothesis",
+    "prefix": "H",
+    "statuses": [
+      "draft",
+      "testing",
+      "supported",
+      "contradicted",
+      "uncertain",
+      "rejected"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "question",
+        "label": "Research question",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "question"
+        ]
+      },
+      {
+        "key": "statement",
+        "label": "Testable hypothesis",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "null_hypothesis",
+        "label": "Null hypothesis",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "falsification",
+        "label": "What would falsify this hypothesis?",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternative explanations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "operationalization",
+        "label": "Operational meaning and measurements",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "experiment": {
+    "label": "Experiment protocol",
+    "prefix": "E",
+    "statuses": [
+      "draft",
+      "ready",
+      "running",
+      "completed",
+      "failed",
+      "archived"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "hypothesis",
+        "label": "Hypothesis",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "hypothesis"
+        ]
+      },
+      {
+        "key": "mode",
+        "label": "Experiment mode",
+        "type": "select",
+        "required": true,
+        "options": [
+          "exploratory",
+          "confirmatory"
+        ]
+      },
+      {
+        "key": "question",
+        "label": "Research question",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "independent_variables",
+        "label": "Independent variables",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "dependent_variables",
+        "label": "Dependent variables",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "controls",
+        "label": "Controls",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "confounders",
+        "label": "Confounders",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "randomization",
+        "label": "Randomization",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "sample_size",
+        "label": "Sample size and justification",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "models",
+        "label": "Models and versions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "prompts",
+        "label": "Prompts and prompt versions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "environment",
+        "label": "Environment and versions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "tools",
+        "label": "Tool contracts",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "failure_conditions",
+        "label": "Failure conditions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "analysis",
+        "label": "Predefined statistical analysis",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "exclusion_rules",
+        "label": "Exclusion rules",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "stop_conditions",
+        "label": "Stop conditions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "expected_outcome",
+        "label": "Predicted outcome (not a target to prove)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "falsification",
+        "label": "What would falsify the hypothesis?",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "preregistration_url",
+        "label": "Preregistration URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "limitations",
+        "label": "Known limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "fixture",
+        "label": "Local fixture",
+        "type": "select",
+        "required": false,
+        "options": [
+          "authority-v1",
+          "reliability-v1"
+        ]
+      },
+      {
+        "key": "seed",
+        "label": "Fixture seed",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "fixture_failure",
+        "label": "Reference fixture failure setting (freeze before confirmatory execution)",
+        "type": "select",
+        "required": false,
+        "options": [
+          "none",
+          "agent_crash",
+          "process_crash",
+          "tool_timeout",
+          "http_500",
+          "malformed_json",
+          "duplicated_response",
+          "delayed_response",
+          "network_partition",
+          "stale_state",
+          "lost_state",
+          "duplicate_event",
+          "out_of_order_event",
+          "approval_timeout",
+          "acknowledgement_lost"
+        ]
+      },
+      {
+        "key": "previous_protocol",
+        "label": "Preceding protocol",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "experiment"
+        ]
+      }
+    ]
+  },
+  "experiment_run": {
+    "label": "Experiment run",
+    "prefix": "RUN",
+    "statuses": [
+      "completed",
+      "failed",
+      "imported"
+    ],
+    "fields": [
+      {
+        "key": "experiment",
+        "label": "Experiment protocol",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "experiment"
+        ]
+      },
+      {
+        "key": "protocol_hash",
+        "label": "Frozen protocol SHA-256",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "protocol_version",
+        "label": "Frozen protocol version",
+        "type": "number",
+        "required": false,
+        "min": 1,
+        "max": 1000000
+      },
+      {
+        "key": "seed",
+        "label": "Seed",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "execution_kind",
+        "label": "Execution kind",
+        "type": "select",
+        "required": true,
+        "options": [
+          "local_fixture",
+          "imported"
+        ]
+      },
+      {
+        "key": "environment",
+        "label": "Environment manifest",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "summary",
+        "label": "Execution summary",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "trial_count",
+        "label": "Trial count",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "artifact_hash",
+        "label": "Artifact SHA-256",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "artifact_url",
+        "label": "Artifact URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "suite",
+        "label": "Reference suite version",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "failure",
+        "label": "Frozen failure setting",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "protocol_snapshot",
+        "label": "Frozen protocol snapshot",
+        "type": "json",
+        "required": false
+      }
+    ]
+  },
+  "agent_trace": {
+    "label": "Agent trace",
+    "prefix": "TRC",
+    "statuses": [
+      "recorded",
+      "imported"
+    ],
+    "fields": [
+      {
+        "key": "run",
+        "label": "Experiment run",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "experiment_run"
+        ]
+      },
+      {
+        "key": "trial_id",
+        "label": "Trial ID",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "agent_id",
+        "label": "Agent ID",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "model",
+        "label": "Model",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "model_version",
+        "label": "Model version",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "prompt_version",
+        "label": "Prompt version",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "environment_version",
+        "label": "Environment version",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "temperature",
+        "label": "Temperature",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 2
+      },
+      {
+        "key": "input",
+        "label": "Input",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "output",
+        "label": "Output",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "decision",
+        "label": "Auditable decision summary (not hidden chain of thought)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "tool_call",
+        "label": "Tool call",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "tool_result",
+        "label": "Tool result",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "timestamp",
+        "label": "Timestamp",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "reward",
+        "label": "Reward",
+        "type": "number",
+        "required": false,
+        "min": -100000,
+        "max": 100000
+      },
+      {
+        "key": "state_before",
+        "label": "State before",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "state_after",
+        "label": "State after",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "latency_ms",
+        "label": "Latency (ms)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "token_count",
+        "label": "Tokens",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 10000000
+      },
+      {
+        "key": "error",
+        "label": "Error",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "observation": {
+    "label": "Observation",
+    "prefix": "OBS",
+    "statuses": [
+      "recorded",
+      "reviewed"
+    ],
+    "fields": [
+      {
+        "key": "run",
+        "label": "Experiment run",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "experiment_run"
+        ]
+      },
+      {
+        "key": "measurement",
+        "label": "Observed measurement",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "conditions",
+        "label": "Conditions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "interpretation",
+        "label": "Interpretation (separate from measurement)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "claim": {
+    "label": "Scientific claim",
+    "prefix": "C",
+    "statuses": [
+      "unverified",
+      "supported",
+      "contradicted",
+      "uncertain",
+      "withdrawn"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "statement",
+        "label": "Claim",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "label": "Scope",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternative explanations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "evidence": {
+    "label": "Evidence record",
+    "prefix": "EV",
+    "statuses": [
+      "unreviewed",
+      "reviewed",
+      "excluded"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "source_record",
+        "label": "Source record",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "paper",
+          "experiment_run",
+          "dataset",
+          "observation",
+          "result"
+        ]
+      },
+      {
+        "key": "observation",
+        "label": "Observation",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "measurement",
+        "label": "Measurement",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "interpretation",
+        "label": "Interpretation",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "strength",
+        "label": "Assessment",
+        "type": "select",
+        "required": false,
+        "options": [
+          "unassessed",
+          "weak",
+          "moderate",
+          "strong"
+        ]
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "contradiction": {
+    "label": "Contradiction",
+    "prefix": "CON",
+    "statuses": [
+      "open",
+      "investigating",
+      "resolved"
+    ],
+    "fields": [
+      {
+        "key": "claim",
+        "label": "Claim",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "claim"
+        ]
+      },
+      {
+        "key": "evidence",
+        "label": "Opposing evidence",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "evidence",
+          "result",
+          "paper"
+        ]
+      },
+      {
+        "key": "explanation",
+        "label": "Why the records disagree",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "resolution",
+        "label": "Resolution or remaining uncertainty",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "dataset": {
+    "label": "Dataset",
+    "prefix": "D",
+    "statuses": [
+      "draft",
+      "available",
+      "archived"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "run",
+        "label": "Experiment run",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "experiment_run"
+        ]
+      },
+      {
+        "key": "version_label",
+        "label": "Dataset version",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "url",
+        "label": "Dataset URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "sha256",
+        "label": "SHA-256",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "license",
+        "label": "License",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "sample_size",
+        "label": "Sample count",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100000000
+      },
+      {
+        "key": "provenance",
+        "label": "Data provenance",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "result": {
+    "label": "Experiment result",
+    "prefix": "RES",
+    "statuses": [
+      "draft",
+      "reviewed",
+      "negative"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "run",
+        "label": "Experiment run",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "experiment_run"
+        ]
+      },
+      {
+        "key": "headline",
+        "label": "Headline result",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "primary_metric",
+        "label": "Primary metric",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "effect_size",
+        "label": "Effect size",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "confidence_interval",
+        "label": "Confidence interval and assumptions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "statistical_test",
+        "label": "Statistical test and assumptions",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "robustness",
+        "label": "Robustness checks",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "failed_tests",
+        "label": "Failed tests",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "unexpected",
+        "label": "Unexpected findings",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "alternatives",
+        "label": "Alternative explanations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "interpretation",
+        "label": "Interpretation",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "does_not_prove",
+        "label": "What does this result NOT prove?",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "comparisons",
+        "label": "Condition measurements (JSON)",
+        "type": "json",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "software": {
+    "label": "Research software",
+    "prefix": "SW",
+    "statuses": [
+      "prototype",
+      "research_tool",
+      "documented",
+      "reproducible",
+      "community",
+      "publishable"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "purpose",
+        "label": "Purpose",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "repository",
+        "label": "Repository URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "release",
+        "label": "Release",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "contributors",
+        "label": "Contributors",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "coverage",
+        "label": "Measured test coverage (%)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "coverage_evidence",
+        "label": "Coverage evidence URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "reproducibility",
+        "label": "Reproducibility",
+        "type": "select",
+        "required": false,
+        "options": [
+          "unassessed",
+          "documented",
+          "independently_reproduced"
+        ]
+      },
+      {
+        "key": "documentation",
+        "label": "Documentation URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "doi",
+        "label": "DOI",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "publications",
+        "label": "Publications using it",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "external_users",
+        "label": "Reported external users",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 1000000
+      },
+      {
+        "key": "evidence",
+        "label": "Maturity evidence",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "publication": {
+    "label": "Research output",
+    "prefix": "PUB",
+    "statuses": [
+      "experiment_complete",
+      "analysis_complete",
+      "figures_ready",
+      "draft",
+      "internal_review",
+      "external_feedback",
+      "preprint",
+      "submission",
+      "revision",
+      "accepted",
+      "rejected",
+      "published",
+      "publication_ready"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "label": "Output type",
+        "type": "select",
+        "required": true,
+        "options": [
+          "paper",
+          "preprint",
+          "software",
+          "dataset",
+          "protocol",
+          "reproduction",
+          "negative_result",
+          "technical_report"
+        ]
+      },
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "results",
+        "label": "Results",
+        "type": "references",
+        "required": false,
+        "kinds": [
+          "result"
+        ]
+      },
+      {
+        "key": "authors",
+        "label": "Authors",
+        "type": "list",
+        "required": false
+      },
+      {
+        "key": "venue",
+        "label": "Venue",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "doi",
+        "label": "DOI",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "url",
+        "label": "Permanent URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "github",
+        "label": "GitHub URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "zenodo",
+        "label": "Zenodo URL",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "datasets",
+        "label": "Datasets",
+        "type": "references",
+        "required": false,
+        "kinds": [
+          "dataset"
+        ]
+      },
+      {
+        "key": "limitations",
+        "label": "Limitations",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "submission_history",
+        "label": "Submission history",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "review_comments",
+        "label": "Review comments",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "review_evidence",
+        "label": "External review evidence",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "peer_reviewed",
+        "label": "Peer-review status (user-declared)",
+        "type": "select",
+        "required": false,
+        "options": [
+          "not_reviewed",
+          "under_review",
+          "accepted"
+        ]
+      },
+      {
+        "key": "reproducibility",
+        "label": "Reproducibility evidence",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "notebook": {
+    "label": "Lab notebook entry",
+    "prefix": "N",
+    "statuses": [
+      "recorded"
+    ],
+    "fields": [
+      {
+        "key": "study",
+        "label": "Workspace",
+        "type": "reference",
+        "required": true,
+        "kinds": [
+          "study"
+        ]
+      },
+      {
+        "key": "experiment",
+        "label": "Experiment",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "experiment"
+        ]
+      },
+      {
+        "key": "previous_entry",
+        "label": "Previous entry (for a follow-up)",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "notebook"
+        ]
+      },
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "question",
+        "label": "Question",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "did",
+        "label": "What I did",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "expected",
+        "label": "What I expected",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "happened",
+        "label": "What happened",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "surprise",
+        "label": "Surprise",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "explanation",
+        "label": "Possible explanation",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "alternative",
+        "label": "Alternative explanation",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "mistake",
+        "label": "Mistake",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "new_question",
+        "label": "New question",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "next_action",
+        "label": "Next action",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "opportunity": {
+    "label": "External opportunity",
+    "prefix": "O",
+    "statuses": [
+      "found",
+      "reviewing",
+      "apply",
+      "applied",
+      "accepted",
+      "rejected",
+      "participating",
+      "completed"
+    ],
+    "fields": [
+      {
+        "key": "type",
+        "label": "Type",
+        "type": "select",
+        "required": true,
+        "options": [
+          "research_group",
+          "citizen_science",
+          "hackathon",
+          "research_sprint",
+          "workshop",
+          "conference",
+          "dataset",
+          "grant",
+          "open_collaboration"
+        ]
+      },
+      {
+        "key": "organization",
+        "label": "Organization",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "domain",
+        "label": "Domain",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "deadline",
+        "label": "Deadline (verify before use)",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "url",
+        "label": "Official URL",
+        "type": "url",
+        "required": true
+      },
+      {
+        "key": "relevance",
+        "label": "Why relevant",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "difficulty",
+        "label": "Entry difficulty",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "outcome",
+        "label": "Potential outcome",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "checked_on",
+        "label": "Last source check",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "listing_state",
+        "label": "Listing state",
+        "type": "select",
+        "required": true,
+        "options": [
+          "unverified_lead",
+          "verified_listing",
+          "expired"
+        ]
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "skill": {
+    "label": "Skill assessment",
+    "prefix": "SK",
+    "statuses": [
+      "unassessed",
+      "assessed"
+    ],
+    "fields": [
+      {
+        "key": "current",
+        "label": "Current level (self-assessed)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 5
+      },
+      {
+        "key": "needed",
+        "label": "Needed level",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 5
+      },
+      {
+        "key": "priority",
+        "label": "Priority",
+        "type": "select",
+        "required": false,
+        "options": [
+          "now",
+          "next",
+          "later"
+        ]
+      },
+      {
+        "key": "learning_project",
+        "label": "Learning project",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "study",
+          "experiment",
+          "software"
+        ]
+      },
+      {
+        "key": "evidence",
+        "label": "Assessment evidence",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "milestone": {
+    "label": "Roadmap milestone",
+    "prefix": "M",
+    "statuses": [
+      "upcoming",
+      "active",
+      "blocked",
+      "completed"
+    ],
+    "fields": [
+      {
+        "key": "phase",
+        "label": "Phase number",
+        "type": "number",
+        "required": true,
+        "min": 1,
+        "max": 10
+      },
+      {
+        "key": "stage",
+        "label": "Career stage",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 8
+      },
+      {
+        "key": "purpose",
+        "label": "Purpose",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "skills",
+        "label": "Required skills",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "criteria",
+        "label": "Completion criteria",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "completion_evidence",
+        "label": "Evidence of completion",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "next_action",
+        "label": "Recommended next action",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "related",
+        "label": "Related records",
+        "type": "references",
+        "required": false,
+        "kinds": [
+          "study",
+          "experiment",
+          "software",
+          "publication"
+        ]
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "weekly": {
+    "label": "Research week",
+    "prefix": "W",
+    "statuses": [
+      "planned",
+      "reflected"
+    ],
+    "fields": [
+      {
+        "key": "week",
+        "label": "Week commencing",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "question",
+        "label": "This week\u2019s question",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "question"
+        ]
+      },
+      {
+        "key": "paper",
+        "label": "One paper to understand",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "paper"
+        ]
+      },
+      {
+        "key": "experiment",
+        "label": "One experiment to advance",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "experiment"
+        ]
+      },
+      {
+        "key": "result",
+        "label": "One result to analyze",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "result"
+        ]
+      },
+      {
+        "key": "community",
+        "label": "One person/community to contact",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "opportunity"
+        ]
+      },
+      {
+        "key": "artifact",
+        "label": "One artifact to improve",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "publication",
+          "software",
+          "dataset"
+        ]
+      },
+      {
+        "key": "reflection",
+        "label": "Weekly reflection",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "learned",
+        "label": "What did I learn?",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "belief",
+        "label": "What belief changed?",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "failed",
+        "label": "What failed?",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "unanswered",
+        "label": "Strongest unanswered question",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "code",
+        "label": "Local identifier (optional)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "tags",
+        "label": "Tags",
+        "type": "list",
+        "required": false
+      }
+    ]
+  },
+  "profile": {
+    "label": "Research identity",
+    "prefix": "ID",
+    "statuses": [
+      "active"
+    ],
+    "fields": [
+      {
+        "key": "identity",
+        "label": "Current identity",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "focus",
+        "label": "Research focus",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "mission",
+        "label": "Your mission",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "daily_goal",
+        "label": "Today\u2019s research goal",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "deep_work",
+        "label": "One deep-work task",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "daily_paper",
+        "label": "One paper",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "paper"
+        ]
+      },
+      {
+        "key": "daily_experiment",
+        "label": "One experiment task",
+        "type": "reference",
+        "required": false,
+        "kinds": [
+          "experiment"
+        ]
+      },
+      {
+        "key": "daily_note",
+        "label": "One notebook question",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  }
+}

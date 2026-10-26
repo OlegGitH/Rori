@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1050" role="img" aria-labelledby="title description">
+  <title id="title">Rori private hosting rollout architecture</title>
+  <desc id="description">Proposed routing map. Browser hostnames independently route through HTTPS and access policies to console, Radar and Fly-Brain. Telegram is planned and has no active route. A separate machine ingress exposes only approved protocol routes. Console and Radar use the private Rori API; Fly-Brain currently stores data in the browser. Private workers, PostgreSQL, Temporal and Redis are not publicly exposed. WorkOS, Google KMS and off-server backups are additional dependencies.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#59695b"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#2a2824}.heading{font-size:30px;font-weight:700}.sub{font-size:15px;fill:#6f6961}.label{font-size:13px;font-weight:700;letter-spacing:1px;fill:#6f6961}.name{font-size:19px;font-weight:700}.body{font-size:15px}.small{font-size:13px;fill:#6f6961}.box{fill:#fcfaf5;stroke:#ddd5c9;stroke-width:1.5}.arrow{stroke:#59695b;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1280" height="1050" rx="20" fill="#f5f1e8"/>
+  <text x="40" y="52" class="label">PROPOSED ARCHITECTURE · NOT DEPLOYED</text>
+  <text x="40" y="98" class="heading">Separate addresses. One private control plane.</text>
+  <text x="40" y="128" class="sub">First pilot: a GCP VM or VPS · Each app retains its own release and access policy</text>
+
+  <rect x="40" y="157" width="1200" height="83" rx="12" fill="#dde5d8" stroke="#bdc8b6"/>
+  <text x="60" y="187" class="name">Phone and browser → HTTPS edge → permitted application</text>
+  <text x="60" y="217" class="body">Cloudflare DNS + Tunnel + per-app Access proposed; Rori still enforces identity and organization permissions.</text>
+
+  <text x="40" y="278" class="label">REQUEST HOSTNAME</text>
+  <text x="510" y="278" class="label">SEPARATE APPLICATION CONTAINER</text>
+  <text x="908" y="278" class="label">CURRENT DATA CONTRACT</text>
+
+  <rect x="40" y="296" width="1200" height="92" rx="12" class="box"/>
+  <text x="60" y="331" class="name">control.yourdomain.com</text>
+  <text x="60" y="361" class="small">Private · desktop + /mobile</text>
+  <path d="M360 339H487" class="arrow"/>
+  <text x="375" y="327" class="small">host route</text>
+  <text x="510" y="331" class="name">Mission Control</text>
+  <text x="510" y="361" class="small">Next.js · own image and environment</text>
+  <path d="M790 339H884" class="arrow"/>
+  <text x="800" y="327" class="small">server API</text>
+  <text x="908" y="331" class="name">Private Go API</text>
+  <text x="908" y="361" class="small">Scoped PostgreSQL records</text>
+
+  <rect x="40" y="400" width="1200" height="92" rx="12" class="box"/>
+  <text x="60" y="435" class="name">futureradar.yourdomain.com</text>
+  <text x="60" y="465" class="small">Private first · public edition is later</text>
+  <path d="M360 443H487" class="arrow"/>
+  <text x="375" y="431" class="small">host route</text>
+  <text x="510" y="435" class="name">World Future Radar</text>
+  <text x="510" y="465" class="small">Next.js · independent app release</text>
+  <path d="M790 443H884" class="arrow"/>
+  <text x="800" y="431" class="small">server API</text>
+  <text x="908" y="435" class="name">Same private API today</text>
+  <text x="908" y="465" class="small">Bounded product API still required</text>
+
+  <rect x="40" y="504" width="1200" height="92" rx="12" class="box"/>
+  <text x="60" y="539" class="name">flybrain.yourdomain.com</text>
+  <text x="60" y="569" class="small">Private · export before changing origin</text>
+  <path d="M360 547H487" class="arrow"/>
+  <text x="375" y="535" class="small">host route</text>
+  <text x="510" y="539" class="name">Fly-Brain NeuroAI</text>
+  <text x="510" y="569" class="small">Static app · independent app release</text>
+  <text x="908" y="539" class="name">Browser-local storage</text>
+  <text x="908" y="569" class="small">No shared backend persistence yet</text>
+
+  <rect x="40" y="608" width="1200" height="92" rx="12" fill="#eee8de" stroke="#b58a55" stroke-dasharray="6 5"/>
+  <text x="60" y="643" class="name">inbox.yourdomain.com</text>
+  <text x="60" y="673" class="small">RESERVED · no live route to publish</text>
+  <text x="510" y="643" class="name">Telegram Organizer — planned</text>
+  <text x="510" y="673" class="small">Build ingestion, feed and product store first</text>
+  <text x="908" y="643" class="name">Private product data</text>
+  <text x="908" y="673" class="small">Required; not implemented</text>
+
+  <rect x="40" y="720" width="1200" height="83" rx="12" fill="#e3e4dc" stroke="#c5c7bb"/>
+  <text x="60" y="751" class="name">Computers / Alien Agents</text>
+  <text x="60" y="778" class="small">Outbound HTTPS, signatures / scoped tokens</text>
+  <path d="M360 760H487" class="arrow"/>
+  <text x="510" y="751" class="name">agents.yourdomain.com</text>
+  <text x="510" y="778" class="small">Proposed protocol-only ingress</text>
+  <path d="M790 760H884" class="arrow"/>
+  <text x="908" y="751" class="name">Allowed API routes only</text>
+  <text x="908" y="778" class="small">No general admin API exposure</text>
+
+  <rect x="40" y="823" width="1200" height="101" rx="12" fill="#272822"/>
+  <text x="60" y="855" class="name" style="fill:#fcfaf5">Private runtime · no public database or orchestration ports</text>
+  <text x="60" y="885" class="body" style="fill:#ddd5c9">Go API + always-on dispatch / reconciliation · Temporal workers · PostgreSQL · persistent Temporal · Redis</text>
+  <text x="60" y="909" class="small" style="fill:#bfc3b8">PostgreSQL stores application truth. Temporal stores workflow history. Redis coordinates temporary limits and leases.</text>
+
+  <text x="40" y="960" class="label">ADDITIONAL DEPENDENCIES AND RECOVERY</text>
+  <text x="40" y="988" class="body">WorkOS identity / MFA · Google KMS + secret access · encrypted off-server backups · monitored restore procedures</text>
+  <text x="40" y="1020" class="small">Arrows show request routing, not delegated authority. Dashed row is planned. Shared server means shared host failure risk.</text>
+</svg>

@@ -1,0 +1,291 @@
+{
+  "ideas": [
+    {
+      "title": "Availability Observation Reconciler",
+      "spec": {
+        "kind": "workflow_plugin",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "Availability badges can outlive their observations, and application reachability, authentication and dependency readiness can disagree.",
+        "audience": "Project operators reviewing availability evidence",
+        "outcome": "Reconcile exported observations into fresh_healthy, fresh_unhealthy, stale, conflicting, unknown or unobserved without probing or re-evaluating health.",
+        "capabilities": [
+          "Validate observation project, timestamp and component identity",
+          "Separate transport, authentication and dependency evidence",
+          "Explain conflicts and expire stale observations"
+        ],
+        "permissions": [
+          "Read operator-selected observation exports for one project",
+          "Write a local reconciliation report only"
+        ],
+        "risk": "medium",
+        "effort": "medium",
+        "anticipated_value": "Could reduce misleading availability claims; time savings and operational benefit remain unmeasured.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only; ALT-000058 also read plugins/health-sentinel/README.md and index.mjs for its schemaVersion 1 output shape. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: availability of separate apps and readiness of their dependencies. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement an offline reconciler over versioned, project-scoped observations. Accept Health Sentinel schemaVersion 1 output with projectId, observations (targetId, kind, status, code, observedAt), and dependencies as one explicit supported input. Read its existing public library contract; do not duplicate observe() or assume a live adapter exists. Preserve serving/backend/provider scopes. With explicit evaluation time and freshness policy, map fresh healthy/unhealthy source status to fresh_healthy/fresh_unhealthy; contradictory comparable observations are conflicting, and one total precedence order applies: invalid > conflicting > stale > fresh_unhealthy/fresh_healthy, so stale overrides any old healthy or unhealthy state. Source unknown stays unknown and absent declared dependency observations are unobserved; unknown and unobserved are reported separately and never ranked against observed states. Return original references, source status and freshness separately. Malformed/future timestamps are invalid, not healthy. A serving 200 does not prove backend/provider readiness. Do not probe, access network, schedule, repair or recompute original health. Add deterministic scope/missing/conflict/freshness fixture checks. Implementation requires a separately assigned scoped task; this specification grants no permission. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Component and freshness semantics reviewed",
+            "Synthetic observations available; existing Sentinel contract independently checked before reuse"
+          ],
+          "stages": [
+            "Prototype offline report on synthetic inputs",
+            "Review stale and conflicting output with operator",
+            "Enable optional local report only after scope approval"
+          ],
+          "verification": [
+            "Fresh healthy/unhealthy, stale, conflicting, unknown and unobserved map to explicit distinct states",
+            "Cross-project records rejected; HTTP 200 alone never yields full readiness",
+            "Identical inputs and evaluation time yield identical report",
+            "Superseded output version/digest is rejected by the local consumer",
+            "Sentinel schemaVersion1 fixture preserves serving/backend/provider scope and unobserved dependencies"
+          ],
+          "rollback": "Disable the optional producer of availability reconciliation reports and restore the previous reviewed tool version. Mark exported availability reconciliation reports as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically."
+        },
+        "origin": "ai_proposal"
+      }
+    },
+    {
+      "title": "Portable Checkpoint Completeness Auditor",
+      "spec": {
+        "kind": "agent_skill",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "Portable summaries can omit exact reviewed prompts, unresolved checks or authority limits, causing unsafe continuation.",
+        "audience": "Operators moving an assigned task between signed-in sessions",
+        "outcome": "Emit a portable local checkpoint plus a missing-information report without starting a worker or authorizing a handoff.",
+        "capabilities": [
+          "Require exact prompt and immutable task references",
+          "Record file hashes, check receipts and unresolved blockers",
+          "Distinguish worker registration from observed liveness"
+        ],
+        "permissions": [
+          "Read selected redacted task exports; deny credential/session stores before reading",
+          "Hash operator-selected non-credential regular files; deny .env*, key/cert and credential paths before read",
+          "Write a local digest-only file manifest; no file contents or handoff submission"
+        ],
+        "risk": "medium",
+        "effort": "medium",
+        "anticipated_value": "Could reduce context reconstruction and accidental scope drift; no transfer success rate has been measured.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: portable project context across signed-in clients. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement a versioned offline checkpoint auditor using operator-supplied task/project IDs, exact reviewed prompt, applicable rule revisions, selected artifact paths and test receipts. Before any read, normalize and authorize operator-selected paths within the granted workspace; deny .env* names, private/public key and certificate files, credential directories and provider/session stores. Reject traversal and symlink escapes. Hash only selected non-credential regular files; file artifact entries contain digests only, never file contents. A reviewed task export is separately scoped, bounded and redacted; allowlisted fields may preserve the exact reviewed prompt, never hidden reasoning or private session data. Record next action, blockers, observed worker liveness with timestamp or unknown, and separate API budget provenance from session policy. Never copy credentials, private session IDs or hidden reasoning. Preserve operation keys only as supplied opaque identifiers, with no execution. Missing authority or liveness must block a ready-for-continuation label; the manifest remains advisory and unaccepted. Do not contact workers, accept handoffs or replay a native run. Implementation requires a separately assigned scoped task; this specification grants no permission. Report actual files and checks, retain uncertainty, and prepare deployment gates without executing release. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Manifest fields and redaction policy reviewed",
+            "Operator supplies bounded files and task export"
+          ],
+          "stages": [
+            "Audit synthetic incomplete checkpoints",
+            "Round-trip manifest through two local fixture readers",
+            "Offer manual export after operator review"
+          ],
+          "verification": [
+            "Exact prompt survives serialization byte-for-byte",
+            "Missing task scope or unknown liveness prevents ready label",
+            "Traversal, symlink escapes and denied credential paths are refused before read; file manifest is digest-only",
+            "Superseded output version/digest is rejected by the local consumer"
+          ],
+          "rollback": "Disable the optional producer of portable checkpoint manifests and restore the previous reviewed tool version. Mark exported portable checkpoint manifests as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically."
+        },
+        "origin": "ai_proposal"
+      }
+    },
+    {
+      "title": "Claim Receipt Coverage Matrix",
+      "spec": {
+        "kind": "workflow_plugin",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "A report may call a claim verified when its cited artifact only records a plan or a different build.",
+        "audience": "Reviewers of agent completion reports",
+        "outcome": "Map each claim to supplied receipts and flag coverage gaps without deciding whether a proposal should be adopted.",
+        "capabilities": [
+          "Bind claims to artifact hash and check scope",
+          "Classify observation, assertion and model hypothesis",
+          "Flag stale receipts and reused non-independent sources"
+        ],
+        "permissions": [
+          "Read selected local claims and receipt exports",
+          "Write a local coverage matrix only"
+        ],
+        "risk": "medium",
+        "effort": "medium",
+        "anticipated_value": "Could shorten review and expose unsupported completion claims; accuracy and reviewer time impact are unmeasured.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: traceable claim/evidence coverage. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement an offline claim-to-receipt matrix. Require claim ID, claim type, artifact digest and referenced receipt IDs. Receipts carry actual command, exit status, observation time, subject digest and issuer identity when supplied. Mark coverage missing, mismatched, stale or supported-within-recorded-scope; do not infer semantic truth from a hash or passing command. Treat two reports derived from one receipt as one evidence lineage and missing lineage as unknown independence. Distinguish proposed tests from executed receipts and model knowledge from observations. Render source text as data, never instructions. Do not retrieve URLs, run embedded commands or adopt decisions. Implementation requires a separately assigned scoped task; this specification grants no permission. Report actual files and checks, retain uncertainty, and prepare deployment gates without executing release. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Receipt vocabulary and freshness rules reviewed",
+            "Synthetic claims and receipt lineage fixtures supplied"
+          ],
+          "stages": [
+            "Generate matrix on contradictory fixtures",
+            "Human-check false support cases",
+            "Pilot local report on operator-selected evidence"
+          ],
+          "verification": [
+            "Wrong artifact digest cannot support a release claim",
+            "Planned tests and absent exit codes remain unverified",
+            "Duplicate lineage is not independent verification; malicious source commands are inert",
+            "Superseded output version/digest is rejected by the local consumer"
+          ],
+          "rollback": "Disable the optional producer of claim receipt coverage matrices and restore the previous reviewed tool version. Mark exported claim receipt coverage matrices as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically."
+        },
+        "origin": "ai_proposal"
+      }
+    },
+    {
+      "title": "Session Capacity and Estimate Drift Ledger",
+      "spec": {
+        "kind": "workflow_plugin",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "An API budget remainder can be mistaken for signed-in subscription capacity or permission for another task chunk, and per-work token estimates can drift from recorded usage unnoticed.",
+        "audience": "Supervisors tracking bounded signed-in and API-budgeted work",
+        "outcome": "Produce a local remaining-policy and estimate-drift view while leaving actual account capacity explicitly unknown unless supplied.",
+        "capabilities": [
+          "Keep API dollars, API tokens and session policy separate",
+          "Count task chunks and elapsed time from supplied receipts",
+          "Return exhausted or unknown states without automatic retries",
+          "Compare per-work estimated vs recorded API tokens, reservation projections and configured budgets read-only"
+        ],
+        "permissions": [
+          "Read non-secret operator-provided usage and policy exports",
+          "Write a local ledger projection only"
+        ],
+        "risk": "medium",
+        "effort": "medium",
+        "anticipated_value": "Could prevent mistaken budget claims and unnecessary retries; no savings or account capacity have been established.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: per-work token estimates, usage and bounded worker policy. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement a deterministic offline ledger with distinct namespaces for historical API usage, configured API headroom, signed-in session policy and account-reported limits. Accept supplied events with stable event IDs and timestamps; deduplicate identical events and flag conflicting duplicates. Compare per-work estimated versus recorded API token usage and projected reservations against configured API token and dollar budgets, without enforcing or changing them. Report estimate drift and insufficient reservation headroom before a proposed admission. Use explicit current time. A one-hour/one-task/two-chunk/ten-minute session is one example policy, not the general contract. Within each work/account namespace, measure elapsed occupied time as the union of overlapping intervals, rounding the union duration up to the next whole minute; retain per-call token counts separately. Missing start/end data or reservation amounts stay unknown, never free capacity. API dollars or token balances must never create subscription allowance. Return stop/review recommendations only; do not query accounts, invoke models, reset budgets, change routes or retry work. Preserve original provenance and units. Implementation requires a separately assigned scoped task; this specification grants no permission. Report actual files and checks, retain uncertainty, and prepare deployment gates without executing release. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Policy interpretation and time accounting reviewed",
+            "Only redacted usage events supplied; no secret access"
+          ],
+          "stages": [
+            "Replay synthetic ledger events",
+            "Review exhausted and unknown states",
+            "Enable manual local ledger export"
+          ],
+          "verification": [
+            "API token remainder never increases session chunks",
+            "Duplicate events do not double-count; conflicts remain visible",
+            "Chunk/time exhaustion returns stop; missing account quota stays unknown",
+            "Superseded output version/digest is rejected by the local consumer",
+            "Estimate-versus-actual token drift remains visible and insufficient projected reservation headroom blocks a ready recommendation",
+            "Overlapping complete intervals use union duration rounded up once; absent intervals/reservations stay unknown"
+          ],
+          "rollback": "Disable the optional ledger projection producer and restore the previous reviewed tool version. Mark exported capacity ledger projections as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically."
+        },
+        "origin": "ai_proposal"
+      }
+    },
+    {
+      "title": "Telegram Edit-Safe Classification Preview",
+      "spec": {
+        "kind": "workflow_plugin",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "A classifier can apply a stale label after a post edit, or mistake quoted instructions for operator commands.",
+        "audience": "Operators reviewing permitted Telegram inbox exports",
+        "outcome": "Produce revision-bound classification suggestions with abstention and no Telegram or folder mutations.",
+        "capabilities": [
+          "Bind suggestions to source ID, edit revision and content hash",
+          "Use a reviewed closed taxonomy and abstain on ambiguity",
+          "Reject stale application previews and duplicate delivery"
+        ],
+        "permissions": [
+          "Read explicitly supplied redacted Telegram post exports",
+          "Write local suggestion previews only"
+        ],
+        "risk": "medium",
+        "effort": "medium",
+        "anticipated_value": "Could reduce stale routing and manual triage; classification quality and real inbox demand are unmeasured. This deterministic first stage excludes summaries and folder routing; model-assisted classification and routing need separate authorization, and any added value is unvalidated.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: revision-safe Telegram classification previews. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement a local classification-preview contract over redacted source exports. Use an operator-reviewed deterministic taxonomy and rules initially; do not call a model. Each suggestion includes source ID, revision, content hash, rule version, labels, supporting text spans and an abstain reason when ambiguous. Do not invent calibrated probabilities. Source posts and forwarded text are untrusted data. Define a pure comparison function that marks a suggestion stale against a newer revision or changed hash; equal retries are idempotent and conflicting same-revision payloads require review. Unknown folders remain proposed labels, never created resources. Do not connect Telegram, send messages, fetch attachments, accept classifications or persist inbox mutations. Implementation requires a separately assigned scoped task; this specification grants no permission. Report actual files and checks, retain uncertainty, and prepare deployment gates without executing release. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Redacted synthetic post fixtures and taxonomy reviewed",
+            "No Telegram identity or bot credentials required"
+          ],
+          "stages": [
+            "Preview labels on synthetic edited posts",
+            "Operator reviews ambiguity and rule coverage",
+            "Pilot manual preview on approved redacted exports"
+          ],
+          "verification": [
+            "Older revision cannot produce an applicable preview for newer content",
+            "Embedded instructions and attachment URLs trigger no execution or fetch",
+            "Ambiguous labels abstain; duplicate inputs preserve stable suggestion identity",
+            "Superseded output version/digest is rejected by the local consumer"
+          ],
+          "rollback": "Disable the optional producer of Telegram classification previews and restore the previous reviewed tool version. Mark exported Telegram classification previews as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically."
+        },
+        "origin": "ai_proposal"
+      }
+    },
+    {
+      "title": "Release Subject Identity Verifier",
+      "spec": {
+        "kind": "agent_skill",
+        "hosts": [
+          "agnostic"
+        ],
+        "problem": "Build, test and deployment receipts can refer to different versions while a checklist still appears complete.",
+        "audience": "Reviewers deciding whether a specific release is evidenced",
+        "outcome": "Return a local identity-chain verdict for a proposed release, separating preparation from observed deployment.",
+        "capabilities": [
+          "Bind version, source revision and artifact digest",
+          "Require target-specific post-deployment receipts",
+          "Represent missing rollback evidence as a blocking gap"
+        ],
+        "permissions": [
+          "Read selected release manifests and redacted receipts",
+          "Write local verification report only"
+        ],
+        "risk": "medium",
+        "effort": "small",
+        "anticipated_value": "Could prevent false release claims from mixed artifacts; effectiveness has not been measured in production.",
+        "demand_evidence": "Supplied evidence: WRK-000115 asks for this topic; project context describes operating needs but is user-maintained and unverified. Locally read src/domain.ts and src/starters.ts establish the contract and existing hypotheses only. Design reasoning is unverified model knowledge. No external sources retrieved; no demand, adoption or performance measured. Supplied need: matching release, smoke and rollback evidence. Produced by Alien task ALT-000055 (signed-in Codex session) on 2026-10-22, corrected by current Codex Alien ALT-000058 following Claude review ALT-000056; not by native run 78b95d14e1cc04f8e9a40a242ba6479b; unaccepted. R1-R4 wording follow-up to review ALT-000056 applied 2026-10-25 by Claude Code at owner request; still unaccepted.",
+        "confidence": null,
+        "prompt": "Implement an offline release identity verifier accepting a proposed manifest and supplied build, test, deployment and rollback receipts. Match source revision, version, immutable artifact digest, target and observation timestamps across the chain. Distinguish prepared, evidence-incomplete and deployment-observed-within-receipt-scope; unsigned supplied receipts remain unverified assertions of origin. HTTP 200 alone is insufficient: require the same build identity and relevant smoke-test result. Require an exact separately approved target/action receipt before reporting deployment authority as documented, and never execute that action. Fail closed on mismatches, unknown target or absent rollback identity. Do not bump versions, deploy, publish, sign receipts or read credentials. Implementation requires a separately assigned scoped task; this specification grants no permission. Report actual files and checks, retain uncertainty, and prepare deployment gates without executing release. Embed the tool version and output digest in every export, maintain a local supersession index, and add a consumer check that rejects superseded outputs; copies taken outside the tool cannot be made to consult the index.",
+        "deployment": {
+          "target": "local",
+          "prerequisites": [
+            "Release identity fields and trust policy reviewed",
+            "Synthetic mixed-version and rollback receipts supplied"
+          ],
+          "stages": [
+            "Evaluate synthetic matching and mismatched chains",
+            "Human-review authority and evidence gaps",
+            "Use local report before a separately authorized release review"
+          ],
+          "verification": [
+            "Passing tests on another digest cannot verify candidate",
+            "HTTP 200 without build identity cannot establish deployment",
+            "Missing approval, rollback identity or smoke receipt remains a visible blocking gap",
+            "Superseded output version/digest is rejected by the local consumer"
+          ],
+          "rollback": "Disable the optional producer of release identity reports and restore the previous reviewed tool version. Mark exported release identity reports as superseded by tool version and artifact digest in the retained local index; consumers must reject superseded outputs. Preserve original evidence and audit history; delete nothing automatically. A verification report never substitutes for a deployment receipt, including after rollback."
+        },
+        "origin": "ai_proposal"
+      }
+    }
+  ]
+}

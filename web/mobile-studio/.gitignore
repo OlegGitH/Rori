@@ -1,0 +1,10 @@
+.env.local
+.env.*.local
+.next/
+.next-build/
+.next-e2e/
+node_modules/
+test-results/
+*.tsbuildinfo
+
+.next-build*/

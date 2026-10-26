@@ -1,0 +1,21 @@
+{
+  "version": "0.1.1",
+  "project": "Mobile App Studio",
+  "execution_mode": "ideas_assessment_and_approved_prototypes",
+  "capabilities": {
+    "idea_intake": "persistent_organization_scoped",
+    "existing_app_links": "saved_not_automatically_connected",
+    "assessment": "real_project_scoped_read_only_alien_worker_with_frozen_snapshot",
+    "market_demand": "unvalidated_model_judgment",
+    "live_research": "not_connected",
+    "proposal_decision": "explicit_authenticated_user_bound_to_saved_result_hash",
+    "prototype_implementation": "approved_idea_and_explicitly_write_enabled_project_worker_required",
+    "handoff_acceptance": "separate_human_review",
+    "native_build": "not_connected",
+    "store_publishing": "not_connected",
+    "production_monitoring": "not_connected",
+    "browser_delivery": "authenticated_local_separate_app_port3700",
+    "demand_research": "authenticated_project_scoped_saved_source_packet_and_grouped_report",
+    "demand_review": "same_provider_adversarial_second_pass_not_independent_verification"
+  }
+}

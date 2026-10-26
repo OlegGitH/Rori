@@ -1,0 +1,11 @@
+Welcome to Rori, a secure control plane for autonomous AI systems. After authentication, Mission Control presents live agents, missions, approvals, incidents, risk, cost, and resource relationships in one operational view.
+
+The Agent Fleet makes every autonomous identity accountable. Operators can inspect ownership, trust, authority, models, current tasks, and cost.
+
+Small computer agents use the same pattern as Jenkins workers. They install as background services, connect outbound over signed HTTPS, pull durable jobs, and return verified receipts. They never receive central database, workflow, or provider credentials. macOS, Linux, and native Windows Services are supported today.
+
+The Authority Explorer answers the essential question: what can this agent actually do? High-impact requests move to the Human Approval Center with their justification, evidence, risk, blast radius, sensitivity, and reversibility visible before authority is granted.
+
+The Security Command Center detects anomalies, blocked actions, prompt injection, and compromised identities. Black Box Replay reconstructs context, plans, delegations, tool calls, policy decisions, and approvals. Immutable receipts preserve the authority chain and outcome for audit.
+
+Provider secrets remain encrypted in the central vault. Rori lets agents reason freely while ensuring they can act only with authority they were explicitly granted.

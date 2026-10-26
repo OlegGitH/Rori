@@ -1,0 +1,5 @@
+.env
+bin/
+reports/
+*.out
+__pycache__/

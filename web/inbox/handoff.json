@@ -1,0 +1,25 @@
+{
+  "summary": "Implemented separate Telegram Inbox website v0.1.2 under web/inbox with no dependency installation or commits. Authenticated Node BFF uses opaque HttpOnly SameSite=Lax server-memory sessions, revalidates /v1/auth/me per protected request, permits only configured-project Inbox routes, requires exact Origin for writes, rejects upstream redirects and bounds requests/responses/timeouts. Responsive Latest uses actual API records, source/kind/date/search filters over last100 items, details with last100 saved events/versions/hashes, explicit untrusted text and manual-import origin labels. Admin-only source-policy connection setup shows one-time secret; admin/operator developer import preserves exact raw JSON bytes and 64-bit Telegram identifiers. Viewer controls are read-only. No server token bootstrap or browser token storage. Local short tokens require both origins loopback. Native browser test found and corrected no-referrer Origin:null login bug; same-origin policy now passes.",
+  "next_steps": "Independent reviewer should inspect code and rerun evidence, then owner verifies this app against the real backend and records runtime version/health/acceptance. Awaiting review: do not accept this handoff automatically. No cloud or live Telegram verification is asserted. Configure a bot/public HTTPS webhook separately when authorized. AI classification, folders, routing and queued command processing remain unimplemented. Search is bounded to100 items; sessions are process-local and restart signs users out.",
+  "artifacts": [
+    "web/inbox/server.mjs",
+    "web/inbox/app.js",
+    "web/inbox/index.html",
+    "web/inbox/styles.css",
+    "web/inbox/package.json",
+    "web/inbox/README.md",
+    "web/inbox/CHANGELOG.md",
+    "web/inbox/server.test.mjs",
+    "web/inbox/browser.test.mjs",
+    "artifacts/inbox-build-20261019/website-unit.log",
+    "artifacts/inbox-build-20261019/website-browser.log"
+  ],
+  "tests": [
+    "node --check web/inbox/server.mjs: passed",
+    "node --check web/inbox/app.js: passed",
+    "node --test web/inbox/server.test.mjs:16 passed",
+    "node --test web/inbox/browser.test.mjs:1 passed; mocked backend fixtures only, existing Chromium headless shell, no dependency install",
+    "git diff --check -- web/inbox: passed"
+  ],
+  "usage_reported": false
+}

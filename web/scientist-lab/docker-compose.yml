@@ -1,0 +1,22 @@
+# Existing Rori API + PostgreSQL are required. Never initialize an empty replacement DB.
+services:
+  scientist-lab:
+    build:
+      context: ../..
+      dockerfile: web/scientist-lab/Dockerfile
+    image: rori/citizen-scientist-lab:0.1.1
+    environment:
+      JARVIS_API_URL: ${JARVIS_API_URL:-http://host.docker.internal:8080}
+      JARVIS_CONTROL_URL: ${JARVIS_CONTROL_URL:-http://127.0.0.1:3000}
+      SCIENCE_PROJECT_ID: ${SCIENCE_PROJECT_ID:?Set the provisioned project ID}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:3600:3600"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3600/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
