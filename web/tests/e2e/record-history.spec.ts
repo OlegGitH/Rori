@@ -41,3 +41,8 @@ test("Alien task history shows saved metadata without guest lease secrets",async
  await page.getByText("Inspect saved record",{exact:true}).first().click();await expect(page.locator("pre").first()).toContainText('"agent_id"');
  expect(await page.locator("main").evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);
 });
+test("release and identity guides are available inside the console",async({page})=>{
+ for(const [slug,title] of [["release-execution","Release execution and deployment review"],["identity-boundary-audit","Identity boundary audit"]]){
+  await page.goto("/docs/"+slug);await expect(page.getByRole("heading",{name:title,exact:true}).first()).toBeVisible();
+ }
+});

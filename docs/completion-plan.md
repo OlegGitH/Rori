@@ -1,6 +1,6 @@
 # Rori completion plan
 
-**Updated 26 October 2026 · The ordered program to finish everything · Production release: blocked.**
+**Updated 27 October 2026 · The ordered program to finish everything · Production release: blocked.**
 
 This is the single sequence for finishing Rori: the release candidate, the private hosted pilot, the invited beta, v1.0 objective ownership and the nine active project applications. It orders the work and names its exit evidence. Detailed gate evidence lives in [P0 release hardening](/docs/p0-release-hardening); per-project task records live in the [portfolio production campaign](/docs/portfolio-production-readiness); deployment design lives in the [first deployed release](/docs/first-deployed-release) and [hosting rollout](/docs/hosting-rollout-plan) plans.
 
@@ -14,19 +14,20 @@ Measured on 25–26 October on the development host unless a source is named.
 
 | Area | State | Source |
 | --- | --- | --- |
-| Source control | Last commit `17b87a4` on 1 October. 201 tracked files modified and 605 changed or untracked paths in total. **No Git remote is configured**, so all work since 1 October exists only on this computer. | `git status`, `git remote` |
-| Schema | 42 migrations (`00042_record_history_indexes`) | `internal/state/migrations` |
-| Local checks | `go build`, `go vet` and all 46 Go unit-test packages pass. State and API integration suites pass against an isolated PostgreSQL. Console typecheck, lint (0 errors, 10 warnings), documentation check and 775 unit tests pass. Browser suites, smoke checks and the two-worker crash matrix were not rerun. | Local run, 26 October |
-| Coverage | Go 68.07% overall, 61.89% startup, 74.16% durable. Console 82.50% statements, 76.93% branches, 80.83% functions. Both pass their gates locally but are not yet an exact-revision report. | [P0 hardening](/docs/p0-release-hardening), 24–25 October |
-| P0 blockers B01–B12 | Code corrections exist for B02–B11. **None is closed**: closure needs deployment or certification evidence. B01 (reviewed source baseline) has not started. | [P0 hardening](/docs/p0-release-hardening) |
-| P1 blockers B13–B14 | Local corrections complete on 25 October (worker/device freshness, truthful labels). | [P0 hardening](/docs/p0-release-hardening) |
-| Network egress | Enforced at the HTTP transport for every organization workload request, including redirects, since 26 October. | [Security and authority](/docs/security-and-authority) |
-| Native provider path | The last native tests on 21–22 October returned APINex HTTP 402 and OpenAI exhausted credit. Work continues through signed-in Alien session workers. | [Portfolio campaign](/docs/portfolio-production-readiness) |
-| Review backlog | 52 Alien handoffs awaited review at the 21 October audit, plus contributions ALT-000053 to ALT-000066 since. None is accepted automatically. | [Portfolio campaign](/docs/portfolio-production-readiness) |
-| Host capacity | 7.1 GiB free. Enough for bounded local checks; not enough for release image builds or restore drills. | `df`, 26 October |
-| Projects | Nine active applications, each with completion, verification and deployment-preparation tasks (WRK-000116 to WRK-000142), plus six platform gates (WRK-000143 to WRK-000148). | [Portfolio campaign](/docs/portfolio-production-readiness) |
+| Source control | Private preservation snapshot `b24be7c` verified at `OlegGitH/Rori`. The original working branch remains unreviewed; this backup excludes original history, databases and keys. | [Release execution](/docs/release-execution) |
+| Schema | Running installation was migrated to 42 in the history campaign. Source now includes migration 43 for Alien task history; the new report records whether it has been promoted. | Release report and migration inventory |
+| Prior verification | ALT-000070: 46 Go packages with PostgreSQL/race, 794 console tests, 23 selected E2E journeys and 4 post-upgrade history checks. | `artifacts/history-certification-20261026/report.html` |
+| Prior coverage | Go 68.63% overall, startup 63.23%, durable about 74.12%. Console 82.68% statements, 76.84% branches, 80.89% functions. New contribution results are recorded separately, not inferred from these. | ALT-000070 frozen profiles |
+| Current hardening | Explicit quarantine tenant predicates, connection-time DNS/IP checks, 16 cursor-history collections including Alien tasks, pinned CI and private state-bootstrap preparation. | [Release execution](/docs/release-execution) |
+| Identity | Local verifier, roles and membership tests exist. Hosted MFA/SSO/directory and session-revocation certification remain open. | [Identity audit](/docs/identity-boundary-audit) |
+| Review backlog | ALT-000067–000070 remained awaiting review at the campaign start. No report is accepted automatically. | Rori saved tasks; refresh before acting |
+| Capacity | This host has limited free disk. Bounded native tests run here; image builds, full restore drills and certification need an isolated runner with at least 20 GB free. | Current release report |
+| Projects | All 21 saved project IDs are preserved. Radar, Fly-Brain, Inbox and other applications retain separate release boundaries. | Saved project inventory |
+| Production | Reviewed immutable release, off-host data/key backups, hosted identity, recovery, load/soak and independent security gates remain open. | [Production certification](/docs/production-certification) |
 
-The engineering foundation is strong: durable execution, PostgreSQL truth, organization isolation, signed computer agents and exact approvals all have tested code paths. **The schedule risk is process, not code.** Three and a half weeks of work are unreviewed, uncommitted and stored on one disk, while new modules and project applications keep growing the review surface that B01 must cover.
+The source now has an off-host preservation copy. That reduces loss risk without
+making the snapshot a reviewed release. Continue through the ordered stages
+below; current implementation and certification states are in the release report.
 
 ## 2. Finish lines
 
