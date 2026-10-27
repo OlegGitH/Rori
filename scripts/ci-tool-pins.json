@@ -1,0 +1,110 @@
+{
+  "verified_at": "2026-10-26T23:21:31.092649+00:00",
+  "actions": [
+    {
+      "action": "actions/checkout",
+      "tag": "v4",
+      "commit": "11d5960a326750d5838078e36cf38b85af677262",
+      "source": "https://github.com/actions/checkout/tree/11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "action": "actions/setup-go",
+      "tag": "v5",
+      "commit": "40f1582b2485089dde7abd97c1529aa768e1baff",
+      "source": "https://github.com/actions/setup-go/tree/40f1582b2485089dde7abd97c1529aa768e1baff"
+    },
+    {
+      "action": "actions/setup-node",
+      "tag": "v4",
+      "commit": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "source": "https://github.com/actions/setup-node/tree/49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "tag": "v4",
+      "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "source": "https://github.com/actions/upload-artifact/tree/ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "action": "hashicorp/setup-terraform",
+      "tag": "v3",
+      "commit": "b9cd54a3c349d3f38e8881555d616ced269862dd",
+      "source": "https://github.com/hashicorp/setup-terraform/tree/b9cd54a3c349d3f38e8881555d616ced269862dd"
+    },
+    {
+      "action": "github/codeql-action/upload-sarif",
+      "tag": "v3",
+      "commit": "4bfa242aa49c5f7c6770b98670d354a7dfac05f8",
+      "source": "https://github.com/github/codeql-action/tree/4bfa242aa49c5f7c6770b98670d354a7dfac05f8"
+    },
+    {
+      "action": "gitleaks/gitleaks-action",
+      "tag": "v2",
+      "commit": "ff98106e4c7b2bc287b24eaf42907196329070c7",
+      "source": "https://github.com/gitleaks/gitleaks-action/tree/ff98106e4c7b2bc287b24eaf42907196329070c7"
+    },
+    {
+      "action": "docker/setup-buildx-action",
+      "tag": "v3",
+      "commit": "8d2750c68a42422c14e847fe6c8ac0403b4cbd6f",
+      "source": "https://github.com/docker/setup-buildx-action/tree/8d2750c68a42422c14e847fe6c8ac0403b4cbd6f"
+    },
+    {
+      "action": "docker/build-push-action",
+      "tag": "v6",
+      "commit": "10e90e3645eae34f1e60eeb005ba3a3d33f178e8",
+      "source": "https://github.com/docker/build-push-action/tree/10e90e3645eae34f1e60eeb005ba3a3d33f178e8"
+    },
+    {
+      "action": "anchore/sbom-action",
+      "tag": "v0",
+      "commit": "e22c389904149dbc22b58101806040fa8d37a610",
+      "source": "https://github.com/anchore/sbom-action/tree/e22c389904149dbc22b58101806040fa8d37a610"
+    },
+    {
+      "action": "aquasecurity/trivy-action",
+      "tag": "v0.36.0",
+      "commit": "ed142fd0673e97e23eac54620cfb913e5ce36c25",
+      "source": "https://github.com/aquasecurity/trivy-action/tree/ed142fd0673e97e23eac54620cfb913e5ce36c25"
+    },
+    {
+      "action": "actions/download-artifact",
+      "commit": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "source": "https://github.com/actions/download-artifact/tree/d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "verification": "Existing release pin resolves in official repository; not a security certification"
+    },
+    {
+      "action": "google-github-actions/auth",
+      "commit": "c200f3691d83b41bf9bbd8638997a462592937ed",
+      "source": "https://github.com/google-github-actions/auth/tree/c200f3691d83b41bf9bbd8638997a462592937ed",
+      "verification": "Existing release pin resolves in official repository; not a security certification"
+    },
+    {
+      "action": "docker/login-action",
+      "commit": "c94ce9fb468520275223c153574b00df6fe4bcc9",
+      "source": "https://github.com/docker/login-action/tree/c94ce9fb468520275223c153574b00df6fe4bcc9",
+      "verification": "Existing release pin resolves in official repository; not a security certification"
+    },
+    {
+      "action": "sigstore/cosign-installer",
+      "commit": "398d4b0eeef1380460a10c8013a76f728fb906ac",
+      "source": "https://github.com/sigstore/cosign-installer/tree/398d4b0eeef1380460a10c8013a76f728fb906ac",
+      "verification": "Existing release pin resolves in official repository; not a security certification"
+    }
+  ],
+  "go_tools": [
+    {
+      "module": "golang.org/x/vuln",
+      "version": "v1.7.0",
+      "go_directive": "go 1.25",
+      "source": "https://proxy.golang.org/golang.org/x/vuln/@v/v1.7.0.mod"
+    },
+    {
+      "module": "github.com/securego/gosec/v2",
+      "version": "v2.29.0",
+      "go_directive": "go 1.25",
+      "source": "https://proxy.golang.org/github.com/securego/gosec/v2/@v/v2.29.0.mod"
+    }
+  ],
+  "note": "Immutable action commits and explicit compatible scanner module versions; upstream identity checked, not a claim of independent security certification."
+}

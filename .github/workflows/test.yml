@@ -11,18 +11,19 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version-file: go.mod
+          go-version: '1.26.10'
           cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: '24.22.1'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
         working-directory: web
+      - run: python3 scripts/check_ci_pins.py
       - run: make unit
       - run: npm run test:unit
         working-directory: web
@@ -39,14 +40,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version-file: go.mod
+          go-version: '1.26.10'
           cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version: '24.22.1'
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -57,7 +58,7 @@ jobs:
       - run: docker compose up -d --build --wait
       - run: make test-all
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: jarvis-test-report-${{ github.run_number }}
           path: artifacts/test-reports/
@@ -69,8 +70,8 @@ jobs:
   infrastructure-contracts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
           terraform_version: 1.9.8
       - run: terraform init -backend=false -input=false
@@ -81,4 +82,10 @@ jobs:
         working-directory: deploy/terraform
       - run: terraform test
         working-directory: deploy/terraform
+      - run: terraform init -backend=false -input=false
+        working-directory: deploy/terraform/state-bootstrap
+      - run: terraform validate
+        working-directory: deploy/terraform/state-bootstrap
+      - run: terraform test
+        working-directory: deploy/terraform/state-bootstrap
       - run: python3 -m unittest discover -s scripts/tests

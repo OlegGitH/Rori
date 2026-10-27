@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"paro/internal/api"
 	"paro/internal/databaseconfig"
 	"paro/internal/egress"
 	"strconv"
@@ -54,6 +55,9 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 		return startupConfig{}, errors.New("local egress exceptions are forbidden in production")
 	}
 	if err := egress.ValidateLocalEndpoints(localEndpoints); err != nil {
+		return startupConfig{}, err
+	}
+	if _, err := api.ParseProjectApplications(lookup("JARVIS_PROJECT_APPS"), config.Environment == "production"); err != nil {
 		return startupConfig{}, err
 	}
 	if config.Environment == "production" {

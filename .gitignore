@@ -42,3 +42,5 @@ coverage-unit.out
 **/coverage/
 **/playwright-report*/
 **/test-results/
+**/*.tfbackend
+**/*.tfbackend.json

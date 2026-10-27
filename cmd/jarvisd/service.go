@@ -250,6 +250,10 @@ func references(list string) []string {
 
 func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVault vault.Service, startup startupConfig, lookup environmentLookup, dependencies serviceDependencies) error {
 	config := loadAPIRuntimeConfig(lookup)
+	projectApplications, err := api.ParseProjectApplications(lookup("JARVIS_PROJECT_APPS"), startup.Environment == "production")
+	if err != nil {
+		return err
+	}
 	identityVerifier, err := loadIdentity(config.Identity, startup.Environment, dependencies)
 	if err != nil {
 		return err
@@ -273,7 +277,7 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	}, RoleModels: config.RoleModels, FallbackModels: config.FallbackModels, LegacySpecialists: config.LegacySpecialists, Log: log, Vault: secretVault, InstallerDir: config.InstallerDir, Identity: identityVerifier, Limiter: limiter,
 		WorkOSWebhookSecret: config.WebhookSecret, WorkOSPortal: portal, PublicURL: config.PublicURL,
 		Steward: steward.Config{Defaults: stewardDefaults(config), EnvironmentProviders: environmentProviders(lookup)}, BudgetDefaults: budgetDefaults(lookup),
-		Temporal: temporalClient, TaskQueue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}, EgressOptions: config.EgressOptions}
+		Temporal: temporalClient, TaskQueue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}, EgressOptions: config.EgressOptions, ProjectApplications: projectApplications}
 	handler := controlServer.Handler()
 	readiness := newReadinessState()
 	server := dependencies.newHTTPServer(config.Listen, readinessHandler(handler, readiness, store.Pool.Ping))

@@ -29,6 +29,7 @@ locals {
       JARVIS_LISTEN                  = "0.0.0.0:8080"
       REDIS_CA_CERT_FILE             = "/var/run/rori/redis-ca/ca.pem"
       JARVIS_DISABLE_BOOTSTRAP_TOKEN = "true"
+      JARVIS_PROJECT_APPS            = var.include_project_apps ? "radar,fly-brain" : "none"
       TEMPORAL_ADDRESS               = var.temporal_address
       TEMPORAL_NAMESPACE             = var.temporal_namespace
       TEMPORAL_SERVER_NAME           = var.temporal_server_name

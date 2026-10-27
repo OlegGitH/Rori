@@ -13,3 +13,6 @@ npm-debug.log
 **/test-results
 .env*
 !.env.example
+**/.env*
+!**/.env.example
+**/.next*

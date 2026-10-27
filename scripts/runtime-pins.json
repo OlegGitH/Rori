@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-10-26T23:54:44.810990+00:00",
+  "minimum_source_go": "1.25.0",
+  "production_go": "1.26.10",
+  "node_lts": "24.22.1",
+  "images": [
+    {
+      "repository": "library/golang",
+      "tag": "1.26.10-bookworm",
+      "digest": "sha256:632dff7351799a5a9954a48dc06670ade72ee44e8c351cdc0e5a57af2fea21af",
+      "source": "https://hub.docker.com/_/golang"
+    },
+    {
+      "repository": "library/node",
+      "tag": "24.22.1-alpine",
+      "digest": "sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53",
+      "source": "https://hub.docker.com/_/node"
+    }
+  ],
+  "evidence_scope": "Official registry digest/content comparison; image build and vulnerability admission remain separate."
+}
