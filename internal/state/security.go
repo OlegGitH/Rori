@@ -326,13 +326,13 @@ func (s *Store) Quarantine(ctx context.Context, subjectType, subjectID, reason, 
 		previous, reversible := "", true
 		switch subjectType {
 		case "device":
-			if err := tx.QueryRow(ctx, "SELECT id,status FROM devices WHERE id=$1 OR ref=$1 FOR UPDATE", subjectID).Scan(&subjectID, &previous); err != nil {
+			if err := tx.QueryRow(ctx, "SELECT id,status FROM devices WHERE organization_id=jarvis_current_organization() AND (id=$1 OR ref=$1) FOR UPDATE", subjectID).Scan(&subjectID, &previous); err != nil {
 				return err
 			}
 			if previous == "revoked" {
 				return fmt.Errorf("%w: device is already revoked", ErrConflict)
 			}
-			if _, err := tx.Exec(ctx, "UPDATE devices SET status='suspended',updated_at=now() WHERE id=$1", subjectID); err != nil {
+			if _, err := tx.Exec(ctx, "UPDATE devices SET status='suspended',updated_at=now() WHERE organization_id=jarvis_current_organization() AND id=$1", subjectID); err != nil {
 				return err
 			}
 		case "model":
@@ -362,12 +362,12 @@ func (s *Store) Quarantine(ctx context.Context, subjectType, subjectID, reason, 
 			if err := tx.QueryRow(ctx, "SELECT id,status FROM mcp_servers WHERE organization_id=jarvis_current_organization() AND id=$1 FOR UPDATE", subjectID).Scan(&subjectID, &previous); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(ctx, "UPDATE mcp_servers SET status='disabled',updated_at=now() WHERE id=$1", subjectID); err != nil {
+			if _, err := tx.Exec(ctx, "UPDATE mcp_servers SET status='disabled',updated_at=now() WHERE organization_id=jarvis_current_organization() AND id=$1", subjectID); err != nil {
 				return err
 			}
 		case "run":
 			reversible = false
-			if err := tx.QueryRow(ctx, "SELECT id,status FROM runs WHERE id=$1", subjectID).Scan(&subjectID, &previous); err != nil {
+			if err := tx.QueryRow(ctx, "SELECT id,status FROM runs WHERE organization_id=jarvis_current_organization() AND id=$1 FOR UPDATE", subjectID).Scan(&subjectID, &previous); err != nil {
 				return err
 			}
 			if err := cancelRunTx(ctx, tx, subjectID); err != nil {
@@ -375,7 +375,7 @@ func (s *Store) Quarantine(ctx context.Context, subjectType, subjectID, reason, 
 			}
 		case "token":
 			reversible = false
-			tag, err := tx.Exec(ctx, "UPDATE user_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE id=$1", subjectID)
+			tag, err := tx.Exec(ctx, "UPDATE user_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE organization_id=jarvis_current_organization() AND id=$1", subjectID)
 			if err != nil {
 				return err
 			}
@@ -429,18 +429,18 @@ func (s *Store) ReleaseQuarantine(ctx context.Context, id string) (Quarantine, e
 		var err error
 		switch q.SubjectType {
 		case "device":
-			_, err = tx.Exec(ctx, "UPDATE devices SET status=$2,updated_at=now() WHERE id=$1 AND status='suspended'", q.SubjectID, q.PreviousState)
+			_, err = tx.Exec(ctx, "UPDATE devices SET status=$2,updated_at=now() WHERE organization_id=jarvis_current_organization() AND id=$1 AND status='suspended'", q.SubjectID, q.PreviousState)
 		case "model":
 			_, err = tx.Exec(ctx, "UPDATE model_profiles SET mode=$2,updated_at=now() WHERE organization_id=jarvis_current_organization() AND reference=$1", q.SubjectID, q.PreviousState)
 		case "tool":
 			_, err = tx.Exec(ctx, "UPDATE tool_policies SET mode=$2,note='',updated_at=now() WHERE organization_id=jarvis_current_organization() AND tool=$1", q.SubjectID, q.PreviousState)
 		case "mcp_server":
-			_, err = tx.Exec(ctx, "UPDATE mcp_servers SET status=$2,updated_at=now() WHERE id=$1", q.SubjectID, q.PreviousState)
+			_, err = tx.Exec(ctx, "UPDATE mcp_servers SET status=$2,updated_at=now() WHERE organization_id=jarvis_current_organization() AND id=$1", q.SubjectID, q.PreviousState)
 		}
 		if err != nil {
 			return err
 		}
-		if _, err = tx.Exec(ctx, "UPDATE quarantines SET status='released',released_by=$2,released_at=now() WHERE id=$1", q.ID, auditActor(ctx, "user")); err != nil {
+		if _, err = tx.Exec(ctx, "UPDATE quarantines SET status='released',released_by=$2,released_at=now() WHERE organization_id=jarvis_current_organization() AND id=$1", q.ID, auditActor(ctx, "user")); err != nil {
 			return err
 		}
 		id = q.ID
