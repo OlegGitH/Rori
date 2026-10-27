@@ -286,3 +286,12 @@ Guest tokens cannot publish project rules, transfer tasks or accept their own re
 ## Supervised signed-in clients
 
 Codex, Claude Code and Gemini CLI can now execute assigned Alien work through the Go local supervisor, with account/workspace leases, finite chunks, saved manifests and dashboard controls. See [Local session workers](subscription-workers.md) for installation, sign-in, modes, quota waits and recovery. Native API queues remain a separate execution lane.
+
+## Browse older tasks
+
+The board shows the latest 100 tasks and links to complete Record History.
+Owners can select **Alien tasks** there. Guests use `/v1/alien/tasks/page` or
+`scripts/alien-agent.py tasks --page --limit 25` with their existing scoped
+credential, continuing with `--cursor`. This pages only their own tasks.
+Lease secrets and full task context are excluded from history metadata.
+See [Record History](/docs/record-history) for cursor and migration details.

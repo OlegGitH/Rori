@@ -14,6 +14,6 @@ describe("history transport and response contract",()=>{
  });
  it("creates safe related links without inventing a deep-link contract",()=>{
   const row={id:"project/with spaces",created_at:"now",title:"Saved title",run_id:"run/a"};
-  expect(historyRecordTitle(row)).toBe("Saved title");expect(historyRecordLink("projects",row)).toBe("/projects/project%2Fwith%20spaces");expect(historyRecordLink("runs",row)).toBe("/activity?run_id=project%2Fwith%20spaces");expect(historyRecordLink("work_items",row)).toBeNull();
+  expect(historyRecordTitle(row)).toBe("Saved title");expect(historyRecordLink("projects",row)).toBe("/projects/project%2Fwith%20spaces");expect(historyRecordLink("runs",row)).toBe("/activity?run_id=project%2Fwith%20spaces");expect(historyRecordLink("work_items",row)).toBeNull();expect(historyRecordLink("alien_tasks",row)).toBe("/alien-agents#task=project%2Fwith%20spaces");
  });
 });

@@ -1,4 +1,4 @@
-export const historyResources = ["projects", "objectives", "work_items", "sessions", "runs", "jobs", "results", "evidence", "artifacts", "decisions", "approvals", "devices", "device_jobs", "device_receipts", "events"] as const;
+export const historyResources = ["projects", "objectives", "work_items", "sessions", "runs", "jobs", "results", "evidence", "artifacts", "decisions", "approvals", "devices", "device_jobs", "device_receipts", "events", "alien_tasks"] as const;
 export type HistoryResource = typeof historyResources[number];
 export type HistoryRecord = { id: string; ref?: string; created_at: string; [key: string]: unknown };
 export interface RecordPage { resource: HistoryResource; items: HistoryRecord[]; has_more: boolean; next_cursor?: string; start_cursor: string; as_of: string; limit: number }
@@ -24,5 +24,6 @@ export function historyRecordLink(resource: HistoryResource, record: HistoryReco
   if (resource === "runs") return `/activity?run_id=${encodeURIComponent(record.id)}`;
   if (resource === "work_items") return null;
   if (resource === "devices") return "/devices";
+  if (resource === "alien_tasks") return `/alien-agents#task=${encodeURIComponent(record.id)}`;
   return typeof record.run_id === "string" ? `/activity?run_id=${encodeURIComponent(record.run_id)}` : null;
 }

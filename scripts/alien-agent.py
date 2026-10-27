@@ -74,6 +74,14 @@ def lease(task):
 
 
 def execute(args):
+    if args.command == "tasks" and not getattr(args, "page", False) and (getattr(args, "cursor", "") or getattr(args, "limit", 100) != 100):
+        raise ValueError("Use --page with --cursor or --limit; legacy tasks output is unchanged")
+    if args.command == "tasks" and getattr(args, "page", False):
+        limit = getattr(args, "limit", 100)
+        cursor = getattr(args, "cursor", "")
+        if limit < 1 or limit > 100 or len(cursor) > 4096:
+            raise ValueError("Page size must be 1–100 and the cursor must be bounded")
+        return request("/tasks/page?limit=" + str(limit) + ("&cursor=" + quote(cursor, safe="") if cursor else ""))
     if args.command in ("me", "tasks"):
         return request("/" + args.command)
     task = args.task
@@ -116,7 +124,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("me", "tasks"):
-        sub.add_parser(command)
+        child = sub.add_parser(command)
+        if command == "tasks":
+            child.add_argument("--page", action="store_true", help="Return one cursor page of assigned-task metadata")
+            child.add_argument("--limit", type=int, default=100, help="Records per page (1–100)")
+            child.add_argument("--cursor", default="", help="next_cursor from the preceding page; use with --page")
     for command in ("claim", "context", "release", "heartbeat", "checkpoint", "report"):
         child = sub.add_parser(command)
         child.add_argument("task", help="Opaque ALT task ID returned by JARVIS")

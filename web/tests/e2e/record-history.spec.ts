@@ -29,3 +29,15 @@ test("a throttled read is an error with a real retry, not empty history",async({
  await page.goto("/records");await expect(page.getByRole("region",{name:"Saved history results"}).getByRole("alert")).toContainText("Fixture history quota reached");await expect(page.getByText("No saved records match these filters.")).toHaveCount(0);
  await page.unroute("**/api/control-plane/record-history/projects?*");await page.getByRole("button",{name:"Retry from first page"}).click();await expect(page.locator("li[data-record-id]").first()).toBeVisible();
 });
+test("Alien task history shows saved metadata without guest lease secrets",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const response=page.waitForResponse(r=>r.url().includes("/api/control-plane/record-history/alien_tasks?"));
+ await page.goto("/records?resource=alien_tasks");
+ const result=await(await response).json();expect(result.resource).toBe("alien_tasks");expect(result.items.length).toBeGreaterThan(0);
+ await expect(page.getByLabel("Record collection")).toHaveValue("alien_tasks");
+ for(const item of result.items){for(const field of ["lease_token","credential_id","operation_key","request_hash","context"]){expect(item).not.toHaveProperty(field);}}
+ await expect(page.locator("li[data-record-id]")).toHaveCount(result.items.length);
+ await expect(page.getByRole("link",{name:"Related view"}).first()).toHaveAttribute("href",/^\/alien-agents#task=/);
+ await page.getByText("Inspect saved record",{exact:true}).first().click();await expect(page.locator("pre").first()).toContainText('"agent_id"');
+ expect(await page.locator("main").evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);
+});

@@ -161,6 +161,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/alien-project-context/{id}", s.saveAlienProjectContext)
 	mux.HandleFunc("GET /v1/alien/me", s.alienGuestMe)
 	mux.HandleFunc("GET /v1/alien/tasks", s.alienGuestTasks)
+	mux.HandleFunc("GET /v1/alien/tasks/page", s.alienGuestTaskPage)
 	mux.HandleFunc("GET /v1/alien/tasks/{id}/context", s.alienGuestContext)
 	mux.HandleFunc("POST /v1/alien/tasks/{id}/claim", s.alienGuestClaim)
 	mux.HandleFunc("POST /v1/alien/tasks/{id}/{action}", func(w http.ResponseWriter, r *http.Request) {

@@ -12,7 +12,7 @@ load the whole database into the browser.
 
 1. Choose a **Collection**: projects, objectives, work items, sessions, runs,
    specialist jobs, results, evidence, artifacts, decisions, approvals,
-   computers, computer jobs, signed receipts or audit events.
+   computers, computer jobs, signed receipts, Alien tasks or audit events.
 2. Enter a title, message, reference or stable ID in **Search**. Text is matched
    literally; `%` and `_` are ordinary characters, not wildcard operators.
 3. Optionally enter a **Project ID or reference** and a **Status**. These filters
@@ -70,3 +70,19 @@ Run the explicit migration command before promoting the new API. It adds no
 customer fields or permissions and cannot remove saved records. If a concurrent
 index build is interrupted, inspect index validity and repair it before retrying;
 do not mark an invalid index successful or alter an applied migration.
+
+## Alien task history
+
+The Alien Agents board remains a recent 100-task overview. Its complete-history
+link opens **Alien tasks** here. Migration 43 adds organization/agent cursor
+indexes; run explicit migrations before deploying the changed API.
+
+Guests use `GET /v1/alien/tasks/page?limit=25` with the same cursor envelope. Their
+agent and organization come only from their credential. Peer-agent cursors and
+query overrides are rejected. Owners use `/v1/record-history/alien_tasks`. Pages
+contain metadata, not lease tokens, credential IDs or full task context. Use the
+existing scoped protocol for an authorized task's context.
+
+CLI: `python3 scripts/alien-agent.py tasks --page --limit 25`, then repeat with
+`--cursor` and the returned value. Keep filters unchanged; stop at
+`has_more=false`. The original `tasks` command remains a recent array.

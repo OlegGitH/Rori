@@ -18,7 +18,7 @@ import (
 
 // History deliberately excludes credentials, enrollment secrets and internal
 // execution checkpoints. Every query still runs inside the authenticated RLS context.
-var historyResources = map[string]bool{"projects": true, "objectives": true, "work_items": true, "sessions": true, "runs": true, "jobs": true, "results": true, "evidence": true, "artifacts": true, "decisions": true, "approvals": true, "devices": true, "device_jobs": true, "device_receipts": true, "events": true}
+var historyResources = map[string]bool{"projects": true, "objectives": true, "work_items": true, "sessions": true, "runs": true, "jobs": true, "results": true, "evidence": true, "artifacts": true, "decisions": true, "approvals": true, "devices": true, "device_jobs": true, "device_receipts": true, "events": true, "alien_tasks": true}
 
 type RecordPage struct {
 	Resource    string            `json:"resource"`
@@ -42,7 +42,13 @@ type historyCursor struct {
 }
 
 func historyFingerprint(f Filter) string {
-	raw, _ := json.Marshal([]string{f.ProjectID, f.SessionID, f.RunID, f.DeviceID, f.Status, f.Query})
+	parts := []string{f.ProjectID, f.SessionID, f.RunID, f.DeviceID, f.Status, f.Query}
+	// Keep existing owner cursor fingerprints compatible. A guest page also
+	// binds the cursor to the agent derived from its authenticated identity.
+	if f.AgentID != "" {
+		parts = append(parts, f.AgentID)
+	}
+	raw, _ := json.Marshal(parts)
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:])
 }
@@ -129,6 +135,7 @@ func historyWhere(resource string, f Filter, args *[]any) []string {
 	add("to_jsonb(t)->>'session_id'=$%d", f.SessionID)
 	add("to_jsonb(t)->>'run_id'=$%d", f.RunID)
 	add("to_jsonb(t)->>'device_id'=$%d", f.DeviceID)
+	add("to_jsonb(t)->>'agent_id'=$%d", f.AgentID)
 	if resource == "work_items" {
 		// Keep filtering consistent with the status exposed by projection():
 		// an unsubmitted brief is saved; submitted work follows its run.
@@ -145,10 +152,10 @@ func historyWhere(resource string, f Filter, args *[]any) []string {
 }
 
 func normalizeHistoryFilter(resource string, f Filter) (Filter, error) {
-	if !historyResources[resource] || f.Limit < 0 || f.Limit > 100 || f.Offset != 0 || len(f.Query) > 512 {
+	if !historyResources[resource] || f.Limit < 0 || f.Limit > 100 || f.Offset != 0 || len(f.Query) > 512 || (f.AgentID != "" && resource != "alien_tasks") {
 		return f, ErrInvalid
 	}
-	for _, value := range []string{f.ProjectID, f.RunID, f.SessionID, f.DeviceID, f.Status} {
+	for _, value := range []string{f.ProjectID, f.RunID, f.SessionID, f.DeviceID, f.Status, f.AgentID} {
 		if len(value) > 128 {
 			return f, ErrInvalid
 		}

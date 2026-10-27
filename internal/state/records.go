@@ -14,6 +14,11 @@ var resources = map[string]bool{"work_items": true, "sessions": true, "runs": tr
 
 func projection(table string) string {
 	switch table {
+	case "alien_tasks":
+		return `jsonb_build_object('id',t.id,'ref',t.ref,'agent_id',t.agent_id,'project_id',t.project_id,
+		'work_id',t.work_id,'title',t.title,'status',t.status,'collaborators',t.collaborators,
+		'lease_until',t.lease_until,'lease_active',t.status='running' AND t.lease_until>now(),
+		'created_at',t.created_at,'updated_at',t.updated_at)`
 	case "work_items":
 		return "to_jsonb(t) - ARRAY['operation_key','request_hash'] || jsonb_build_object('status',COALESCE((SELECT status FROM runs WHERE id=t.run_id),'saved'))"
 	case "runs":

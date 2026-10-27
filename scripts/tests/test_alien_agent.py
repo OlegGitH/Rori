@@ -12,6 +12,18 @@ alien = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(alien)
 
 class AlienClientTests(unittest.TestCase):
+    def test_task_paging_uses_guest_endpoint_and_encodes_the_cursor(self):
+        with patch.object(alien, "request", return_value={"items": []}) as request:
+            alien.execute(SimpleNamespace(command="tasks", page=True, limit=25, cursor="position/value+suffix"))
+            request.assert_called_once_with("/tasks/page?limit=25&cursor=position%2Fvalue%2Bsuffix")
+    def test_task_cursor_cannot_be_silently_ignored_by_legacy_output(self):
+        with patch.object(alien, "request") as request, self.assertRaises(ValueError):
+            alien.execute(SimpleNamespace(command="tasks", page=False, limit=100, cursor="position"))
+        request.assert_not_called()
+    def test_legacy_tasks_contract_is_unchanged(self):
+        with patch.object(alien, "request", return_value=[]) as request:
+            self.assertEqual(alien.execute(SimpleNamespace(command="tasks")), [])
+            request.assert_called_once_with("/tasks")
     def test_claim_is_saved_privately_without_leaking_lease_in_output(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"JARVIS_ALIEN_STATE_DIR": directory}), patch.object(alien, "request", return_value={"task": {"id": "task1"}, "entries": [], "lease": "fencing-secret"}):
             output = alien.execute(SimpleNamespace(command="claim", task="task1"))

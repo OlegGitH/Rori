@@ -127,6 +127,7 @@ type DecisionInput struct {
 }
 
 type Filter struct {
+	AgentID   string
 	ProjectID string
 	SessionID string
 	RunID     string
