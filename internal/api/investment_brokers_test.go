@@ -63,7 +63,8 @@ func TestIntegrationInvestmentBrokerAPIActualReadsKeyEncryptionAndDisconnect(t *
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body)), Header: http.Header{}}, nil
 	})}
 	token := "investment-broker-integration-token-32-bytes"
-	server := httptest.NewServer((&Server{Store: store, Token: token, Vault: v, HTTPClient: client}).Handler())
+	client, egressPolicy := guardedMarketTestClient(t, client.Transport)
+	server := httptest.NewServer((&Server{Store: store, Token: token, Vault: v, HTTPClient: client, EgressOptions: egressPolicy}).Handler())
 	defer server.Close()
 	status, project := call(t, server.URL, token, "POST", "/v1/projects", map[string]string{"title": "Broker test " + state.ID()}, nil)
 	if status != 201 {

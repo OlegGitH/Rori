@@ -68,8 +68,9 @@ func TestIntegrationInvestmentNewsImpactAPI(t *testing.T) {
 		fetches.Add(1)
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("<main>" + strings.Repeat("Captured official economic evidence. ", 80) + "</main>")), Header: http.Header{}}, nil
 	})}
+	client, egressPolicy := guardedMarketTestClient(t, client.Transport)
 	token := "integration-token-with-at-least-thirty-two-bytes"
-	server := httptest.NewServer((&Server{Store: store, Token: token, Model: "mock", LegacySpecialists: true, HTTPClient: client}).Handler())
+	server := httptest.NewServer((&Server{Store: store, Token: token, Model: "mock", LegacySpecialists: true, HTTPClient: client, EgressOptions: egressPolicy}).Handler())
 	defer server.Close()
 	status, project := call(t, server.URL, token, "POST", "/v1/projects", map[string]string{"title": "News impact API " + state.ID()}, nil)
 	if status != 201 {

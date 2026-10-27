@@ -14,6 +14,7 @@ import (
 	"go.temporal.io/sdk/worker"
 	"paro/internal/api"
 	"paro/internal/durable"
+	"paro/internal/egress"
 	"paro/internal/identity"
 	"paro/internal/maintenance"
 	"paro/internal/provider"
@@ -215,6 +216,7 @@ type apiRuntimeConfig struct {
 	LegacySpecialists                                 bool
 	Identity                                          identity.WorkOSConfig
 	WorkOSAPIKey, RedisURL                            string
+	EgressOptions                                     egress.Options
 }
 
 func loadAPIRuntimeConfig(lookup environmentLookup) apiRuntimeConfig {
@@ -231,6 +233,7 @@ func loadAPIRuntimeConfig(lookup environmentLookup) apiRuntimeConfig {
 		LegacySpecialists: lookup("JARVIS_RESUMABLE_SPECIALISTS") == "false",
 		Identity:          identity.WorkOSConfig{Issuer: lookup("WORKOS_ISSUER"), Audience: lookup("WORKOS_AUDIENCE"), JWKSURL: lookup("WORKOS_JWKS_URL")},
 		WorkOSAPIKey:      lookup("WORKOS_API_KEY"), RedisURL: lookup("REDIS_URL"),
+		EgressOptions: egress.Options{LocalEndpoints: references(lookup("JARVIS_EGRESS_LOCAL_ENDPOINTS"))},
 	}
 }
 
@@ -270,14 +273,14 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	}, RoleModels: config.RoleModels, FallbackModels: config.FallbackModels, LegacySpecialists: config.LegacySpecialists, Log: log, Vault: secretVault, InstallerDir: config.InstallerDir, Identity: identityVerifier, Limiter: limiter,
 		WorkOSWebhookSecret: config.WebhookSecret, WorkOSPortal: portal, PublicURL: config.PublicURL,
 		Steward: steward.Config{Defaults: stewardDefaults(config), EnvironmentProviders: environmentProviders(lookup)}, BudgetDefaults: budgetDefaults(lookup),
-		Temporal: temporalClient, TaskQueue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}}
+		Temporal: temporalClient, TaskQueue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}, EgressOptions: config.EgressOptions}
 	handler := controlServer.Handler()
 	readiness := newReadinessState()
 	server := dependencies.newHTTPServer(config.Listen, readinessHandler(handler, readiness, store.Pool.Ping))
 	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), Log: log,
 		Steward: lookup("JARVIS_MODEL_STEWARD") != "false"}
 	log.Info("api.started", "address", config.Listen)
-	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, Log: log}
+	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
 	background := func(ctx context.Context) {
 		go maintainer.Serve(ctx)
 		go controlServer.ServeExecutionBatches(ctx)

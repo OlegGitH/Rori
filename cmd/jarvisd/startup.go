@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"paro/internal/databaseconfig"
+	"paro/internal/egress"
 	"strconv"
 	"time"
 )
@@ -47,6 +48,13 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 	}
 	if config.DatabaseURL == "" {
 		return startupConfig{}, errors.New("DATABASE_URL is required")
+	}
+	localEndpoints := references(lookup("JARVIS_EGRESS_LOCAL_ENDPOINTS"))
+	if config.Environment == "production" && len(localEndpoints) != 0 {
+		return startupConfig{}, errors.New("local egress exceptions are forbidden in production")
+	}
+	if err := egress.ValidateLocalEndpoints(localEndpoints); err != nil {
+		return startupConfig{}, err
 	}
 	if config.Environment == "production" {
 		if err := databaseconfig.RequireVerifiedTLS(config.DatabaseURL); err != nil {

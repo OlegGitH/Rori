@@ -37,6 +37,7 @@ type Maintainer struct {
 	Store            Repository
 	Vault            vault.Service
 	HTTPClient       *http.Client
+	EgressOptions    egress.Options
 	Log              *slog.Logger
 	ScanEvery        time.Duration
 	Now              func() time.Time
@@ -149,7 +150,7 @@ func (m *Maintainer) deliver(ctx context.Context) error {
 			return &egress.BlockedError{Host: host}
 		}
 		return nil
-	}))
+	}), m.EgressOptions)
 	var failures []error
 	for _, hook := range hooks {
 		if hook.Status != "active" || (hook.NextAttemptAt != nil && hook.NextAttemptAt.After(m.now())) {

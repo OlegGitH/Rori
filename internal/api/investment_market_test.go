@@ -5,9 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"os"
+	"paro/internal/egress"
 	"paro/internal/state"
 	"paro/internal/vault"
 	"strings"
@@ -17,6 +20,43 @@ import (
 type marketTransport func(*http.Request) (*http.Response, error)
 
 func (f marketTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+type marketTestResolver struct{}
+
+func (marketTestResolver) LookupNetIP(context.Context, string, string) ([]netip.Addr, error) {
+	return []netip.Addr{netip.MustParseAddr("8.8.8.8")}, nil
+}
+
+// Exercise the real guarded HTTP/TLS path without contacting a market provider.
+// Only this fixture dialer maps the pinned public IP to its in-process server.
+func guardedMarketTestClient(t *testing.T, responder http.RoundTripper) (*http.Client, egress.Options) {
+	t.Helper()
+	upstream := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.URL.Scheme, r.URL.Host = "https", r.Host
+		response, err := responder.RoundTrip(r)
+		if err != nil {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		defer response.Body.Close()
+		for key, values := range response.Header {
+			w.Header()[key] = values
+		}
+		w.WriteHeader(response.StatusCode)
+		_, _ = io.Copy(w, response.Body)
+	}))
+	t.Cleanup(upstream.Close)
+	client := upstream.Client()
+	transport := client.Transport.(*http.Transport)
+	transport.TLSClientConfig.ServerName = "127.0.0.1"
+	transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+		if !strings.HasPrefix(address, "8.8.8.8:") {
+			t.Error("test request bypassed destination pinning")
+		}
+		return (&net.Dialer{}).DialContext(ctx, network, upstream.Listener.Addr().String())
+	}
+	return client, egress.Options{Resolver: marketTestResolver{}}
+}
 
 func TestInvestmentMarketAuthority(t *testing.T) {
 	for _, role := range []string{"admin", "operator", "viewer"} {
@@ -84,8 +124,9 @@ func TestIntegrationInvestmentMarketAPIRefreshAndIdempotency(t *testing.T) {
 		}
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body)), Header: http.Header{}, Request: r}, nil
 	})
+	client, egressPolicy := guardedMarketTestClient(t, client.Transport)
 	token := "integration-token-with-at-least-thirty-two-bytes"
-	server := httptest.NewServer((&Server{Store: store, Token: token, Model: "mock", LegacySpecialists: true, Vault: v, HTTPClient: client}).Handler())
+	server := httptest.NewServer((&Server{Store: store, Token: token, Model: "mock", LegacySpecialists: true, Vault: v, HTTPClient: client, EgressOptions: egressPolicy}).Handler())
 	defer server.Close()
 	status, project := call(t, server.URL, token, "POST", "/v1/projects", map[string]string{"title": "Market API " + state.ID()}, nil)
 	if status != 201 {

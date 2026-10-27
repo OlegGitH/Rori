@@ -3,12 +3,21 @@ package api
 import (
 	"net/http"
 	"net/http/httptest"
+	"paro/internal/egress"
 	"paro/internal/state"
 	"testing"
 )
 
 func TestIntegrationAPINexFlagAndCredentialCheck(t *testing.T) {
-	server, token := integrationServer(t)
+	calls := 0
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Write([]byte(`{"choices":[{"message":{"content":"OK"}}]}`))
+	}))
+	defer upstream.Close()
+	server, token := integrationServer(t, func(s *Server) {
+		s.EgressOptions = egress.Options{LocalEndpoints: []string{upstream.URL}}
+	})
 	status, initial := call(t, server.URL, token, http.MethodGet, "/v1/integrations/apinex", nil, nil)
 	if status != 200 {
 		t.Fatal(status, initial)
@@ -18,12 +27,6 @@ func TestIntegrationAPINexFlagAndCredentialCheck(t *testing.T) {
 	if config["enabled"] != false || config["free_only"] != true {
 		t.Fatal(config)
 	}
-	calls := 0
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		w.Write([]byte(`{"choices":[{"message":{"content":"OK"}}]}`))
-	}))
-	defer upstream.Close()
 	status, credential := call(t, server.URL, token, http.MethodPost, "/v1/vault/credentials", map[string]string{"provider": "apinex", "label": "Test gateway " + state.ID(), "secret": "apinex-mock-secret-only", "base_url": upstream.URL}, nil)
 	if status != 201 {
 		t.Fatal(status, credential)

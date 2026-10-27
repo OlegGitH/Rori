@@ -93,6 +93,32 @@ func TestBootstrapTokenPolicy(t *testing.T) {
 	}
 }
 
+func TestLocalEgressExceptionsRequireExplicitNonProductionOrigins(t *testing.T) {
+	base := map[string]string{"DATABASE_URL": "postgres://fixture", "JARVIS_API_TOKEN": strings.Repeat("x", 32)}
+	for _, tc := range []struct {
+		environment, endpoints string
+		allowed                bool
+	}{
+		{"development", "http://127.0.0.1:8811,http://localhost:8822", true},
+		{"test", "https://[::1]:8811", true},
+		{"test", "http://mock-openai:8090", true},
+		{"development", "http://10.0.0.1:8811", false},
+		{"development", "https://example.com", false},
+		{"production", "http://127.0.0.1:8811", false},
+	} {
+		config := map[string]string{}
+		for key, value := range base {
+			config[key] = value
+		}
+		config["JARVIS_ENV"] = tc.environment
+		config["JARVIS_EGRESS_LOCAL_ENDPOINTS"] = tc.endpoints
+		_, err := loadStartupConfig([]string{"jarvisd", "api"}, mapLookup(config))
+		if (err == nil) != tc.allowed {
+			t.Fatalf("environment %s endpoints %s: %v", tc.environment, tc.endpoints, err)
+		}
+	}
+}
+
 func TestProductionDependencyValidation(t *testing.T) {
 	complete := map[string]string{
 		"JARVIS_KMS_KEY": "kms", "REDIS_URL": "rediss://:fixture@redis:6378", "REDIS_CA_CERT_FILE": "/mounted/ca.pem", "WORKOS_ISSUER": "issuer", "WORKOS_AUDIENCE": "audience",

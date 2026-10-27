@@ -26,7 +26,7 @@ func allowOnly(hosts ...string) Checker {
 func TestClientAllowsPermittedHost(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok") }))
 	defer server.Close()
-	response, err := Client(nil, allowOnly("127.0.0.1")).Get(server.URL)
+	response, err := Client(nil, allowOnly("127.0.0.1"), Options{LocalEndpoints: []string{server.URL}}).Get(server.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestClientChecksEveryRedirectHop(t *testing.T) {
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, redirect, http.StatusFound) }))
 	defer origin.Close()
 
-	_, err := Client(nil, allowOnly("127.0.0.1")).Get(origin.URL)
+	_, err := Client(nil, allowOnly("127.0.0.1"), Options{LocalEndpoints: []string{origin.URL}}).Get(origin.URL)
 	if !errors.Is(err, ErrBlocked) || !strings.Contains(err.Error(), "localhost") {
 		t.Fatalf("redirect err=%v", err)
 	}

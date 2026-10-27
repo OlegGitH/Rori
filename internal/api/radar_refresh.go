@@ -8,7 +8,6 @@ import (
 	"strings"
 	"time"
 
-	"paro/internal/durable"
 	"paro/internal/egress"
 	"paro/internal/state"
 )
@@ -42,7 +41,7 @@ func (s *Server) radarRefresh(w http.ResponseWriter, r *http.Request) {
 	search := s.RadarSearch
 	if search == nil {
 		feeds := defaultRadarSearch()
-		feeds.Client = egress.Client(feeds.Client, s.Store)
+		feeds.Client = egress.Client(feeds.Client, s.Store, s.EgressOptions)
 		search = feeds
 	}
 	items, err := search.Search(ctx)
@@ -72,12 +71,14 @@ func (s *Server) radarRefresh(w http.ResponseWriter, r *http.Request) {
 	if refresh.ProjectID != nil {
 		projectID = *refresh.ProjectID
 	}
-	run, err := s.Store.Submit(ctx, state.Submit{
+	// The review is an ordinary run: budget admission, model routing, and the
+	// organization's autonomy and tool policies apply as they do to any other.
+	run, err := s.submitRun(ctx, state.Submit{
 		SessionID: savedSession.ID,
 		ProjectID: projectID,
 		Message:   prompt,
 		Key:       "radar-refresh/" + refresh.ID,
-	}, durable.DefaultConfig(s.Model))
+	})
 	if err != nil {
 		failure = err.Error()
 		s.respond(w, r, nil, err, 0)

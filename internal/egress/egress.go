@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"sync"
 )
 
 // ErrBlocked matches every refusal by the organization's network rules.
@@ -14,9 +15,12 @@ var ErrBlocked = errors.New("egress blocked by the organization's network rules"
 
 // BlockedError names the refused host. It is terminal: retrying the same
 // request cannot succeed until an administrator changes the rules.
-type BlockedError struct{ Host string }
+type BlockedError struct{ Host, Reason string }
 
 func (e *BlockedError) Error() string {
+	if e.Reason != "" {
+		return "egress to " + e.Host + " is blocked: " + e.Reason
+	}
 	return "egress to " + e.Host + " is not allowed by the organization's network rules"
 }
 func (e *BlockedError) Is(target error) bool { return target == ErrBlocked }
@@ -38,31 +42,50 @@ func (f CheckerFunc) CheckEgress(ctx context.Context, host string) error { retur
 type Transport struct {
 	Base    http.RoundTripper
 	Checker Checker
+	Options Options
+	once    sync.Once
+	guarded http.RoundTripper
+	err     error
 }
 
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if err := t.Checker.CheckEgress(req.Context(), req.URL.Hostname()); err != nil {
+	t.once.Do(func() { t.guarded, t.err = protectedTransport(t.Base, t.Options) })
+	err := t.err
+	if err == nil {
+		err = validateRequest(req)
+	}
+	if err == nil && t.Checker == nil {
+		err = &BlockedError{Host: req.URL.Hostname(), Reason: "organization checker is required"}
+	}
+	if err == nil {
+		err = t.Checker.CheckEgress(req.Context(), req.URL.Hostname())
+	}
+	if err != nil {
 		// A RoundTripper must close the request body, even on error.
-		if req.Body != nil {
+		if req != nil && req.Body != nil {
 			_ = req.Body.Close()
 		}
 		return nil, err
 	}
-	base := t.Base
-	if base == nil {
-		base = http.DefaultTransport
-	}
-	return base.RoundTrip(req)
+	return t.guarded.RoundTrip(withOrigin(req))
 }
 
 // Client returns a copy of client whose requests are checked by checker. The
 // timeout, redirect policy, and cookie jar are preserved; a nil client gets
 // the zero-value defaults.
-func Client(client *http.Client, checker Checker) *http.Client {
+func Client(client *http.Client, checker Checker, options ...Options) *http.Client {
 	guarded := http.Client{}
 	if client != nil {
 		guarded = *client
 	}
-	guarded.Transport = &Transport{Base: guarded.Transport, Checker: checker}
+	var policy Options
+	if len(options) == 1 {
+		policy = options[0]
+	}
+	transport := &Transport{Base: guarded.Transport, Checker: checker, Options: policy}
+	if len(options) > 1 {
+		transport.once.Do(func() { transport.err = &BlockedError{Reason: "multiple egress policies are unsupported"} })
+	}
+	guarded.Transport = transport
 	return &guarded
 }

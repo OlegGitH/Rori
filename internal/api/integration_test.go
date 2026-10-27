@@ -17,7 +17,7 @@ import (
 	"paro/internal/vault"
 )
 
-func integrationServer(t *testing.T) (*httptest.Server, string) {
+func integrationServer(t *testing.T, configure ...func(*Server)) (*httptest.Server, string) {
 	t.Helper()
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
@@ -35,7 +35,11 @@ func integrationServer(t *testing.T) (*httptest.Server, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := httptest.NewServer((&Server{Store: store, Token: token, Model: "mock", Vault: secretVault}).Handler())
+	application := &Server{Store: store, Token: token, Model: "mock", Vault: secretVault}
+	for _, option := range configure {
+		option(application)
+	}
+	server := httptest.NewServer(application.Handler())
 	t.Cleanup(func() {
 		server.Close()
 		store.Close()

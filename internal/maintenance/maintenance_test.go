@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"paro/internal/egress"
 	"paro/internal/state"
 	"paro/internal/webhook"
 )
@@ -86,7 +87,7 @@ func TestTickDeliversSignedEventsToActiveWebhooks(t *testing.T) {
 		hooks:  []state.Webhook{{ID: "active", URL: server.URL, Status: "active"}, {ID: "paused", URL: server.URL, Status: "paused"}},
 		events: []state.Event{{ID: 7, Type: "security.finding"}},
 	}
-	m := Maintainer{Store: store, Vault: fakeVault{}, HTTPClient: server.Client(), Log: slog.New(slog.DiscardHandler)}
+	m := Maintainer{Store: store, Vault: fakeVault{}, HTTPClient: server.Client(), EgressOptions: egress.Options{LocalEndpoints: []string{server.URL}}, Log: slog.New(slog.DiscardHandler)}
 	if err := m.Tick(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +136,7 @@ func TestTickRefusesWebhookRedirectOutsideEgressRules(t *testing.T) {
 		settings: state.OrganizationSettings{EgressEnforced: true},
 		rules:    []state.EgressRule{{Host: "127.0.0.1"}},
 	}
-	m := Maintainer{Store: store, Vault: fakeVault{}, HTTPClient: &http.Client{Timeout: 5 * time.Second}, Log: slog.New(slog.DiscardHandler)}
+	m := Maintainer{Store: store, Vault: fakeVault{}, HTTPClient: &http.Client{Timeout: 5 * time.Second}, EgressOptions: egress.Options{LocalEndpoints: []string{origin.URL}}, Log: slog.New(slog.DiscardHandler)}
 	if err := m.Tick(context.Background()); err != nil {
 		t.Fatal(err)
 	}

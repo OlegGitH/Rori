@@ -48,6 +48,7 @@ type Server struct {
 	TaskQueue string
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
 	HTTPClient          *http.Client
+	EgressOptions       egress.Options
 	Models              ModelPolicy
 	Log                 *slog.Logger
 	Vault               vault.Service
@@ -1130,7 +1131,7 @@ func (s *Server) testCredential(w http.ResponseWriter, r *http.Request) {
 	if in.WorkspaceID != "" {
 		workspaceID = in.WorkspaceID
 	}
-	result := providercheck.Check(ctx, egress.Client(&http.Client{Timeout: 15 * time.Second}, s.Store), credential.Provider, credential.BaseURL, workspaceID, secret, strings.TrimSpace(in.Model))
+	result := providercheck.Check(ctx, egress.Client(&http.Client{Timeout: 15 * time.Second}, s.Store, s.EgressOptions), credential.Provider, credential.BaseURL, workspaceID, secret, strings.TrimSpace(in.Model))
 	outcome := "failed"
 	if result.Status == "connected" {
 		outcome = "succeeded"

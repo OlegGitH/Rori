@@ -33,7 +33,7 @@ func (s *Server) outbound(ctx context.Context, target string) (*http.Client, err
 	if client == nil {
 		client = &http.Client{Timeout: 20 * time.Second}
 	}
-	return egress.Client(client, s.Store), nil
+	return egress.Client(client, s.Store, s.EgressOptions), nil
 }
 
 type securityOverview struct {
