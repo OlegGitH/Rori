@@ -6,6 +6,7 @@ import { ArrowUpRight, BrainCircuit, CalendarClock, Database, FileText, FolderKa
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadarAgentPanel } from "./radar-agent-panel";
 
 type ProjectApplication = {
   id: string;
@@ -65,7 +66,7 @@ export function ProjectApplications() {
       {error && !application && !flyBrain && <div role="alert" className="rounded-md border border-bad-line bg-bad-soft p-4 text-xs text-bad">{error}</div>}
       {loading && !application && !flyBrain && <div className="grid min-h-32 place-items-center text-xs text-muted">Loading application status…</div>}
       {flyBrain && <section className="mb-4 grid gap-4 rounded-lg border border-ok-line bg-ok-soft p-4 xl:grid-cols-[1.2fr_1fr_auto] xl:items-center"><div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-info-soft text-info"><BrainCircuit size={20} /></span><div><div className="flex items-center gap-2"><h3 className="font-semibold text-ink">{flyBrain.name}</h3><Badge severity={flyBrain.status === "online" ? "safe" : "critical"}>{flyBrain.status}</Badge></div><p className="mt-1 text-[10px] text-muted">Independent research web app · v{flyBrain.version}</p><p className="mt-2 max-w-xl text-xs leading-5 text-ink-2">{flyBrain.description}</p></div></div><div className="grid grid-cols-4 gap-2"><MiniStat value={flyBrain.counts.ideas} label="Ideas" /><MiniStat value={flyBrain.counts.active_experiments} label="Active" /><MiniStat value={flyBrain.counts.roadmap_phases} label="Phases" /><MiniStat value={flyBrain.counts.high_impact} label="High impact" /></div><div className="flex gap-2"><a href={flyBrain.public_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-2 rounded-md bg-info-soft px-3 text-xs font-semibold text-ink hover:bg-ok-line">Open map <ArrowUpRight size={13} /></a><Link href={flyBrain.project_url}><Button variant="outline">Project</Button></Link></div></section>}
-      {application && <div className="grid gap-4 xl:grid-cols-[1.1fr_1.4fr_.8fr]">
+      {application && <><div className="grid gap-4 xl:grid-cols-[1.1fr_1.4fr_.8fr]">
         <section className="rounded-lg border border-line bg-surface-2 p-4">
           <div className="flex items-start gap-3"><span className="grid size-10 place-items-center rounded-lg bg-accent-fill text-white"><Radar size={20} /></span><div><div className="flex items-center gap-2"><h3 className="font-semibold text-ink">{application.name}</h3><Badge severity={application.status === "online" ? "safe" : "critical"}>{application.status}</Badge></div><p className="mt-1 text-[10px] text-muted">Independent web app · v{application.version}</p></div></div>
           <p className="mt-4 text-xs leading-5 text-ink-2">Evidence-linked monitoring and explicit forecasts across technology, security, markets, energy, climate, health, defence, and space.</p>
@@ -83,7 +84,8 @@ export function ProjectApplications() {
           <p className="mt-2 line-clamp-3 text-[10px] leading-4 text-muted">{application.latest_report.executive_summary}</p>
           <div className="mt-3 border-t pt-3 text-[9px] text-muted"><p>Last analysis: {formatDate(application.last_analysis)}</p><p className="mt-1">Dataset: {application.dataset.replaceAll("_", " ")}</p></div>
         </section>
-      </div>}
+      </div>
+      <RadarAgentPanel onUpdated={() => void load()} /></>}
       {error && (application || flyBrain) && <p className="mt-3 text-[10px] text-warn">Showing available project snapshots. {error}</p>}
     </CardContent>
   </Card>;
