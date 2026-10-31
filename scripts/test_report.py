@@ -4,6 +4,12 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
+import queue
+import signal
+import tempfile
+import threading
+import uuid
 import html
 import json
 import os
@@ -23,7 +29,7 @@ ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 FULL_STAGES = [
     ("go-unit", "Go unit and race", "Unit", ["make", "unit"], ROOT),
     ("go-vet", "Go static analysis", "Quality", ["make", "vet"], ROOT),
-    ("web-unit", "Web unit", "Unit", ["npm", "run", "test:unit"], ROOT / "web"),
+    ("web-unit", "Web unit and coverage", "Unit", ["npm", "run", "test:unit:coverage", "--", "--maxWorkers=2"], ROOT / "web"),
     ("web-types", "TypeScript", "Quality", ["npm", "run", "typecheck"], ROOT / "web"),
     ("radar-types", "Radar TypeScript", "Quality", ["npm", "run", "typecheck"], ROOT / "web" / "radar"),
     ("web-lint", "ESLint", "Quality", ["npm", "run", "lint"], ROOT / "web"),
@@ -34,7 +40,28 @@ FULL_STAGES = [
     ("e2e", "Browser end-to-end", "E2E", ["make", "e2e"], ROOT),
 ]
 
-QUICK_IDS = {"go-unit", "go-vet", "web-unit", "web-types", "radar-types", "web-lint", "smoke", "e2e"}
+# Separate applications have separate contracts. Running only the console must
+# never silently stand in for checking the portfolio.
+FULL_STAGES += [
+    ("release-controls", "Release and runner controls", "Unit", ["python3", "-m", "unittest", "discover", "-s", "scripts/tests"], ROOT),
+    ("docs-check", "Published documentation consistency", "Quality", ["node", "scripts/sync-web-docs.mjs", "--check"], ROOT),
+    ("ci-pins", "Immutable CI dependencies", "Quality", ["python3", "scripts/check_ci_pins.py"], ROOT),
+    ("radar-unit", "Radar unit", "Unit", ["npm", "run", "test:unit", "--", "--maxWorkers=2"], ROOT / "web/radar"),
+    ("fly-contracts", "Fly-Brain unit, server and browser fixtures", "Integration", ["node", "--test", "workspace.test.mjs", "server.test.mjs", "browser.test.mjs"], ROOT / "web/fly-brain"),
+    ("inbox-unit", "Telegram Inbox server contracts", "Unit", ["npm", "test"], ROOT / "web/inbox"),
+    ("plugin-health", "Plugin health-sentinel contracts", "Unit", ["npm", "run", "test:health-sentinel"], ROOT / "web/plugin-studio"),
+    ("reconcile-unit", "AgentReconcile unit", "Unit", ["make", "test"], ROOT / "agentreconcile"),
+    ("reconcile-vet", "AgentReconcile static analysis", "Quality", ["go", "vet", "./..."], ROOT / "agentreconcile"),
+]
+for application in ("investment-lab", "income-manager", "scientist-lab", "mobile-studio", "plugin-studio"):
+    FULL_STAGES += [
+        (application + "-unit", application + " unit", "Unit", ["npm", "test", "--", "--maxWorkers=2"], ROOT / "web" / application),
+        (application + "-types", application + " TypeScript", "Quality", ["npm", "run", "typecheck"], ROOT / "web" / application),
+        (application + "-build", application + " build", "Build", ["npm", "run", "build"], ROOT / "web" / application),
+        (application + "-browser", application + " browser", "E2E", ["npm", "run", "test:e2e"], ROOT / "web" / application),
+    ]
+
+QUICK_IDS = {"go-unit", "go-vet", "web-unit", "web-types", "radar-types", "web-lint", "smoke"}
 
 
 def clean(value: str) -> str:
@@ -73,9 +100,15 @@ def overall_status(stages: list[dict[str, Any]]) -> str:
 
 def atomic_text(path: Path, value: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(value, encoding="utf-8")
-    temporary.replace(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, prefix="." + path.name, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(value)
+        temporary.replace(path)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
 
 
 def report_document(run: dict[str, Any]) -> str:
@@ -100,7 +133,7 @@ def report_document(run: dict[str, Any]) -> str:
           <code class="command">$ {html.escape(command)}</code>
           <details {'open' if stage['status'] in {'failed', 'running', 'canceled'} else ''}><summary>Console output{log_link}</summary><pre>{html.escape(output or 'No output recorded.')}</pre></details>
         </article>""")
-    run_json = html.escape(json.dumps({"run_id": run["run_id"], "status": status, "scope": run["scope"], "passed": passed, "failed": failed, "duration": duration(total_seconds)}))
+    run_json = json.dumps({"run_id": run["run_id"], "status": status, "scope": run["scope"], "passed": passed, "failed": failed, "duration": duration(total_seconds)}).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{refresh}
 <title>JARVIS Test Report · {html.escape(run['run_id'])}</title>
@@ -111,7 +144,7 @@ def report_document(run: dict[str, Any]) -> str:
 <main><section class="summary"><div class="metric overall {status}"><small>Overall status</small><strong>{status}</strong></div><div class="metric"><small>Passed</small><strong>{passed}</strong></div><div class="metric"><small>Failed</small><strong>{failed}</strong></div><div class="metric"><small>Stages</small><strong>{len(completed)} / {len(run['stages'])}</strong></div><div class="metric"><small>Duration</small><strong>{duration(total_seconds)}</strong></div></section>
 <div class="controls"><button onclick="setDetails(true)">Expand logs</button><button onclick="setDetails(false)">Collapse logs</button><button onclick="copySummary()">Copy summary</button><a class="action" href="../index.html">All runs</a><span>Updated {generated}</span></div>
 <section class="stages">{''.join(cards)}</section><footer>Generated by scripts/test_report.py · full logs and machine-readable results are stored beside this report.</footer></main>
-<script>const summary=JSON.parse("{run_json}".replaceAll('&quot;','\\"'));function setDetails(value){{document.querySelectorAll('details').forEach(x=>x.open=value)}}async function copySummary(){{await navigator.clipboard.writeText(`JARVIS test ${{summary.run_id}}: ${{summary.status}} · ${{summary.passed}} passed · ${{summary.failed}} failed · ${{summary.duration}}`)}}</script>
+<script>const summary={run_json};function setDetails(value){{document.querySelectorAll('details').forEach(x=>x.open=value)}}async function copySummary(){{await navigator.clipboard.writeText(`JARVIS test ${{summary.run_id}}: ${{summary.status}} · ${{summary.passed}} passed · ${{summary.failed}} failed · ${{summary.duration}}`)}}</script>
 </body></html>"""
 
 
@@ -138,8 +171,32 @@ def publish(run: dict[str, Any], output_root: Path, run_dir: Path) -> None:
     atomic_text(run_dir / "results.json", json.dumps(run, indent=2) + "\n")
     document = report_document(run)
     atomic_text(run_dir / "report.html", document)
-    atomic_text(output_root / "latest.html", document)
+    target = html.escape(run["run_id"] + "/report.html", quote=True)
+    atomic_text(output_root / "latest.html", '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + target + '"><title>Latest Rori test report</title><a href="' + target + '">Open latest run</a>')
     atomic_text(output_root / "index.html", index_document(output_root))
+
+
+def terminate_stage(process: subprocess.Popen) -> None:
+    """Stop the process tree owned by this stage, including stdout-holding children."""
+    if os.name == "posix":
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError):
+            pass
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    elif process.poll() is None:
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 def execute_stage(stage: dict[str, Any], run: dict[str, Any], output_root: Path, run_dir: Path) -> None:
@@ -150,41 +207,116 @@ def execute_stage(stage: dict[str, Any], run: dict[str, Any], output_root: Path,
     environment = os.environ.copy()
     environment.pop("MAKEFLAGS", None)
     environment.pop("MFLAGS", None)
-    lines: list[str] = []
+    environment.setdefault("PLAYWRIGHT_HTML_OPEN", "never")
+    tail: deque[str] = deque()
+    size = 0
+    log_path = run_dir / "logs" / (stage["id"] + ".log")
+    log_path.parent.mkdir(parents=True, exist_ok=True)
     print(f"\n[{stage['category']}] {stage['name']}", flush=True)
     print(f"$ {shell_command(stage['command'])}", flush=True)
-    try:
-        process = subprocess.Popen(stage["command"], cwd=stage["working_directory"], env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", bufsize=1)
-        assert process.stdout is not None
-        for line in process.stdout:
-            print(line, end="", flush=True)
-            lines.append(clean(line))
-        exit_code = process.wait()
-        stage["exit_code"] = exit_code
-        stage["status"] = "passed" if exit_code == 0 else "failed"
-    except FileNotFoundError as error:
-        stage["exit_code"] = 127
-        stage["status"] = "failed"
-        lines.append(str(error) + "\n")
-    stage["duration_seconds"] = round(time.monotonic() - started, 3)
-    stage["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
-    stage["output"] = "".join(lines)
-    atomic_text(run_dir / "logs" / f"{stage['id']}.log", stage["output"])
-    publish(run, output_root, run_dir)
+    process = None
+    reader = None
+    stop_reader = threading.Event()
+    with log_path.open("w", encoding="utf-8") as log:
+        def append(value: str) -> None:
+            nonlocal size
+            log.write(value)
+            log.flush()
+            print(value, end="", flush=True)
+            tail.append(value)
+            size += len(value)
+            while size > 300_000 and len(tail) > 1:
+                size -= len(tail.popleft())
+        try:
+            process = subprocess.Popen(stage["command"], cwd=stage["working_directory"], env=environment,
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=os.name == "posix")
+            assert process.stdout is not None
+            chunks: queue.Queue = queue.Queue(maxsize=32)
+            def read_output() -> None:
+                try:
+                    while not stop_reader.is_set():
+                        data = process.stdout.read1(4096)
+                        if not data:
+                            break
+                        while not stop_reader.is_set():
+                            try:
+                                chunks.put(data.decode("utf-8", errors="replace"), timeout=0.1)
+                                break
+                            except queue.Full:
+                                continue
+                finally:
+                    while not stop_reader.is_set():
+                        try:
+                            chunks.put(None, timeout=0.1)
+                            break
+                        except queue.Full:
+                            continue
+            reader = threading.Thread(target=read_output, daemon=True)
+            reader.start()
+            deadline = started + stage.get("timeout_seconds", 1200)
+            timed_out = False
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    timed_out = True
+                    terminate_stage(process)
+                    append("\nStage timed out; process-tree termination was requested.\n")
+                    break
+                try:
+                    chunk = chunks.get(timeout=min(remaining, 0.25))
+                except queue.Empty:
+                    continue
+                if chunk is None:
+                    break
+                append(chunk)
+            exit_code = 124 if timed_out else process.wait(timeout=max(0.01, deadline-time.monotonic()))
+            stage["exit_code"] = exit_code
+            stage["status"] = "passed" if exit_code == 0 else "failed"
+            stage["timed_out"] = timed_out
+        except KeyboardInterrupt:
+            if process is not None:
+                terminate_stage(process)
+            stage["status"], stage["exit_code"] = "canceled", 130
+            append("\nCanceled by operator; process-tree termination was requested.\n")
+            raise
+        except (OSError, subprocess.TimeoutExpired) as error:
+            if process is not None:
+                terminate_stage(process)
+            stage["exit_code"], stage["status"] = 127, "failed"
+            append(str(error) + "\n")
+        finally:
+            stop_reader.set()
+            if reader is not None:
+                reader.join(timeout=1)
+            cleanup_incomplete = reader is not None and reader.is_alive()
+            stage["cleanup_incomplete"] = cleanup_incomplete
+            if cleanup_incomplete:
+                append("\nA remaining stdout owner could not be confirmed stopped; inspect the stage processes.\n")
+            if process is not None and process.stdout is not None and not cleanup_incomplete:
+                process.stdout.close()
+            stage["duration_seconds"] = round(time.monotonic() - started, 3)
+            stage["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            stage["output"] = clean("".join(tail))[-300_000:]
+            if log_path.stat().st_size > 300_000:
+                stage["output"] = "Full output retained in the stage log; showing the final 300000 characters.\n" + stage["output"]
+            publish(run, output_root, run_dir)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quick", action="store_true", help="run unit, quality, and smoke stages only")
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--stage-timeout", type=int, default=1200, help="maximum seconds per stage")
     args = parser.parse_args()
+    if args.stage_timeout < 1:
+        parser.error("stage timeout must be positive")
     scope = "quick" if args.quick else "full"
     selected = [stage for stage in FULL_STAGES if not args.quick or stage[0] in QUICK_IDS]
     now = datetime.now().astimezone()
-    run_id = now.strftime("%Y%m%d-%H%M%S") + f"-{scope}"
+    run_id = now.strftime("%Y%m%d-%H%M%S") + f"-{scope}-" + uuid.uuid4().hex[:8]
     output_root = args.output_root.resolve()
     run_dir = output_root / run_id
-    stages = [{"id": identifier, "name": name, "category": category, "command": command, "working_directory": str(cwd), "status": "pending", "output": "", "exit_code": None, "duration_seconds": None} for identifier, name, category, command, cwd in selected]
+    stages = [{"id": identifier, "name": name, "category": category, "command": command, "working_directory": str(cwd), "status": "pending", "timeout_seconds": args.stage_timeout, "output": "", "exit_code": None, "duration_seconds": None} for identifier, name, category, command, cwd in selected]
     run: dict[str, Any] = {"schema_version": 1, "run_id": run_id, "scope": scope, "started_at": now.isoformat(timespec="seconds"), "finished_at": None, "status": "pending", "stages": stages}
     publish(run, output_root, run_dir)
     try:

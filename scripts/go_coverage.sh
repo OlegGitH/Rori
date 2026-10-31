@@ -46,7 +46,7 @@ for package in $packages; do
   docker exec "$name" createdb -U postgres "$database"
   TEST_DATABASE_URL="postgres://postgres:${password}@127.0.0.1:${port}/${database}?sslmode=disable" \
   JARVIS_DB_PASSWORD="$password" \
-    go test -p 1 -timeout 180s -count=1 -coverpkg=./... -coverprofile="$profile_dir/${index}.out" "$package"
+    go test -race -p 1 -timeout 180s -count=1 -coverpkg=./... -coverprofile="$profile_dir/${index}.out" "$package"
   # Retain profiles, not disposable databases. Keeping every migrated database
   # until the end can exhaust a small developer disk without improving coverage.
   docker exec "$name" dropdb -U postgres --force "$database"
