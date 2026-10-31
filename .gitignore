@@ -44,3 +44,6 @@ coverage-unit.out
 **/test-results/
 **/*.tfbackend
 **/*.tfbackend.json
+
+# Next regenerates route/environment declarations for the selected build directory.
+**/next-env.d.ts

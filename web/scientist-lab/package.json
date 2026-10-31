@@ -6,7 +6,7 @@
     "dev": "../node_modules/.bin/next dev --hostname 127.0.0.1 --port 3600",
     "build": "../node_modules/.bin/next build",
     "start": "node scripts/start.mjs",
-    "typecheck": "../node_modules/.bin/tsc --noEmit",
+    "typecheck": "../node_modules/.bin/next typegen && ../node_modules/.bin/tsc --noEmit",
     "test": "../node_modules/.bin/vitest run --config vitest.config.mts",
     "test:fixture": "../node_modules/.bin/playwright test --config playwright.fixture.config.ts",
     "test:e2e": "../node_modules/.bin/playwright test --config playwright.config.ts"
