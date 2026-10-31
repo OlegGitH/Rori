@@ -4,6 +4,11 @@ test -f .env || { echo 'run make configure first' >&2; exit 2; }
 set -a
 . ./.env
 set +a
+# Container/image caches and multi-platform compilers need a separate budget.
+# This check runs before even the isolated stack cleanup/provisioning commands.
+minimum_free_gib=20
+if [ "${JARVIS_TEST_SKIP_BUILD:-false}" = "true" ]; then minimum_free_gib=2; fi
+python3 scripts/check_test_capacity.py --min-free-gib "$minimum_free_gib"
 test_project="${JARVIS_TEST_PROJECT:-paro-integration}"
 postgres_port="${TEST_POSTGRES_PORT:-15432}"
 api_port="${TEST_API_PORT:-18080}"
