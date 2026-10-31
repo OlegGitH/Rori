@@ -16,7 +16,7 @@ import (
 	rp "paro/internal/runtimeprotocol"
 )
 
-const Version = "0.2.19"
+const Version = "0.2.20"
 
 func NewID() string {
 	var b [16]byte

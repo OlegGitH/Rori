@@ -173,7 +173,7 @@ func (p *process) read(kind string, source io.Reader) error {
 }
 func ClassifyFailure(message string) string {
 	lower := strings.ToLower(message)
-	for _, part := range []string{"unauthorized", "not logged in", "authentication", "sign in", "login required", "401"} {
+	for _, part := range []string{"unauthorized", "not logged in", "authentication", "sign in", "login required", "failed to authenticate", "oauth session expired", "refresh token expired", "refresh token has expired", "401"} {
 		if strings.Contains(lower, part) {
 			return "sign_in"
 		}
