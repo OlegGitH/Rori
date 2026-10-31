@@ -42,6 +42,7 @@ func (s *Server) radarRefresh(w http.ResponseWriter, r *http.Request) {
 	if search == nil {
 		feeds := defaultRadarSearch()
 		feeds.Client = egress.Client(feeds.Client, s.Store, s.EgressOptions)
+		defer feeds.Client.CloseIdleConnections()
 		search = feeds
 	}
 	items, err := search.Search(ctx)

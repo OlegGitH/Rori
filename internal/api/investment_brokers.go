@@ -159,6 +159,7 @@ func (s *Server) syncBroker(w http.ResponseWriter, r *http.Request) {
 					if e != nil {
 						v.Status = "policy_blocked"
 					} else {
+						defer client.CloseIdleConnections()
 						portfolio, e := broker.Fetch(ctx, client, c.Spec, keys)
 						if e == nil {
 							current, checkErr := s.Store.CredentialForTest(ctx, c.CredentialID)

@@ -49,7 +49,7 @@ type Transport struct {
 }
 
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	t.once.Do(func() { t.guarded, t.err = protectedTransport(t.Base, t.Options) })
+	t.initialize()
 	err := t.err
 	if err == nil {
 		err = validateRequest(req)
@@ -68,6 +68,20 @@ func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 	return t.guarded.RoundTrip(withOrigin(req))
+}
+
+// initialize publishes the guarded clone through the same synchronization used
+// by requests and pool cleanup. Closing idle connections is safe before use or
+// concurrently with RoundTrip, just as it is on net/http.Transport.
+func (t *Transport) initialize() {
+	t.once.Do(func() { t.guarded, t.err = protectedTransport(t.Base, t.Options) })
+}
+
+func (t *Transport) CloseIdleConnections() {
+	t.initialize()
+	if closer, ok := t.guarded.(interface{ CloseIdleConnections() }); ok {
+		closer.CloseIdleConnections()
+	}
 }
 
 // Client returns a copy of client whose requests are checked by checker. The

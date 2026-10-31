@@ -161,6 +161,7 @@ func (s *Server) submitInvestmentImpact(w http.ResponseWriter, r *http.Request) 
 				ch <- market.HeadlineSource(source.News)
 				return
 			}
+			defer client.CloseIdleConnections()
 			ch <- market.FetchArticle(ctx, client, source.News)
 		}(source)
 	}

@@ -146,6 +146,7 @@ func (s *Server) discoverMCP(ctx context.Context, server state.MCPServer) (state
 		_, _ = s.Store.RecordMCPDiscovery(ctx, server.ID, nil, nil, err.Error())
 		return s.Store.MCPServer(ctx, server.ID)
 	}
+	defer client.CloseIdleConnections()
 	discoveryCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	discovery, err := mcp.Discover(discoveryCtx, client, server.URL)

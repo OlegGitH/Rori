@@ -151,6 +151,7 @@ func (m *Maintainer) deliver(ctx context.Context) error {
 		}
 		return nil
 	}), m.EgressOptions)
+	defer client.CloseIdleConnections()
 	var failures []error
 	for _, hook := range hooks {
 		if hook.Status != "active" || (hook.NextAttemptAt != nil && hook.NextAttemptAt.After(m.now())) {

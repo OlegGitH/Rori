@@ -373,6 +373,7 @@ func (s *Server) testWebhook(w http.ResponseWriter, r *http.Request) {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
+	defer client.CloseIdleConnections()
 	secret, err := s.Vault.Open(hook.ID, "webhook", hook.Ciphertext, hook.Nonce)
 	if err != nil {
 		s.respond(w, r, nil, err, 0)

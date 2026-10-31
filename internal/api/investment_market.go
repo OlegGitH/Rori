@@ -215,6 +215,7 @@ func (s *Server) refreshInvestmentMarket(w http.ResponseWriter, r *http.Request)
 		s.respond(w, r, nil, err, 0)
 		return
 	}
+	defer client.CloseIdleConnections()
 	credential, err := s.Store.CredentialForTest(ctx, c.CredentialID)
 	if err != nil {
 		s.respond(w, r, nil, err, 0)
@@ -286,6 +287,7 @@ func (s *Server) refreshInvestmentNews(w http.ResponseWriter, r *http.Request) {
 			v := result{status: market.FeedState{Name: f.Name, URL: f.URL, Status: "unavailable"}}
 			client, e := s.outbound(ctx, f.URL)
 			if e == nil {
+				defer client.CloseIdleConnections()
 				items, e := market.FetchFeed(ctx, client, f)
 				if e == nil {
 					v.status.Status = "connected"

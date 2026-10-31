@@ -252,6 +252,7 @@ func (s *Server) scanSupplyChain(w http.ResponseWriter, r *http.Request) {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
+	defer client.CloseIdleConnections()
 	components := sentinel.Inventory(nil)
 	vulnerabilities, err := sentinel.QueryOSV(ctx, client, osvEndpoint, components)
 	if err != nil {
