@@ -1,18 +1,44 @@
+# This stack never inherits paid provider capacity from the developer .env.
+x-test-models: &test-models
+  JARVIS_ENV: test
+  JARVIS_EGRESS_LOCAL_ENDPOINTS: http://mock-openai:8090
+  JARVIS_MODEL_STEWARD: "false"
+  OPENAI_MODEL: mock
+  JARVIS_QUICK_MODEL: mock
+  JARVIS_STANDARD_MODEL: mock
+  JARVIS_HARD_MODEL: mock
+  JARVIS_RESEARCH_MODEL: mock
+  JARVIS_ENGINEERING_MODEL: mock
+  JARVIS_CRITIC_MODEL: mock
+  JARVIS_FALLBACK_MODELS: ""
+  JARVIS_RESEARCH_FALLBACK_MODELS: ""
+  JARVIS_ENGINEERING_FALLBACK_MODELS: ""
+  JARVIS_CRITIC_FALLBACK_MODELS: ""
+  ANTHROPIC_API_KEY: ""
+  GEMINI_API_KEY: ""
+  GOOGLE_API_KEY: ""
+  PERPLEXITY_API_KEY: ""
+  MISTRAL_API_KEY: ""
+  GROQ_API_KEY: ""
+  OPENROUTER_API_KEY: ""
+  APINEX_API_KEY: ""
 # Explicit opt-in loopback ports for host integration tests only.
 services:
   postgres:
     ports: !override ["127.0.0.1:${TEST_POSTGRES_PORT:-15432}:5432"]
   temporal:
     ports: !override ["127.0.0.1:${TEST_TEMPORAL_PORT:-17233}:7233"]
+  migrate:
+    image: rori-integration-backend:${JARVIS_TEST_IMAGE_TAG:-local}
   api:
+    image: rori-integration-backend:${JARVIS_TEST_IMAGE_TAG:-local}
     ports: !override ["127.0.0.1:${TEST_API_PORT:-18080}:8080"]
     environment:
-      JARVIS_ENV: test
-      JARVIS_EGRESS_LOCAL_ENDPOINTS: http://mock-openai:8090
+      <<: *test-models
   console:
     ports: !override ["127.0.0.1:${TEST_CONSOLE_PORT:-13000}:3000"]
   mock-openai:
-    image: paro:0.2-integration
+    image: rori-integration-mock:${JARVIS_TEST_IMAGE_TAG:-local}
     build:
       context: .
       target: integration-test
@@ -26,9 +52,9 @@ services:
       timeout: 1s
       retries: 30
   worker:
+    image: rori-integration-backend:${JARVIS_TEST_IMAGE_TAG:-local}
     environment:
-      JARVIS_ENV: test
-      JARVIS_EGRESS_LOCAL_ENDPOINTS: http://mock-openai:8090
+      <<: *test-models
       OPENAI_API_KEY: integration-test
       OPENAI_BASE_URL: http://mock-openai:8090/v1/responses
     depends_on:

@@ -1,7 +1,28 @@
-.git
-.env
-.paro
-bin
-artifacts
-coverage.out
-web
+# Closed context for the Go runtime. Project applications build separately.
+**
+!Dockerfile
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!config/
+!config/**
+
+# Private/generated material remains excluded even under a source directory.
+**/.env
+**/.env.*
+**/.paro/**
+**/.backup/**
+**/node_modules/**
+**/.terraform/**
+**/*.tfstate*
+**/*.tfbackend*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/__pycache__/**
+**/coverage/**
+**/.next*/**

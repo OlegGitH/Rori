@@ -14,7 +14,8 @@ cleanup
 if [ "${JARVIS_TEST_SKIP_BUILD:-false}" = "true" ]; then
   compose up -d --no-build --wait postgres temporal mock-openai
 else
-  compose up -d --build --wait postgres temporal mock-openai
+  compose build api worker migrate mock-openai
+  compose up -d --no-build --wait postgres temporal mock-openai
 fi
 compose run --rm temporal-namespace
 compose run --rm migrate
