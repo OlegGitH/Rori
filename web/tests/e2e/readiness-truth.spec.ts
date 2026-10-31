@@ -20,9 +20,9 @@ test("unknown worker availability never becomes a ready headline on mobile", asy
   }));
   await signIn(page);
   await expect(page.getByRole("heading", { name: "1 item needs attention", exact: true })).toBeVisible();
-  await expect(page.getByText("Worker availability is unknown", { exact: false })).toBeVisible();
+  await expect(page.locator("#readiness").getByText("Worker availability is unknown", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Ready to run/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Check workers" })).toBeVisible();
+  await expect(page.locator("#readiness").getByRole("link", { name: "Check workers" })).toBeVisible();
   expect(await page.locator("main").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
