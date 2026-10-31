@@ -16,7 +16,7 @@ import (
 	rp "paro/internal/runtimeprotocol"
 )
 
-const Version = "0.2.21"
+const Version = "0.2.22"
 
 func NewID() string {
 	var b [16]byte
@@ -63,17 +63,55 @@ func (c Config) Validate() error {
 			return errors.New("workspace, token file and state directory must be absolute paths")
 		}
 	}
-	for _, private := range []string{c.TokenFile, c.StateDir} {
-		relative, err := filepath.Rel(c.Workspace, private)
-		if err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
-			return errors.New("token file and supervisor state must stay outside the model workspace")
-		}
-	}
 	stat, err := os.Stat(c.Workspace)
 	if err != nil || !stat.IsDir() {
 		return errors.New("workspace must be an existing local directory")
 	}
+	workspace, err := filepath.EvalSymlinks(c.Workspace)
+	if err != nil {
+		return errors.New("workspace path cannot be resolved safely")
+	}
+	for _, private := range []string{c.TokenFile, c.StateDir} {
+		resolved, err := resolvePrivatePath(private)
+		if err != nil {
+			return errors.New("token or state path cannot be resolved safely")
+		}
+		if pathWithin(c.Workspace, private) || pathWithin(workspace, resolved) {
+			return errors.New("token file and supervisor state must stay outside the model workspace")
+		}
+	}
 	return nil
+}
+
+func pathWithin(root, path string) bool {
+	relative, err := filepath.Rel(root, path)
+	return err == nil && relative != ".." && !strings.HasPrefix(relative, ".."+string(filepath.Separator))
+}
+
+// Resolve existing ancestors before appending not-yet-created token/state paths.
+// This covers platform aliases and symlinked parents without requiring init to
+// create credentials or supervisor state merely to validate their locations.
+func resolvePrivatePath(path string) (string, error) {
+	prefix := filepath.Clean(path)
+	var missing []string
+	for {
+		_, err := os.Lstat(prefix)
+		if err == nil {
+			resolved, err := filepath.EvalSymlinks(prefix)
+			if err != nil {
+				return "", err
+			}
+			for i := len(missing) - 1; i >= 0; i-- {
+				resolved = filepath.Join(resolved, missing[i])
+			}
+			return resolved, nil
+		}
+		if !os.IsNotExist(err) || filepath.Dir(prefix) == prefix {
+			return "", err
+		}
+		missing = append(missing, filepath.Base(prefix))
+		prefix = filepath.Dir(prefix)
+	}
 }
 func ValidateOrigin(base string) error {
 	u, err := url.Parse(base)
