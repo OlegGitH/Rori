@@ -10,6 +10,8 @@ async function signIn(page: Page) {
 }
 
 test("guided intake persists projects, inputs, tasks and linked subtasks", async ({ page }) => {
+  // This journey includes several saves plus a durable run with a bounded 60 s completion check.
+  test.setTimeout(90_000);
   test.skip(process.env.JARVIS_E2E_MOCK_PROVIDER !== "true", "Mutating work intake runs only against the isolated mock-provider stack");
   await signIn(page);
   const suffix = Date.now().toString();
@@ -55,6 +57,7 @@ test("guided intake persists projects, inputs, tasks and linked subtasks", async
   await page.getByRole("dialog").getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("checkbox", { name: new RegExp(`Recovery measurement ${suffix}`) }).check();
   await save("task");
+  await expect(page.getByRole("heading", { name: `Recovery comparison ${suffix}`, exact: true })).toBeVisible();
   const selectedURL = page.url();
   await page.getByText("Exact assembled brief & linked context", { exact: true }).click();
   await expect(page.locator("pre")).toContainText("42 seconds");
