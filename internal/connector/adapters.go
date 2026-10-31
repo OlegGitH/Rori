@@ -81,9 +81,9 @@ func Doctor(ctx context.Context, kind string) DoctorResult {
 			result.State = "ready"
 		}
 		help, e := capture(timeout, kind, "exec", "--help")
-		if e != nil || !strings.Contains(help, "--ignore-user-config") {
+		if e != nil || !strings.Contains(help, "--ignore-user-config") || !strings.Contains(help, "--output-schema") {
 			result.State = "unsupported_version"
-			result.Detail = "Upgrade Codex: isolated user configuration is required."
+			result.Detail = "Upgrade Codex: isolated user configuration and structured output are required."
 		}
 	case "claude":
 		status, e := capture(timeout, kind, "auth", "status")
@@ -143,7 +143,11 @@ func BuildCommand(c Config, w rp.Worker, m *rp.Manifest, prompt string) (Command
 	}
 	switch c.Runtime {
 	case "codex":
-		spec.Args = []string{"exec", "--ignore-user-config", "--sandbox", mode, "-c", `model_provider="openai"`, "-c", `forced_login_method="chatgpt"`, "-c", `approval_policy="never"`, "-c", "sandbox_workspace_write.network_access=false", "-c", "features.multi_agent=false", "--skip-git-repo-check", "--json", "--color", "never"}
+		schemaPath := filepath.Join(c.StateDir, "final-report-schema.json")
+		if err := PrivateJSON(schemaPath, reportSchema()); err != nil {
+			return spec, err
+		}
+		spec.Args = []string{"exec", "--ignore-user-config", "--sandbox", mode, "-c", `model_provider="openai"`, "-c", `forced_login_method="chatgpt"`, "-c", `approval_policy="never"`, "-c", "sandbox_workspace_write.network_access=false", "-c", "features.multi_agent=false", "--skip-git-repo-check", "--json", "--color", "never", "--output-schema", schemaPath}
 		if c.Model != "" {
 			spec.Args = append(spec.Args, "--model", c.Model)
 		}
@@ -152,11 +156,15 @@ func BuildCommand(c Config, w rp.Worker, m *rp.Manifest, prompt string) (Command
 		}
 		spec.Args = append(spec.Args, "-")
 	case "claude":
+		schema, err := json.Marshal(reportSchema())
+		if err != nil {
+			return spec, err
+		}
 		tools := "Read,Glob,Grep"
 		if mode == "workspace-write" {
 			tools += ",Edit,Write"
 		}
-		spec.Args = []string{"--print", "--verbose", "--output-format", "stream-json", "--permission-mode", "dontAsk", "--permission-prompts", "none", "--tools", tools, "--allowedTools", tools, "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--setting-sources", "", "--max-turns", "20"}
+		spec.Args = []string{"--print", "--verbose", "--output-format", "stream-json", "--permission-mode", "dontAsk", "--permission-prompts", "none", "--tools", tools, "--allowedTools", tools, "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--setting-sources", "", "--max-turns", "20", "--json-schema", string(schema)}
 		if c.Model != "" {
 			spec.Args = append(spec.Args, "--model", c.Model)
 		}

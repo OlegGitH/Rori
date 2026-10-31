@@ -29,12 +29,12 @@ func (r Report) Validate() bool {
 	if r.Status != "completed" && r.Status != "checkpoint" && r.Status != "blocked" {
 		return false
 	}
-	if strings.TrimSpace(r.Summary) == "" || len(r.Summary) > 24000 || len(r.NextSteps) > 12000 || len(r.Tests) > 20 || len(r.Artifacts) > 20 {
+	if strings.TrimSpace(r.Summary) == "" || len(r.Summary) > maxReportSummary || len(r.NextSteps) > maxReportNextSteps || len(r.Tests) > maxReportItems || len(r.Artifacts) > maxReportItems {
 		return false
 	}
 	for _, list := range [][]string{r.Tests, r.Artifacts} {
 		for _, v := range list {
-			if len(v) > 1000 {
+			if len(v) > maxReportItem {
 				return false
 			}
 		}
