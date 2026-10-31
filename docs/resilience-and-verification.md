@@ -9,6 +9,14 @@ Each observation has a 20-second deadline. An outage preserves existing records
 with an unavailable indication; a later successful check restores connection
 status. This affects page observations, not the durable execution of your tasks.
 
+## Work inbox navigation
+
+Creating work from the global button opens the saved record even when the Work
+inbox is already mounted. The page follows the selected record in the route,
+clears a different detail panel while loading and ignores responses from an
+older navigation. This prevents a previous brief from appearing under a new
+work link. Saving a brief still does not launch it; execution is explicit.
+
 ## Outbound connection ownership
 
 Per-operation HTTP clients release their idle connection pools after feed checks,

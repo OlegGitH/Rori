@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, RefreshCw, Rocket } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,9 @@ import { CreateWorkButton } from "./create-work-dialog";
 import { workService } from "@/services/work";
 import type { WorkRecord } from "@/types/work";
 
-export function WorkPage() {
+export function WorkPage({ linkedWorkID = "" }: { linkedWorkID?: string }) {
+  const observation = useRef(0);
+  const invalidateObservation = useCallback(() => { observation.current++; }, []);
   const [records, setRecords] = useState<WorkRecord[]>([]);
   const [selected, setSelected] = useState<WorkRecord | null>(null);
   const [query, setQuery] = useState("");
@@ -20,16 +22,22 @@ export function WorkPage() {
   const [more, setMore] = useState(false);
   const [role, setRole] = useState("");
   const load = useCallback(async () => {
+    const version = ++observation.current;
     setLoading(true); setError("");
     try {
-      const next = await workService.list(); setRecords(next); setMore(next.length === 100);
+      const next = await workService.list();
+      if (version !== observation.current) return;
+      setRecords(next); setMore(next.length === 100);
       const id = new URLSearchParams(window.location.search).get("selected");
-      if (id) setSelected(await workService.get(id));
-      else setSelected((old) => next.find((r) => r.id === old?.id) ?? next[0] ?? null);
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not load work"); }
-    finally { setLoading(false); }
+      if (id) {
+        setSelected((old) => old?.id === id ? old : null);
+        const record = await workService.get(id);
+        if (version === observation.current) setSelected(record);
+      } else setSelected((old) => next.find((r) => r.id === old?.id) ?? next[0] ?? null);
+    } catch (e) { if (version === observation.current) setError(e instanceof Error ? e.message : "Could not load work"); }
+    finally { if (version === observation.current) setLoading(false); }
   }, []);
-  useEffect(() => { const frame = requestAnimationFrame(() => { void load(); }); return () => cancelAnimationFrame(frame); }, [load]);
+  useEffect(() => { const frame = requestAnimationFrame(() => { void load(); }); return () => { cancelAnimationFrame(frame); invalidateObservation(); }; }, [load, linkedWorkID, invalidateObservation]);
   useEffect(() => { fetch("/api/auth/me").then((r) => r.json()).then((user) => setRole(user.role ?? "")).catch(() => undefined); }, []);
   useEffect(() => {
     if (!selected?.run_id || ["completed", "failed", "canceled"].includes(selected.status)) return;
@@ -37,7 +45,7 @@ export function WorkPage() {
     const timer = setInterval(() => { workService.get(id).then((record) => { setSelected((old) => old?.id === id ? record : old); setRecords((old) => old.map((r) => r.id === id ? record : r)); }).catch(() => undefined); }, 1000);
     return () => clearInterval(timer);
   }, [selected?.id, selected?.run_id, selected?.status]);
-  const choose = (record: WorkRecord) => { setSelected(record); window.history.replaceState(null, "", `/work?selected=${record.id}`); };
+  const choose = (record: WorkRecord) => { observation.current++; setLoading(false); setSelected(record); window.history.replaceState(null, "", `/work?selected=${record.id}`); };
   const saved = (record: WorkRecord) => { setRecords((old) => [record, ...old]); choose(record); };
   const launch = async () => {
     if (!selected) return;

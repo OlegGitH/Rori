@@ -57,7 +57,7 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "project-overview") content = <ProjectOverviewPage />;
   else if (slug[0] === "projects" && slug[1]) content = <ProjectBoardPage id={slug[1]} />;
   else if (path === "execution-queues") content = <ExecutionBatchesPage />;
-  else if (path === "work") content = <WorkPage />;
+  else if (path === "work") { const query = await searchParams; content = <WorkPage linkedWorkID={typeof query.selected === "string" ? query.selected : ""} />; }
   else if (path === "devices") content = <DevicesPage />;
   else if (path === "topology") content = <TopologyPage />;
   else if (path === "users") content = <UsersPage />;

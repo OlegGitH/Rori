@@ -47,6 +47,29 @@ describe("work inbox", () => {
     expect(screen.getByText(/Saved as unverified supplied material/)).toBeDefined();
   });
 
+  it("follows a global intake link while the inbox remains mounted", async () => {
+    const view = render(<WorkPage linkedWorkID="" />);
+    await screen.findByRole("heading", { level: 2, name: "Work 1" });
+    window.history.replaceState(null, "", "/work?selected=newly-saved");
+    view.rerender(<WorkPage linkedWorkID="newly-saved" />);
+    expect(await screen.findByRole("heading", { level: 2, name: "Work newly-saved" })).toBeDefined();
+    expect(detail().textContent).toContain("Frozen prompt newly-saved");
+  });
+
+  it("ignores an older linked-record response after a new navigation", async () => {
+    let finish: (record: WorkRecord) => void = () => {};
+    work.get.mockImplementation((id: string) => id === "older" ? new Promise<WorkRecord>((resolve) => { finish = resolve; }) : Promise.resolve(record(id)));
+    window.history.replaceState(null, "", "/work?selected=older");
+    const view = render(<WorkPage linkedWorkID="older" />);
+    await waitFor(() => expect(work.get).toHaveBeenCalledWith("older"));
+    window.history.replaceState(null, "", "/work?selected=newer");
+    view.rerender(<WorkPage linkedWorkID="newer" />);
+    await screen.findByRole("heading", { level: 2, name: "Work newer" });
+    await act(async () => { finish(record("older")); });
+    expect(screen.queryByRole("heading", { level: 2, name: "Work older" })).toBeNull();
+    expect(detail().textContent).toContain("Frozen prompt newer");
+  });
+
   it("filters by text and type, with distinct empty states", async () => {
     render(<WorkPage />);
     await screen.findByText("Vendor notes", {}, { timeout: 5000 });
