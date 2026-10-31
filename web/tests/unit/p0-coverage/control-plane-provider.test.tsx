@@ -177,6 +177,57 @@ describe("actual rendered control-plane provider", () => {
     expect(hook.result.current.loading).toBe(false); expect(hook.result.current.snapshot.records.projects[0].id).toBe("new");
   });
 
+  it("does not stack periodic requests while an observation is pending and recovers after its deadline", async () => {
+    const recovery = deferred<ReturnType<typeof snapshot>>();
+    backend.getSnapshot.mockReturnValueOnce(new Promise(() => {})).mockReturnValueOnce(recovery.promise);
+    const hook = await initialize();
+    const signal = backend.getSnapshot.mock.calls[0][0] as AbortSignal;
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(1);
+    expect(signal.aborted).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(signal.aborted).toBe(true);
+    expect(hook.result.current.loading).toBe(false);
+    expect(hook.result.current.snapshot.backendStatus).toBe("unavailable");
+    expect(hook.result.current.error).toContain("timed out");
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(2);
+    await act(async () => { recovery.resolve(snapshot()); });
+    expect(hook.result.current.snapshot.backendStatus).toBe("healthy");
+    expect(hook.result.current.error).toBeNull();
+  });
+
+  it("aborts superseded I/O without canceling the independent readiness request", async () => {
+    const hook = await initialize();
+    backend.getSnapshot.mockReturnValueOnce(new Promise(() => {}));
+    readiness.mockReturnValueOnce(new Promise(() => {}));
+    let old!: Promise<void>, check!: Promise<void>;
+    act(() => { old = hook.result.current.refresh(); check = hook.result.current.refreshReadiness(); });
+    const signal = backend.getSnapshot.mock.calls.at(-1)![0] as AbortSignal;
+    const readinessSignal = readiness.mock.calls.at(-1)![0] as AbortSignal;
+    await act(() => hook.result.current.refresh());
+    await old;
+    expect(signal.aborted).toBe(true);
+    expect(readinessSignal.aborted).toBe(false);
+    expect(hook.result.current.error).toBeNull();
+    hook.unmount(); await check;
+    expect(readinessSignal.aborted).toBe(true);
+  });
+
+  it("aborts both observations on unmount and never restarts work after teardown", async () => {
+    backend.getSnapshot.mockReturnValueOnce(new Promise(() => {}));
+    readiness.mockReturnValueOnce(new Promise(() => {}));
+    const hook = await initialize();
+    const refresh = hook.result.current.refresh;
+    const snapshotSignal = backend.getSnapshot.mock.calls[0][0] as AbortSignal;
+    const readinessSignal = readiness.mock.calls[0][0] as AbortSignal;
+    hook.unmount();
+    expect(snapshotSignal.aborted).toBe(true); expect(readinessSignal.aborted).toBe(true);
+    await refresh();
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("stops only active runs and reports partial cancellation without false success", async () => {
     const saved = snapshot();
     saved.records.runs = ["queued", "running", "waiting_provider", "completed", "failed", "canceled"].map((status, i) => ({ id: `run-${i}`, status } as BackendRunRecord));

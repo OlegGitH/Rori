@@ -7,6 +7,7 @@ import type { BackendDeviceJob } from "@/types/control-plane";
 import type { BackendDeviceJobSubmission } from "@/services/backend-types";
 import type { BackendProjectRecord } from "@/types/control-plane";
 import type { Readiness } from "@/types/readiness";
+import { RequestLane } from "@/lib/request-lane";
 import { fetchReadiness } from "@/services/readiness";
 
 // The console starts empty and "connecting". It never substitutes sample
@@ -25,7 +26,7 @@ interface ControlPlaneContextValue {
   refresh: () => Promise<void>;
   cancelRun: (id: string) => Promise<void>;
   resumeRun: (id: string) => Promise<void>;
-  /** Requests cancellation of every queued, running, or paused run. */
+  /** Requests cancellation of active runs in the current saved snapshot. */
   stopAllRuns: () => Promise<number>;
   readiness: Readiness | null;
   readinessError: string | null;
@@ -41,34 +42,36 @@ interface ControlPlaneContextValue {
 const ControlPlaneContext = createContext<ControlPlaneContextValue | null>(null);
 
 export function ControlPlaneProvider({ children }: { children: React.ReactNode }) {
-  // Polls can overlap when dependencies recover. A late response may not
-  // replace a newer observation or turn a healthy connection offline.
+  // Polls wait for their current observation. Explicit refresh replaces it;
+  // stale responses cannot overwrite newer state, and teardown aborts I/O.
   const mounted = useRef(true);
-  const snapshotRequest = useRef(0);
-  const readinessRequest = useRef(0);
+  const snapshotRequests = useRef(new RequestLane());
+  const readinessRequests = useRef(new RequestLane());
   const [snapshot, setSnapshot] = useState<ControlPlaneSnapshot>(connectingSnapshot);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [readinessError, setReadinessError] = useState<string | null>(null);
   const refreshReadiness = useCallback(async () => {
-    const request = ++readinessRequest.current;
+    if (!mounted.current) return;
+    const request = readinessRequests.current.begin(20_000);
     try {
-      const next = await fetchReadiness();
-      if (!mounted.current || request !== readinessRequest.current) return;
+      const next = await request.run(fetchReadiness);
+      if (!mounted.current || !request.isCurrent()) return;
       setReadiness(next); setReadinessError(null);
     } catch (cause) {
-      if (!mounted.current || request !== readinessRequest.current) return;
+      if (!mounted.current || !request.isCurrent()) return;
       setReadinessError(cause instanceof Error ? cause.message : "Readiness check unavailable");
-    }
+    } finally { request.finish(); }
   }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [selectedProjectID, setSelectedProjectID] = useState("");
   const refresh = useCallback(async () => {
-    const request = ++snapshotRequest.current;
+    if (!mounted.current) return;
+    const request = snapshotRequests.current.begin(20_000);
     try {
-      const next = await browserControlPlaneService.getSnapshot();
-      if (!mounted.current || request !== snapshotRequest.current) return;
+      const next = await request.run(browserControlPlaneService.getSnapshot);
+      if (!mounted.current || !request.isCurrent()) return;
       setSnapshot(next); setSnapshotError(null);
       let saved = "";
       try { saved = window.localStorage.getItem("jarvis:project-scope") ?? ""; } catch { /* Project scope still works without browser storage. */ }
@@ -77,21 +80,21 @@ export function ControlPlaneProvider({ children }: { children: React.ReactNode }
         return saved && next.records.projects.some((project) => project.id === saved) ? saved : "";
       });
     } catch (reason) {
-      if (!mounted.current || request !== snapshotRequest.current) return;
+      if (!mounted.current || !request.isCurrent()) return;
       setSnapshotError(reason instanceof Error ? reason.message : "Backend unavailable");
       setSnapshot((current) => current.source === "live" ? { ...current, backendStatus: "unavailable" } : { ...connectingSnapshot, backendStatus: "unavailable" });
-    } finally { if (mounted.current && request === snapshotRequest.current) setLoading(false); }
+    } finally { if (mounted.current && request.isCurrent()) setLoading(false); request.finish(); }
   }, []);
   const invalidatePendingRequests = useCallback(() => {
     mounted.current = false;
-    ++snapshotRequest.current;
-    ++readinessRequest.current;
+    snapshotRequests.current.cancel();
+    readinessRequests.current.cancel();
   }, []);
   useEffect(() => {
     mounted.current = true;
     const initial = window.setTimeout(() => { void refresh(); void refreshReadiness(); }, 0);
-    const timer = window.setInterval(() => void refresh(), 5000);
-    const readinessTimer = window.setInterval(() => void refreshReadiness(), 30_000);
+    const timer = window.setInterval(() => { if (!snapshotRequests.current.pending) void refresh(); }, 5000);
+    const readinessTimer = window.setInterval(() => { if (!readinessRequests.current.pending) void refreshReadiness(); }, 30_000);
     return () => { invalidatePendingRequests(); window.clearTimeout(initial); window.clearInterval(timer); window.clearInterval(readinessTimer); };
   }, [refresh, refreshReadiness, invalidatePendingRequests]);
   const selectProject = useCallback((id: string) => {

@@ -13,7 +13,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return response.json() as Promise<T>;
 }
-const getSnapshot = () => request<ControlPlaneSnapshot>("/snapshot");
+const getSnapshot = (signal?: AbortSignal) => request<ControlPlaneSnapshot>("/snapshot", { signal });
 
 export const browserControlPlaneService: ControlPlaneService = {
   getSnapshot,

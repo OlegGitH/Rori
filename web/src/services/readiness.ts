@@ -1,7 +1,7 @@
 import type { Readiness } from "@/types/readiness";
 
-export async function fetchReadiness(): Promise<Readiness> {
-  const response = await fetch("/api/control-plane/readiness", { cache: "no-store" });
+export async function fetchReadiness(signal?: AbortSignal): Promise<Readiness> {
+  const response = await fetch("/api/control-plane/readiness", { cache: "no-store", signal });
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as { error?: string };
     throw new Error(body.error ?? `Readiness check failed (${response.status})`);

@@ -2,7 +2,7 @@ import type { ActivityEvent, Agent, Approval, BackendDeviceJob, ControlPlaneSnap
 import type { BackendDeviceJobSubmission } from "@/services/backend-types";
 
 export interface ControlPlaneService {
-  getSnapshot(): Promise<ControlPlaneSnapshot>;
+  getSnapshot(signal?: AbortSignal): Promise<ControlPlaneSnapshot>;
   listAgents(): Promise<Agent[]>;
   getAgent(id: string): Promise<Agent | null>;
   listMissions(): Promise<Mission[]>;
