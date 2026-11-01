@@ -63,6 +63,7 @@ type RadarArticle struct {
 	WordCount       int                 `json:"word_count"`
 	ReadingMinutes  int                 `json:"reading_minutes"`
 	EditorialStatus string              `json:"editorial_status"`
+	ContentHash     string              `json:"content_hash"`
 }
 
 var radarSlug = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
@@ -153,15 +154,19 @@ func articleStats(a *RadarArticle) {
 	}
 	a.WordCount = len(strings.Fields(body))
 	a.ReadingMinutes = (a.WordCount + 219) / 220
-	a.EditorialStatus = "review_pending"
+	if a.EditorialStatus == "" {
+		a.EditorialStatus = "review_pending"
+	}
+	a.ContentHash = IncomeHash(a.Content)
 }
 
-const articleSelect = `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content FROM radar_articles a JOIN LATERAL (SELECT * FROM radar_article_versions WHERE article_id=a.id ORDER BY version DESC LIMIT 1) v ON true`
+const editorialStatusSQL = `COALESCE((SELECT CASE r.action WHEN 'verify' THEN 'verified' WHEN 'reject' THEN 'rejected' WHEN 'publish' THEN 'published' WHEN 'withdraw' THEN 'withdrawn' END FROM radar_editorial_reviews r WHERE r.version_id=v.id AND r.organization_id=a.organization_id AND r.action<>'source_check' ORDER BY r.ordinal DESC LIMIT 1),'review_pending')`
+const articleSelect = `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content,` + editorialStatusSQL + ` FROM radar_articles a JOIN LATERAL (SELECT * FROM radar_article_versions WHERE article_id=a.id ORDER BY version DESC LIMIT 1) v ON true`
 
 func scanArticle(row pgx.Row) (RadarArticle, error) {
 	var a RadarArticle
 	var raw []byte
-	e := row.Scan(&a.ID, &a.Ref, &a.Slug, &a.ProjectID, &a.Version, &a.VersionID, &a.CreatedAt, &raw)
+	e := row.Scan(&a.ID, &a.Ref, &a.Slug, &a.ProjectID, &a.Version, &a.VersionID, &a.CreatedAt, &raw, &a.EditorialStatus)
 	if e != nil {
 		return a, e
 	}
@@ -222,7 +227,7 @@ func (s *Store) SaveRadarArticle(ctx context.Context, in RadarArticleInput) (Rad
 				return ErrConflict
 			}
 			var raw []byte
-			e = tx.QueryRow(ctx, `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content FROM radar_articles a JOIN radar_article_versions v ON v.article_id=a.id WHERE v.operation_key=$1`, in.OperationKey).Scan(&out.ID, &out.Ref, &out.Slug, &out.ProjectID, &out.Version, &out.VersionID, &out.CreatedAt, &raw)
+			e = tx.QueryRow(ctx, `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content,`+editorialStatusSQL+` FROM radar_articles a JOIN radar_article_versions v ON v.article_id=a.id WHERE v.operation_key=$1`, in.OperationKey).Scan(&out.ID, &out.Ref, &out.Slug, &out.ProjectID, &out.Version, &out.VersionID, &out.CreatedAt, &raw, &out.EditorialStatus)
 			if e != nil {
 				return e
 			}
@@ -275,7 +280,7 @@ func (s *Store) RadarArticleHistory(ctx context.Context, slug string) ([]RadarAr
 		if e := tx.QueryRow(ctx, `SELECT id FROM radar_articles WHERE slug=$1`, slug).Scan(&id); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content FROM radar_articles a JOIN radar_article_versions v ON v.article_id=a.id WHERE a.id=$1 ORDER BY v.version DESC LIMIT 100`, id)
+		rows, e := tx.Query(ctx, `SELECT a.id,a.ref,a.slug,a.project_id,v.version,v.id,v.created_at,v.content,`+editorialStatusSQL+` FROM radar_articles a JOIN radar_article_versions v ON v.article_id=a.id WHERE a.id=$1 ORDER BY v.version DESC LIMIT 100`, id)
 		if e != nil {
 			return e
 		}

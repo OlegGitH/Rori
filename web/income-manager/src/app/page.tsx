@@ -11,5 +11,5 @@ export default async function Page() {
  catch{}
  if(unauthorized)redirect("/login");
  if(!data)return <main className="login-shell"><p className="eyebrow">INCOMEMANAGER</p><h1>Workspace unavailable</h1><p>Check your project access and the Rori backend. Saved plans remain in PostgreSQL.</p><Link href="/login">Sign in again</Link></main>;
- return <IncomeBoard initial={data} canMutate={role==="admin"||role==="operator"} controlURL={process.env.JARVIS_CONTROL_URL??"http://127.0.0.1:3000"} projectID={projectID()}/>;
+ return <IncomeBoard canAdmin={role==="admin"} initial={data} canMutate={role==="admin"||role==="operator"} controlURL={process.env.JARVIS_CONTROL_URL??"http://127.0.0.1:3000"} projectID={projectID()}/>;
 }

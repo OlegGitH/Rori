@@ -198,3 +198,15 @@ saved edition receipt.
 ## Signal limits and demonstration data
 
 The overview and saved-developments ticker now identify the analytical catalog as demonstration data, matching the detail pages. There is no live pulse on catalog entries. Catalog revision counts do not measure global stability, and no previous world baseline is inferred. Confidence and impact are editorial, uncalibrated scores. Consequence chains use domain templates, not fresh agent findings. Publisher-feed cards and science drafts retain separate source and review labels. See [Understand signals, scores and limits](understanding-signals.md).
+
+## Editorial review and publication — 0.2.0
+
+Science article details now include an **Editorial workflow** and immutable review trail. Every decision is bound to an exact revision and content SHA-256.
+
+1. **Check source availability** requests the saved URLs through Rori's organization egress policy. It captures response status, check time and a bounded response hash. A blocked, inaccessible or timed-out source remains unavailable. No check claims that a reachable page supports the article.
+2. Open the original sources and inspect each cited statement. Record whether the source supports it or provides only limited support, with a note. Contradictions or unchecked citations prevent verification.
+3. Add a decision note and **Save human editorial verification**. This records your assessment; it is not independent scientific replication or peer review.
+4. **Approve publication** publishes the exact verified revision in your saved organization edition. A service/guest agent cannot approve publication. Public deployment remains separate work.
+5. Use **Withdraw publication** or **Request corrections** when needed. Changing the article creates a new revision with review pending; prior approval never carries onto changed content. Historical published revisions and their decisions remain inspectable.
+
+Source-check results and human editorial decisions are separate journal entries. Original news-feed entries remain unverified supplied material until reviewed. This release does not invent automatic factual certainty, scheduled long-form generation, publisher access or independent replication.

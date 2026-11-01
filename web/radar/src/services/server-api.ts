@@ -15,7 +15,7 @@ export async function radarAPIWithToken<T>(token: string, path: string, init?: R
     ...init,
     cache: "no-store",
     // The synchronous source search has a 25-second backend budget.
-    signal: AbortSignal.timeout(init?.method === "POST" && path === "/v1/radar/refresh" ? 30_000 : 5_000),
+    signal: AbortSignal.timeout(init?.method === "POST" && (path === "/v1/radar/refresh" || path.endsWith("/source-check")) ? 30_000 : 5_000),
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...init?.headers },
   });
   if (!response.ok) {

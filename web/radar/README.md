@@ -69,3 +69,7 @@ publishing a release; see the portfolio execution report for deployment evidence
 ## Local 0.1.5 signal corrections
 
 Catalog assessments are explicitly demonstration data; confidence is uncalibrated and source counts are not independent verification. Navigation prefetch is disabled so unused protected links do not consume identity quotas. The access proxy preserves rate-limit status and bounded retry metadata, while outages still fail closed. No authentication or quota check is skipped.
+
+## 0.2.0 — 1 November 2026
+
+Science articles now have source availability records, human editorial reviews, exact-revision publication/withdrawal and immutable review history. Source availability is not factual verification or scientific replication.

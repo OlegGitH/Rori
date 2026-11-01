@@ -21,3 +21,7 @@ Full user/operator guide: `docs/citizen-scientist-lab.md`, rendered in Rori at `
 - Locking a confirmatory method restores its preregistered failure setting, and retries within one version retain their operation key.
 - Added a credential-free browser fixture suite (`npm run test:fixture`) covering revision, lock and review retry behavior. The fixture uses a mock API and makes no model calls. Production rollout requires rebuilding/restarting the standalone app; source checks alone do not verify deployment.
 - `SCIENCE_BUILD=1 npm run build` followed by `SCIENCE_BUILD=1 npm start` uses the separate `.next-build` standalone output and its matching static assets.
+
+## 0.2.0 — 1 November 2026
+
+A measured local child-process crash/restart runner now complements the explicitly synthetic fixtures. Measurements capture actual process IDs, elapsed time, file effects and immutable trial integrity. This does not validate production agents or scientific generalization.

@@ -110,3 +110,21 @@ The release report records actual checks and limitations. Local tests do not cer
 ## Starter sources
 
 Bibliographic metadata was checked on 18 October 2026 against the primary records for [AgentDojo](https://arxiv.org/abs/2406.13352) and [InjecAgent](https://arxiv.org/abs/2403.02691). Both start as unread candidate sources. No findings or novelty claim is imported automatically.
+
+## Empirical process experiments — 0.2.0
+
+The lab now also runs a **measured local process-crash experiment**. Create an exploratory experiment with a study, hypothesis, independent/dependent variables and falsification criterion. Leave its fixture selection empty. On its detail page choose **Run empirical process experiment**. Confirmatory protocols must be locked first.
+
+The installed `science-runner` starts four real child processes, terminates each at an acknowledged boundary, and starts a fresh process. It compares volatile work with an atomic file checkpoint, before and after committing a toy effect. It records actual process IDs, observed effect counts, elapsed milliseconds, environment, exact runner executable SHA-256, timestamps and a SHA-256 artifact. It uses no model tokens, network requests, host-service termination or arbitrary commands.
+
+Inspect the run's saved trials. The volatile after-commit condition can repeat the effect; the checkpoint condition should observe one. **Verify replay** on a measured run checks saved artifact integrity; it does not rerun the OS experiment. Synthetic fixture replay still recalculates its reference suite. These are different checks.
+
+Measured runs and trials are immutable. Repeated submission with the same key returns saved results. An API crash before commit may repeat this finite local experiment; there is no business-side effect to duplicate. A failed measurement commits no successful result. Measurements do not prove that production agents, Temporal, databases or machines recover from outages. Four selected toy cases do not establish scientific confidence or generalization.
+
+Operators install the companion executable beside `jarvisd`:
+
+```sh
+go build -o bin/science-runner ./cmd/science-runner
+```
+
+On macOS/Linux its presence enables the measurement control. The API allows at most two concurrent measurements per instance, contains the runner and its children in one process group, and removes its owned temporary workspace after completion or request cancellation. Hosted replicas and machine-crash recovery are not certified by this local limit. The original fixtures remain available and explicitly synthetic. External LLM experiments and independent publication/peer review are still separate capabilities.

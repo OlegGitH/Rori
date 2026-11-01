@@ -3,7 +3,7 @@ import {boundedText} from "@lab/lib/body";
 async function handle(request:Request,context:{params:Promise<{path?:string[]}>}){
  const method=request.method;if(method!=="GET"&&!sameOrigin(request))return Response.json({error:"Invalid origin"},{status:403});
  const path=(await context.params).path?.join("/")??"";
- if(!/^(|records|records\/[a-fA-F0-9-]{36}(\/(state|versions|fixture|trials|replay))?|relations|relations\/[a-fA-F0-9-]{36})$/.test(path))return Response.json({error:"Not found"},{status:404});
+ if(!/^(|records|records\/[a-fA-F0-9-]{36}(\/(state|versions|fixture|measure|integrity|trials|replay))?|relations|relations\/[a-fA-F0-9-]{36})$/.test(path))return Response.json({error:"Not found"},{status:404});
  try{const body=method==="GET"||method==="DELETE"?undefined:await boundedText(request,60000);const query=new URL(request.url).search;
  const response=await backend(`/v1/projects/${projectID()}/science${path?"/"+path:""}${query}`,{method,body,headers:{"Idempotency-Key":request.headers.get("Idempotency-Key")??""}},25000);
  return new Response(response.status===204?null:await response.text(),{status:response.status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});

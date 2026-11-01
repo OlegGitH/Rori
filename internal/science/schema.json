@@ -1137,7 +1137,8 @@
         "required": true,
         "options": [
           "local_fixture",
-          "imported"
+          "imported",
+          "measured_process"
         ]
       },
       {
@@ -1199,6 +1200,12 @@
       {
         "key": "protocol_snapshot",
         "label": "Frozen protocol snapshot",
+        "type": "json",
+        "required": false
+      },
+      {
+        "key": "measurement_manifest",
+        "label": "Measured execution manifest",
         "type": "json",
         "required": false
       }

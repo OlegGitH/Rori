@@ -104,3 +104,7 @@ are not established by that action. Remote state recovery, image admission,
 hosted MFA/SSO/SCIM, regional recovery, load/soak and independent penetration
 checks remain unproven. This campaign neither resumes the paused execution
 queue nor accepts previous handoffs.
+
+## Local product execution release — 1 November 2026
+
+Console 0.2.35 and IncomeManager, Scientist Lab and Radar 0.2.0 add digital-product fulfillment, empirical owned-process experiments and editorial publication. Migration 44 is forward-only and scoped by organization. See [Digital storefront setup](digital-storefront.md), [Scientist Lab](citizen-scientist-lab.md) and [Radar](world-future-radar.md). Automated tests use mock Stripe credentials; an actual Stripe test payment requires the owner's configured account. Public deployment, refunds/disputes import and production certification remain open.

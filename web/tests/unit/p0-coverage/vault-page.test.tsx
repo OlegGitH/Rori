@@ -60,6 +60,14 @@ describe("credential vault user authority and secret lifecycle", () => {
     expect((screen.getByRole("button", { name: "Test in Investment Lab" }) as HTMLButtonElement).disabled).toBe(true);
     expect(service.test).not.toHaveBeenCalled();
   });
+  it("keeps merchant connections outside model testing and generic rotation", async () => {
+    await mount([credential({ provider: "stripe-store" })]);
+    expect((screen.getByRole("button", { name: "Verify in IncomeManager" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Rotate" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(service.test).not.toHaveBeenCalled();
+    expect(service.rotate).not.toHaveBeenCalled();
+  });
+
   it("does not test broker credentials using a model endpoint", async () => {
     await mount([credential({ provider: "broker-alpaca" })]);
     expect((screen.getByRole("button", { name: "Verify in Investment Lab" }) as HTMLButtonElement).disabled).toBe(true);

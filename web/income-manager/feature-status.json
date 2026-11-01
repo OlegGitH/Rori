@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "features": {
+    "digital_product_drafts": "operational",
+    "hash_bound_publication": "operational",
+    "stripe_checkout": "requires_merchant_credentials",
+    "signed_webhook_fulfillment": "requires_endpoint_setup",
+    "gross_sales_test_live_separation": "operational",
+    "refund_dispute_import": "not_implemented",
+    "public_hosting": "not_deployed"
+  },
+  "production_certified": false
+}

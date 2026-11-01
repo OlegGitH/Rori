@@ -172,6 +172,9 @@ func (s *Store) SaveScienceRecord(ctx context.Context, project, id string, in Sc
 	if in.Origin != "seed" && in.Origin != "user" && in.Origin != "import" && !(in.Origin == "fixture" && id != "") {
 		return out, ErrInvalid
 	}
+	if science.Text(in.Data, "execution_kind") == "measured_process" {
+		return out, fmt.Errorf("%w: measured records can only be produced by the measurement runner", ErrInvalid)
+	}
 	refs, err := science.Validate(in.Kind, in.Title, in.Status, in.Data)
 	if err != nil {
 		return out, fmt.Errorf("%w: %s", ErrInvalid, err)

@@ -1,0 +1,10 @@
+import {beforeEach,expect,it,vi} from "vitest";
+const {radarAPI}=vi.hoisted(()=>({radarAPI:vi.fn()}));vi.mock("@radar/services/server-api",()=>({radarAPI,RadarAPIError:class extends Error{status=503}}));
+import {POST} from "@radar/app/api/radar/[[...path]]/route";
+beforeEach(()=>radarAPI.mockReset());
+it("rejects cross-origin publication requests",async()=>{const r=await POST(new Request("http://localhost/api/radar/articles/a/review",{method:"POST",headers:{origin:"https://foreign.example"},body:"{}"}),{params:Promise.resolve({path:["articles","a","review"]})});expect(r.status).toBe(403);expect(radarAPI).not.toHaveBeenCalled()});
+it("preserves exact revision and operation key",async()=>{radarAPI.mockResolvedValue({id:"review"});const body=JSON.stringify({version_id:"revision",content_hash:"hash",action:"publish"});const r=await POST(new Request("http://localhost/api/radar/articles/a/review",{method:"POST",headers:{origin:"http://localhost","Idempotency-Key":"saved-review"},body}),{params:Promise.resolve({path:["articles","a","review"]})});expect(r.status).toBe(202);expect(radarAPI).toHaveBeenCalledWith("/v1/radar/articles/a/review",{method:"POST",body,headers:{"Idempotency-Key":"saved-review"}})});
+
+it("bounds publication bytes before contacting the backend",async()=>{const r=await POST(new Request("http://localhost/api/radar/articles/a/review",{method:"POST",headers:{origin:"http://localhost"},body:"ą".repeat(50001)}),{params:Promise.resolve({path:["articles","a","review"]})});expect(r.status).toBe(413);expect(radarAPI).not.toHaveBeenCalled()});
+
+it("accepts the browser Host when standalone Next uses an internal localhost URL",async()=>{radarAPI.mockResolvedValue({id:"review"});const r=await POST(new Request("http://localhost:3100/api/radar/articles/a/review",{method:"POST",headers:{origin:"http://127.0.0.1:3100",host:"127.0.0.1:3100","Idempotency-Key":"same-review"},body:"{}"}),{params:Promise.resolve({path:["articles","a","review"]})});expect(r.status).toBe(202);expect(radarAPI).toHaveBeenCalledTimes(1)});

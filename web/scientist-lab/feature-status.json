@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "features": {
+    "synthetic_reference_fixtures": "operational_labelled_synthetic",
+    "measured_owned_process_crash_runner": "operational_when_companion_installed",
+    "measurement_integrity": "operational",
+    "external_llm_experiments": "not_implemented",
+    "scientific_replication": "not_claimed"
+  },
+  "production_certified": false
+}

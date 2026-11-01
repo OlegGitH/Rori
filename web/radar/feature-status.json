@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "features": {
+    "source_availability_capture": "operational_subject_to_egress",
+    "human_editorial_verification": "operational",
+    "revision_bound_publication": "operational_private_edition",
+    "automatic_factual_verification": "not_claimed",
+    "scheduled_editorial_publishing": "not_implemented"
+  },
+  "production_certified": false
+}

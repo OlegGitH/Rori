@@ -23,3 +23,7 @@ Full user/operator documentation: `docs/income-manager.md`, available in Rori at
 
 - Retry saved research and implementation tasks from Agent work after a failed start, including after reloading the browser. The retry uses the original saved task and returns an existing run with its frozen configuration.
 - Added project and organization scope checks for the saved-work start endpoint. No database migration is required; restart the API after installing this change.
+
+## 0.2.0 — 1 November 2026
+
+Owned Stripe storefront, immutable digital products, explicit shop-bound publication, verified payment events and automatic paid downloads. Seller credentials and a successful Stripe test are required; public hosting and refund/dispute import remain outside this release.

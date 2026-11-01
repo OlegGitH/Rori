@@ -36,8 +36,9 @@ quantities, prices and budgets were chosen as illustrative scenarios; they are
 not derived from observed income or a platform earnings dataset. Platform fees,
 eligibility, rights, acquisition costs and delivery effort require current checks.
 
-Actual revenue is **Not connected**. The application has no sales-account feed
-and does not fabricate a revenue balance. AI cost comes from saved Rori model
+The optional Stripe storefront records verified gross payments and separates test
+transactions from live sales. Without that connection the board reports **Not connected**.
+Gross sales are before refunds, fees, taxes and payouts; they are not profit. AI cost comes from saved Rori model
 usage in USD; it is distinct from the PLN business scenarios and is not an invoice.
 
 ## Ask agents to investigate
@@ -100,9 +101,10 @@ checklist. Its brief grants no new authority.
 
 ## What still needs your setup
 
-This first release does not connect Instagram, YouTube, stores, payment accounts,
-advertising or email providers. It cannot publish content, contact prospects,
-open accounts, place advertisements, charge customers or collect payouts.
+Research runs do not connect Instagram, YouTube, advertising or email providers.
+They cannot contact prospects, open accounts, place advertisements or collect payouts.
+For an owned digital-product store, the separate Stripe workflow below supports
+explicit product publication, hosted checkout and automatic paid downloads.
 
 A later execution stage needs an approved connector, exact resource scopes,
 applicable durable approval, account permissions and a verified result. Use
@@ -141,3 +143,9 @@ This release provides persistent opportunities, explicit scenario mathematics,
 private access, source links, real research/implementation submissions and saved
 agent results. Revenue measurement, recurring discovery, channel publishing,
 customer acquisition automation and payment execution are not implemented.
+
+## Digital products and automatic fulfillment — 0.2.0
+
+An owned storefront with Stripe Checkout is now implemented. Prepare a private original digital file, inspect it, approve its exact hash, and publish its product card. Verified payment events automatically unlock the purchased download. Test payments and live gross sales have separate counters; a redirect cannot create a sale.
+
+Use [Digital storefront setup](/docs/digital-storefront) for the complete credential, webhook, test-payment, publication and live-launch checklist. Research and implementation runs remain planning/draft operations; product approval and paid fulfillment use this separate workflow. No external account is connected automatically, and refunds/tax administration remain in Stripe.

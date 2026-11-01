@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"paro/internal/commerce"
 	"paro/internal/device"
 	"paro/internal/durable"
 	"paro/internal/egress"
@@ -55,6 +56,7 @@ type Server struct {
 	Vault               vault.Service
 	InstallerDir        string
 	RadarSearch         RadarSearchProvider
+	IncomeCheckout      func(context.Context, commerce.Keys, commerce.CheckoutInput) (commerce.Checkout, error)
 	Identity            identity.Verifier
 	Limiter             ratelimit.Limiter
 	WorkOSWebhookSecret string
@@ -122,9 +124,20 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/versions", s.projectApplication("scientist-lab", s.scienceVersions))
 	mux.HandleFunc("POST /v1/projects/{id}/science/relations", s.projectApplication("scientist-lab", s.scienceRelation))
 	mux.HandleFunc("DELETE /v1/projects/{id}/science/relations/{relation}", s.projectApplication("scientist-lab", s.deleteScienceRelation))
+	mux.HandleFunc("POST /v1/projects/{id}/science/records/{record}/measure", s.projectApplication("scientist-lab", s.scienceMeasured))
+	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/integrity", s.projectApplication("scientist-lab", s.scienceMeasuredIntegrity))
 	mux.HandleFunc("POST /v1/projects/{id}/science/records/{record}/fixture", s.projectApplication("scientist-lab", s.scienceFixture))
 	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/trials", s.projectApplication("scientist-lab", s.scienceTrials))
 	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/replay", s.projectApplication("scientist-lab", s.scienceReplay))
+	mux.HandleFunc("GET /v1/projects/{id}/income/storefront", s.projectApplication("income-manager", s.incomeStore))
+	mux.HandleFunc("POST /v1/projects/{id}/income/storefront", s.projectApplication("income-manager", s.configureIncomeStore))
+	mux.HandleFunc("POST /v1/projects/{id}/income/storefront/state", s.projectApplication("income-manager", s.setIncomeStore))
+	mux.HandleFunc("POST /v1/projects/{id}/income/products", s.projectApplication("income-manager", s.createIncomeProduct))
+	mux.HandleFunc("POST /v1/projects/{id}/income/products/{product}/publish", s.projectApplication("income-manager", s.publishIncomeProduct))
+	mux.HandleFunc("GET /v1/storefront/{shop}", s.projectApplication("income-manager", s.publicIncomeStore))
+	mux.HandleFunc("POST /v1/storefront/{shop}/checkout", s.projectApplication("income-manager", s.publicIncomeCheckout))
+	mux.HandleFunc("POST /v1/storefront/{shop}/webhook", s.projectApplication("income-manager", s.publicIncomeWebhook))
+	mux.HandleFunc("GET /v1/storefront/{shop}/orders/{order}/download", s.projectApplication("income-manager", s.publicIncomeDownload))
 	mux.HandleFunc("GET /v1/projects/{id}/income", s.projectApplication("income-manager", s.incomeBoard))
 	mux.HandleFunc("POST /v1/projects/{id}/income/opportunities", s.projectApplication("income-manager", s.createIncomeOpportunity))
 	mux.HandleFunc("POST /v1/projects/{id}/income/research", s.projectApplication("income-manager", s.incomeResearch))
@@ -193,6 +206,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/radar", s.projectApplication("radar", s.radarOverview))
 	mux.HandleFunc("GET /v1/radar/articles", s.projectApplication("radar", s.radarArticles))
 	mux.HandleFunc("GET /v1/radar/articles/{slug}", s.projectApplication("radar", s.radarArticle))
+	mux.HandleFunc("GET /v1/radar/articles/{slug}/reviews", s.projectApplication("radar", s.radarEditorialHistory))
+	mux.HandleFunc("POST /v1/radar/articles/{slug}/review", s.projectApplication("radar", s.radarEditorial))
+	mux.HandleFunc("POST /v1/radar/articles/{slug}/source-check", s.projectApplication("radar", s.radarSourceCheck))
 	mux.HandleFunc("GET /v1/radar/articles/{slug}/history", s.projectApplication("radar", s.radarArticleHistory))
 	mux.HandleFunc("POST /v1/radar/articles", s.projectApplication("radar", s.saveRadarArticle))
 	mux.HandleFunc("GET /v1/radar/events", s.projectApplication("radar", s.radarEvents))
@@ -337,7 +353,8 @@ func (s *Server) Handler() http.Handler {
 		deviceRoute := r.URL.Path == "/v1/device/heartbeat" || r.URL.Path == "/v1/device/enroll" || strings.HasPrefix(r.URL.Path, "/v1/device/binaries/") || strings.HasPrefix(r.URL.Path, "/v1/device/jobs/")
 		sitePolicyRoute := r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/project-sites/") && strings.HasSuffix(r.URL.Path, "/policy")
 		inboxWebhookRoute := r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/v1/telegram/inbox/") && strings.HasSuffix(r.URL.Path, "/webhook")
-		publicRoute := inboxWebhookRoute || sitePolicyRoute || r.URL.Path == "/healthz" || r.URL.Path == "/v1/webhooks/workos" || deviceRoute
+		storefrontRoute := strings.HasPrefix(r.URL.Path, "/v1/storefront/")
+		publicRoute := storefrontRoute || inboxWebhookRoute || sitePolicyRoute || r.URL.Path == "/healthz" || r.URL.Path == "/v1/webhooks/workos" || deviceRoute
 		if !publicRoute {
 			identity, err := s.authenticate(r)
 			if err != nil {
@@ -449,6 +466,24 @@ type appliedLimit struct {
 
 func requestPolicies(r *http.Request) []appliedLimit {
 	minute := time.Minute
+	if strings.HasPrefix(r.URL.Path, "/v1/storefront/") {
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		if err != nil {
+			host = r.RemoteAddr
+		}
+		name := "storefront-read"
+		limit := 120
+		if r.Method == http.MethodPost {
+			name = "storefront-checkout"
+			limit = 10
+			if strings.HasSuffix(r.URL.Path, "/webhook") {
+				name = "storefront-webhook"
+				limit = 300
+			}
+		}
+		return []appliedLimit{{name + ":" + host, ratelimit.Policy{Name: name, Limit: limit, Window: minute}, false}}
+	}
+
 	if strings.HasPrefix(r.URL.Path, "/v1/telegram/inbox/") {
 		host, _, err := net.SplitHostPort(r.RemoteAddr)
 		if err != nil {
@@ -476,7 +511,7 @@ func requestPolicies(r *http.Request) []appliedLimit {
 		return []appliedLimit{{userKey, ratelimit.Policy{Name: "read-user", Limit: 120, Window: minute, FailOpenRead: true}, false},
 			{orgKey, ratelimit.Policy{Name: "read-org", Limit: 1200, Window: minute, FailOpenRead: true}, false}}
 	}
-	if r.Method == http.MethodPost && (r.URL.Path == "/v1/runs" || strings.HasSuffix(r.URL.Path, "/mobile-studio/scans") || (strings.Contains(r.URL.Path, "/mobile-studio/ideas/") && strings.HasSuffix(r.URL.Path, "/implement")) || strings.HasSuffix(r.URL.Path, "/investment-workspace/research") || strings.HasSuffix(r.URL.Path, "/investment-workspace/impact") || strings.HasSuffix(r.URL.Path, "/income/research") || (strings.Contains(r.URL.Path, "/income/work/") && strings.HasSuffix(r.URL.Path, "/start")) || (strings.Contains(r.URL.Path, "/income/opportunities/") && strings.HasSuffix(r.URL.Path, "/implement"))) {
+	if r.Method == http.MethodPost && (r.URL.Path == "/v1/runs" || (strings.Contains(r.URL.Path, "/science/records/") && strings.HasSuffix(r.URL.Path, "/measure")) || strings.HasSuffix(r.URL.Path, "/mobile-studio/scans") || (strings.Contains(r.URL.Path, "/mobile-studio/ideas/") && strings.HasSuffix(r.URL.Path, "/implement")) || strings.HasSuffix(r.URL.Path, "/investment-workspace/research") || strings.HasSuffix(r.URL.Path, "/investment-workspace/impact") || strings.HasSuffix(r.URL.Path, "/income/research") || (strings.Contains(r.URL.Path, "/income/work/") && strings.HasSuffix(r.URL.Path, "/start")) || (strings.Contains(r.URL.Path, "/income/opportunities/") && strings.HasSuffix(r.URL.Path, "/implement"))) {
 		return []appliedLimit{{userKey, ratelimit.Policy{Name: "runs-user", Limit: 5, Window: minute}, true},
 			{orgKey, ratelimit.Policy{Name: "runs-org", Limit: 30, Window: minute}, true}}
 	}
@@ -1050,6 +1085,10 @@ func (s *Server) rotateCredential(w http.ResponseWriter, r *http.Request) {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
+	if provider == "stripe-store" {
+		write(w, 409, map[string]string{"error": "Stripe storefront connections are immutable. Disable the current shop and create a replacement in IncomeManager."})
+		return
+	}
 	if in.BaseURL != nil {
 		baseURL = strings.TrimSpace(*in.BaseURL)
 	}
@@ -1099,6 +1138,10 @@ func (s *Server) testCredential(w http.ResponseWriter, r *http.Request) {
 	credential, err := s.Store.CredentialForTest(r.Context(), r.PathValue("id"))
 	if err != nil {
 		s.respond(w, r, nil, err, 0)
+		return
+	}
+	if credential.Provider == "stripe-store" {
+		write(w, 409, map[string]string{"error": "Use IncomeManager test checkout to verify this merchant connection; it is not a model credential."})
 		return
 	}
 	if credential.Provider == "apinex" || modelcatalog.Host(credential.Provider, credential.BaseURL) == "api.apinex.bond" {

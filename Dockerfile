@@ -9,6 +9,7 @@ FROM source AS build
 RUN --mount=type=cache,target=/root/.cache/go-build \
     mkdir -p /out/installers && \
     CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/jarvisd ./cmd/jarvisd && \
+    CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/science-runner ./cmd/science-runner && \
     CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/restorecheck ./cmd/restorecheck && \
     CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/jarvis-device ./cmd/jarvis-device && \
     CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-linux-amd64 ./cmd/jarvis-device && \
@@ -29,6 +30,7 @@ ENTRYPOINT ["/app/mockopenai"]
 # Last/default target is the production runtime and has no mock executable.
 FROM runtime-base AS production
 COPY --from=build /out/jarvisd /app/jarvisd
+COPY --from=build /out/science-runner /app/science-runner
 COPY --from=build /out/restorecheck /app/restorecheck
 COPY --from=build /out/jarvis-device /app/jarvis-device
 COPY --from=build /out/installers /app/installers

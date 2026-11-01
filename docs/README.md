@@ -25,6 +25,7 @@ between operational features, derived views, demonstrations, and planned work.
 | [P0 release hardening](p0-release-hardening.md) | Current release-blocker corrections, test evidence and the certification still required |
 | [Portfolio production campaign](portfolio-production-readiness.md) | Current nine-project completion tasks, actual worker, verification queue and production gates |
 | [Agent Plugin Studio](agent-plugin-studio.md) | Separate plugin idea board, reviewed prompts, Rori tasks, anticipated value and deployment gates |
+| [Digital storefront setup](digital-storefront.md) | Stripe test credentials, signed webhooks, exact-content publication and paid downloads |
 | [IncomeManager](income-manager.md) | Separate private income-opportunity app, explicit PLN scenarios, Rori research and implementation tasks |
 | [Rori working rules](jarvis-working-rules.md) | Standing team instructions, version bumps, deployment evidence, frozen context and authority boundaries |
 | [Hosting rollout plan](hosting-rollout-plan.md) | Full VPS/GCP comparison, app addresses, implementation sequence, costs, migration, recovery and acceptance checks |
