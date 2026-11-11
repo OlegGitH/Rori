@@ -2,7 +2,7 @@
 set -eu
 
 action=${1:-status}
-console_url=${JARVIS_CONSOLE_URL:-http://127.0.0.1:3000}
+console_url=${RORI_CONSOLE_URL:-http://127.0.0.1:3000}
 
 if command -v tailscale >/dev/null 2>&1; then
   tailscale_bin=$(command -v tailscale)

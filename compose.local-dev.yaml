@@ -7,8 +7,8 @@ services:
     ports: ["127.0.0.1:56379:6379"]
   radar:
     environment:
-      JARVIS_API_URL: http://host.docker.internal:8080
+      RORI_API_URL: http://host.docker.internal:8080
 
   fly-brain:
     environment:
-      JARVIS_API_URL: http://host.docker.internal:8080
+      RORI_API_URL: http://host.docker.internal:8080

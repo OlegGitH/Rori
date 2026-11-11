@@ -45,10 +45,10 @@ Tailscale Serve.
 | Variable | Process | Purpose |
 | --- | --- | --- |
 | `POSTGRES_PASSWORD` | PostgreSQL initialization | Administrative database password |
-| `JARVIS_DB_PASSWORD` | API/worker | Restricted application-role password |
-| `JARVIS_API_TOKEN` | API and clients | Initial bootstrap bearer token |
-| `JARVIS_DISABLE_BOOTSTRAP_TOKEN` | API | Disable environment-token authentication |
-| `JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN` | API/console | Development-only short token mode |
+| `RORI_DB_PASSWORD` | API/worker | Restricted application-role password |
+| `RORI_API_TOKEN` | API and clients | Initial bootstrap bearer token |
+| `RORI_DISABLE_BOOTSTRAP_TOKEN` | API | Disable environment-token authentication |
+| `RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN` | API/console | Development-only short token mode |
 | `OPENAI_API_KEY` | Worker | Optional worker-only credential override |
 | `OPENAI_MODEL` | API | Default model frozen into new runs |
 | `OPENAI_BASE_URL` | Worker | HTTPS-compatible provider endpoint or local test endpoint |
@@ -58,7 +58,7 @@ Tailscale Serve.
 | `MISTRAL_API_KEY` / `MISTRAL_BASE_URL` | Worker | Optional Mistral environment override |
 | `GROQ_API_KEY` / `GROQ_BASE_URL` | Worker | Optional Groq environment override |
 | `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` | Worker | Optional OpenRouter environment override |
-| `JARVIS_API_URL` | Console/CLI | Private Go API location |
+| `RORI_API_URL` | Console/CLI | Private Go API location |
 | `RADAR_APP_INTERNAL_URL` | Mission Control | Private Radar health location |
 | `RADAR_APP_PUBLIC_URL` | Mission Control | Browser-visible Radar base URL |
 | `TEMPORAL_BIND_ADDRESS` | Compose | Host binding for Temporal frontend |
@@ -68,7 +68,7 @@ Tailscale Serve.
 | `WORKOS_ISSUER` / `WORKOS_AUDIENCE` | API | Strict access-token validation |
 | `WORKOS_API_KEY` / `WORKOS_WEBHOOK_SECRET` | API | Admin Portal links and signed identity events |
 | `WORKOS_CLIENT_ID` / `WORKOS_COOKIE_PASSWORD` | Console | AuthKit hosted session |
-| `JARVIS_KMS_KEY` | API/worker | Cloud KMS key resource for provider credentials |
+| `RORI_KMS_KEY` | API/worker | Cloud KMS key resource for provider credentials |
 
 Do not commit `.env`, `.paro/vault.key`, device identities, backups, or generated
 tokens.
@@ -99,7 +99,7 @@ on `127.0.0.1:56379`. These loopback ports are for local development only.
 Set `DATABASE_URL` in the private `.env` to the `jarvis` database role on that
 PostgreSQL endpoint, `REDIS_URL=redis://127.0.0.1:56379/0`, and
 `TEMPORAL_ADDRESS=127.0.0.1:7233`. Keep
-`JARVIS_VAULT_KEY_FILE` pointing at the original `.paro/vault.key`; replacing
+`RORI_VAULT_KEY_FILE` pointing at the original `.paro/vault.key`; replacing
 the key will prevent decrypting saved credentials.
 
 ```sh
@@ -125,12 +125,12 @@ Services use `restart: unless-stopped`. PostgreSQL and Temporal preserve their
 data in the `postgres-data` volume. API and worker processes are disposable and
 reconstruct their work from PostgreSQL and Temporal.
 
-`jarvisd` has explicit `api`, `worker`, `migrate`, `reencrypt-credentials`, and
+`rorid` has explicit `api`, `worker`, `migrate`, `reencrypt-credentials`, and
 `health` modes. API and worker modes only start after the database schema and
 their required dependencies are ready. The API exposes `/readyz`: it returns
 `503` while starting or stopping and `200` only while the service can accept
 work. `/healthz` continues to verify the database-backed API path. The `health`
-mode probes `/readyz` by default; override it with `JARVIS_HEALTH_URL`.
+mode probes `/readyz` by default; override it with `RORI_HEALTH_URL`.
 
 On `SIGINT` or `SIGTERM`, the API cancels the outbox dispatcher and allows up to
 10 seconds for HTTP shutdown. The worker stops accepting Temporal work and has
@@ -169,7 +169,7 @@ Common failure boundaries:
 | Runs remain queued | API dispatcher logs and Temporal availability |
 | Model generation fails | Active provider credential, endpoint, model, provider error event |
 | Device offline | Resident service logs, public HTTPS URL, device status, system time |
-| Browser says backend unavailable | Console `JARVIS_API_URL`, API health, cookie/token validity |
+| Browser says backend unavailable | Console `RORI_API_URL`, API health, cookie/token validity |
 | Radar card says unreachable | `radar` container health and `RADAR_APP_INTERNAL_URL` |
 
 ## Backup
@@ -258,7 +258,7 @@ A green API health check proves that its process responds. It does not prove tha
 4. If the provider reports exhausted credits, fund the account that issued the configured key, then use **Resume run**. Do not change budgets or API keys merely to hide the waiting state. Preserve the run and its saved checkpoints.
 5. In **Project scans**, select the projects each watcher should inspect and request a scan. Check its actual completion time and recorded findings. These are read-only checks of persisted project/task/cost/security records; they are not a penetration test, source-code scan or successful financial analysis.
 
-Local short-password sign-in requires `JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN=true` in both the Go API's and each relevant Next.js process's environment. Keep this confined to local development; production rejects bootstrap authentication. Rebuilding an API does not automatically update an already-running Temporal worker: restart both from the verified binary when provider activity code changes.
+Local short-password sign-in requires `RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN=true` in both the Go API's and each relevant Next.js process's environment. Keep this confined to local development; production rejects bootstrap authentication. Rebuilding an API does not automatically update an already-running Temporal worker: restart both from the verified binary when provider activity code changes.
 
 GPT-4.1 is a [non-reasoning model](https://developers.openai.com/api/docs/models/gpt-4.1). Its OpenAI adapter omits reasoning-specific wire parameters even when the run's frozen orchestration configuration contains an effort setting. Reasoning-capable routes retain effort and encrypted continuity.
 

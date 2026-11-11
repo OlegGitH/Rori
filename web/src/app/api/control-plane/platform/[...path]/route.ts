@@ -1,6 +1,6 @@
 import {sameOrigin} from "@/lib/same-origin";
 import { NextResponse } from "next/server";
-import { JarvisAPIError, jarvisAPI, jarvisAPIResponse } from "@/services/server-api";
+import { RoriAPIError, roriAPI, roriAPIResponse } from "@/services/server-api";
 
 export const runtime = "nodejs";
 
@@ -20,7 +20,7 @@ const allowed: Record<string, RegExp[]> = {
 const queryKeys = new Set(["subject", "limit", "kind", "status", "days", "category", "agent_id"]);
 
 function failure(error: unknown) {
-  return NextResponse.json({ error: error instanceof Error ? error.message.replace(/^Rori API \d+: /, "").replace(/^\{"error":"(.*)"\}\s*$/, "$1") : "Request failed" }, { status: error instanceof JarvisAPIError ? error.status : 503 });
+  return NextResponse.json({ error: error instanceof Error ? error.message.replace(/^Rori API \d+: /, "").replace(/^\{"error":"(.*)"\}\s*$/, "$1") : "Request failed" }, { status: error instanceof RoriAPIError ? error.status : 503 });
 }
 
 async function forward(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
@@ -34,7 +34,7 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
   const target = `/v1/${path.map((part) => encodeURIComponent(decodeURIComponent(part))).join("/")}${query.size ? `?${query}` : ""}`;
   try {
     if (joined === "data" && source.has("category")) {
-      const response = await jarvisAPIResponse(`/v1/data/export?${query}`);
+      const response = await roriAPIResponse(`/v1/data/export?${query}`);
       if (!response.ok) return NextResponse.json({ error: (await response.json().catch(() => ({ error: "Export failed" }))).error }, { status: response.status });
       return new Response(response.body, { headers: { "Content-Type": "application/x-ndjson", "Content-Disposition": response.headers.get("Content-Disposition") ?? "attachment" } });
     }
@@ -44,7 +44,7 @@ async function forward(request: Request, { params }: { params: Promise<{ path: s
       if (body.length > 70_000) return NextResponse.json({ error: "Request is too large" }, { status: 413 });
     }
     const slow = joined === "integrations/apinex/routing" || joined === "red-team" || joined.endsWith("/discover") || joined === "mcp/servers" || joined === "supply-chain/scan";
-    const result = await jarvisAPI<unknown>(target, { method: request.method, body, signal: AbortSignal.timeout(slow ? 60_000 : 10_000) });
+    const result = await roriAPI<unknown>(target, { method: request.method, body, signal: AbortSignal.timeout(slow ? 60_000 : 10_000) });
     return result === undefined ? new NextResponse(null, { status: 204 }) : NextResponse.json(result);
   } catch (error) { return failure(error); }
 }

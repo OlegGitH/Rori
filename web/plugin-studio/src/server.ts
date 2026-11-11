@@ -73,7 +73,7 @@ return async<T>(target: string, method = 'GET', body?: unknown, key?: string) =>
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const envFile = fileURLToPath(new URL('../.env.local', import.meta.url));
-  if (existsSync(envFile)) for (const line of readFileSync(envFile, 'utf8').split('\n')) { const index = line.indexOf('='); if (index < 0) continue; const key = line.slice(0, index).trim(); if (['PLUGIN_PROJECT_ID', 'JARVIS_API_URL', 'JARVIS_CONTROL_URL', 'PLUGIN_PUBLIC_URL', 'PORT', 'HOST'].includes(key) && process.env[key] === undefined) process.env[key] = line.slice(index + 1).trim(); }
-  const server = createApp({ projectID: process.env.PLUGIN_PROJECT_ID ?? '', apiURL: process.env.JARVIS_API_URL, controlURL: process.env.JARVIS_CONTROL_URL, publicURL: process.env.PLUGIN_PUBLIC_URL }); server.listen(Number(process.env.PORT ?? 3800), process.env.HOST ?? '127.0.0.1');
+  if (existsSync(envFile)) for (const line of readFileSync(envFile, 'utf8').split('\n')) { const index = line.indexOf('='); if (index < 0) continue; const key = line.slice(0, index).trim(); if (['PLUGIN_PROJECT_ID', 'RORI_API_URL', 'RORI_CONTROL_URL', 'PLUGIN_PUBLIC_URL', 'PORT', 'HOST'].includes(key) && process.env[key] === undefined) process.env[key] = line.slice(index + 1).trim(); }
+  const server = createApp({ projectID: process.env.PLUGIN_PROJECT_ID ?? '', apiURL: process.env.RORI_API_URL, controlURL: process.env.RORI_CONTROL_URL, publicURL: process.env.PLUGIN_PUBLIC_URL }); server.listen(Number(process.env.PORT ?? 3800), process.env.HOST ?? '127.0.0.1');
   for (const signal of ['SIGTERM', 'SIGINT'] as const) process.on(signal, () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(1), 10_000).unref(); });
 }

@@ -3,14 +3,14 @@ import { cookies } from "next/headers";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import { AUTH_COOKIE } from "@/lib/auth";
 
-const baseURL = () => (process.env.JARVIS_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
+const baseURL = () => (process.env.RORI_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
 
-export class JarvisAPIError extends Error {
+export class RoriAPIError extends Error {
   constructor(public readonly status: number, message: string) { super(message); }
 }
 
-export async function jarvisAPIWithToken<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  if (!token) throw new JarvisAPIError(401, "Authentication is required");
+export async function roriAPIWithToken<T>(token: string, path: string, init?: RequestInit): Promise<T> {
+  if (!token) throw new RoriAPIError(401, "Authentication is required");
   const method = (init?.method ?? "GET").toUpperCase();
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const response = await fetch(`${baseURL()}${path}`, {
@@ -25,12 +25,12 @@ export async function jarvisAPIWithToken<T>(token: string, path: string, init?: 
     }
     if (!response.ok) {
       const body = await response.text();
-      throw new JarvisAPIError(response.status, `Rori API ${response.status}: ${body.slice(0, 300)}`);
+      throw new RoriAPIError(response.status, `Rori API ${response.status}: ${body.slice(0, 300)}`);
     }
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
-  throw new JarvisAPIError(429, "Rori API read limit remained exhausted after bounded retry");
+  throw new RoriAPIError(429, "Rori API read limit remained exhausted after bounded retry");
 }
 
 async function serverAccessToken(): Promise<string> {
@@ -41,13 +41,13 @@ async function serverAccessToken(): Promise<string> {
   return auth.accessToken ?? "";
 }
 
-export async function jarvisAPI<T>(path: string, init?: RequestInit): Promise<T> {
-  return jarvisAPIWithToken<T>(await serverAccessToken(), path, init);
+export async function roriAPI<T>(path: string, init?: RequestInit): Promise<T> {
+  return roriAPIWithToken<T>(await serverAccessToken(), path, init);
 }
 
 /** Returns the backend response unparsed, for streamed downloads. */
-export async function jarvisAPIResponse(path: string, init?: RequestInit): Promise<Response> {
+export async function roriAPIResponse(path: string, init?: RequestInit): Promise<Response> {
   const token = await serverAccessToken();
-  if (!token) throw new JarvisAPIError(401, "Authentication is required");
+  if (!token) throw new RoriAPIError(401, "Authentication is required");
   return fetch(`${baseURL()}${path}`, { ...init, cache: "no-store", signal: init?.signal ?? AbortSignal.timeout(30_000), headers: { Authorization: `Bearer ${token}`, ...init?.headers } });
 }

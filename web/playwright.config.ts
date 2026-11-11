@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000",
+    baseURL: process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

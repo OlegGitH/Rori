@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:3000:3000"]
     environment:
-      JARVIS_API_URL: http://api:8080
-      JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
+      RORI_API_URL: http://api:8080
+      RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
       RADAR_APP_INTERNAL_URL: http://radar:3100
       RADAR_APP_PUBLIC_URL: ${RADAR_APP_PUBLIC_URL:-http://127.0.0.1:3100}
       FLY_BRAIN_INTERNAL_URL: http://fly-brain:3200
@@ -28,8 +28,8 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:3100:3100"]
     environment:
-      JARVIS_API_URL: http://api:8080
-      JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
+      RORI_API_URL: http://api:8080
+      RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
       RADAR_PROJECT_ID: ${RADAR_PROJECT_ID:?set the saved Radar project ID}
       MISSION_CONTROL_PUBLIC_URL: ${MISSION_CONTROL_PUBLIC_URL:-http://127.0.0.1:3000}
     depends_on:
@@ -45,7 +45,7 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:3200:3200"]
     environment:
-      JARVIS_API_URL: http://api:8080
+      RORI_API_URL: http://api:8080
       FLY_BRAIN_PROJECT_ID: ${FLY_BRAIN_PROJECT_ID:?set the saved Fly-Brain project ID}
       FLY_BRAIN_PUBLIC_URL: ${FLY_BRAIN_PUBLIC_URL:-http://127.0.0.1:3200}
     healthcheck:
@@ -58,7 +58,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make configure}
-      JARVIS_DB_PASSWORD: ${JARVIS_DB_PASSWORD:?run make configure}
+      RORI_DB_PASSWORD: ${RORI_DB_PASSWORD:?run make configure}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-paro.sh:ro
@@ -136,35 +136,41 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:8080:8080"]
     environment:
-      JARVIS_LISTEN: :8080
-      JARVIS_API_TOKEN: ${JARVIS_API_TOKEN:?run make configure}
-      JARVIS_DISABLE_BOOTSTRAP_TOKEN: ${JARVIS_DISABLE_BOOTSTRAP_TOKEN:-false}
-      JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
-      JARVIS_INSTALLER_DIR: /app/installers
-      DATABASE_URL: postgres://jarvis:${JARVIS_DB_PASSWORD}@postgres:5432/paro?sslmode=disable
+      RORI_LISTEN: :8080
+      RORI_API_TOKEN: ${RORI_API_TOKEN:?run make configure}
+      RORI_DISABLE_BOOTSTRAP_TOKEN: ${RORI_DISABLE_BOOTSTRAP_TOKEN:-false}
+      RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
+      RORI_INSTALLER_DIR: /app/installers
+      DATABASE_URL: postgres://jarvis:${RORI_DB_PASSWORD}@postgres:5432/paro?sslmode=disable
       REDIS_URL: redis://redis:6379/0
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: jarvis
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.6-terra}
-      JARVIS_QUICK_MODEL: ${JARVIS_QUICK_MODEL:-openai::gpt-5.6-luna}
-      JARVIS_STANDARD_MODEL: ${JARVIS_STANDARD_MODEL:-openai::gpt-5.6-terra}
-      JARVIS_HARD_MODEL: ${JARVIS_HARD_MODEL:-openai::gpt-5.6-sol}
-      JARVIS_RESEARCH_MODEL: ${JARVIS_RESEARCH_MODEL:-google-gemini::gemini-3.5-flash-lite}
-      JARVIS_ENGINEERING_MODEL: ${JARVIS_ENGINEERING_MODEL:-anthropic::claude-sonnet-4-6}
-      JARVIS_CRITIC_MODEL: ${JARVIS_CRITIC_MODEL:-anthropic::claude-sonnet-4-6}
-      JARVIS_FALLBACK_MODELS: ${JARVIS_FALLBACK_MODELS:-}
-      JARVIS_RESEARCH_FALLBACK_MODELS: ${JARVIS_RESEARCH_FALLBACK_MODELS:-}
-      JARVIS_ENGINEERING_FALLBACK_MODELS: ${JARVIS_ENGINEERING_FALLBACK_MODELS:-}
-      JARVIS_CRITIC_FALLBACK_MODELS: ${JARVIS_CRITIC_FALLBACK_MODELS:-}
-      JARVIS_RESUMABLE_SPECIALISTS: ${JARVIS_RESUMABLE_SPECIALISTS:-true}
-      JARVIS_RUN_BUDGET_USD: ${JARVIS_RUN_BUDGET_USD:-2}
-      JARVIS_RUN_BUDGET_TOKENS: ${JARVIS_RUN_BUDGET_TOKENS:-3000000}
-      JARVIS_DAILY_BUDGET_USD: ${JARVIS_DAILY_BUDGET_USD:-25}
-      JARVIS_MONTHLY_BUDGET_USD: ${JARVIS_MONTHLY_BUDGET_USD:-300}
-      JARVIS_PROVIDER_MONTHLY_BUDGETS: ${JARVIS_PROVIDER_MONTHLY_BUDGETS:-}
-      JARVIS_EXPLORATION_RATE: ${JARVIS_EXPLORATION_RATE:-0.10}
-      JARVIS_MODEL_STEWARD: ${JARVIS_MODEL_STEWARD:-true}
-      JARVIS_VAULT_KEY_FILE: /run/secrets/vault_key
+      RORI_QUICK_MODEL: ${RORI_QUICK_MODEL:-openai::gpt-5.6-luna}
+      RORI_STANDARD_MODEL: ${RORI_STANDARD_MODEL:-openai::gpt-5.6-terra}
+      RORI_HARD_MODEL: ${RORI_HARD_MODEL:-openai::gpt-5.6-sol}
+      RORI_RESEARCH_MODEL: ${RORI_RESEARCH_MODEL:-google-gemini::gemini-3.5-flash-lite}
+      RORI_WEB_READ: ${RORI_WEB_READ:-allowlist}
+      RORI_GITHUB_TOKEN: ${RORI_GITHUB_TOKEN:-}
+      RORI_MCP_CALLS: ${RORI_MCP_CALLS:-on}
+      RORI_RECONCILE_URL: ${RORI_RECONCILE_URL:-}
+      RORI_RECONCILE_TOKEN: ${RORI_RECONCILE_TOKEN:-}
+      RORI_RECONCILE_TICKET_PROVIDER: ${RORI_RECONCILE_TICKET_PROVIDER:-github}
+      RORI_ENGINEERING_MODEL: ${RORI_ENGINEERING_MODEL:-anthropic::claude-sonnet-4-6}
+      RORI_CRITIC_MODEL: ${RORI_CRITIC_MODEL:-anthropic::claude-sonnet-4-6}
+      RORI_FALLBACK_MODELS: ${RORI_FALLBACK_MODELS:-}
+      RORI_RESEARCH_FALLBACK_MODELS: ${RORI_RESEARCH_FALLBACK_MODELS:-}
+      RORI_ENGINEERING_FALLBACK_MODELS: ${RORI_ENGINEERING_FALLBACK_MODELS:-}
+      RORI_CRITIC_FALLBACK_MODELS: ${RORI_CRITIC_FALLBACK_MODELS:-}
+      RORI_RESUMABLE_SPECIALISTS: ${RORI_RESUMABLE_SPECIALISTS:-true}
+      RORI_RUN_BUDGET_USD: ${RORI_RUN_BUDGET_USD:-2}
+      RORI_RUN_BUDGET_TOKENS: ${RORI_RUN_BUDGET_TOKENS:-3000000}
+      RORI_DAILY_BUDGET_USD: ${RORI_DAILY_BUDGET_USD:-25}
+      RORI_MONTHLY_BUDGET_USD: ${RORI_MONTHLY_BUDGET_USD:-300}
+      RORI_PROVIDER_MONTHLY_BUDGETS: ${RORI_PROVIDER_MONTHLY_BUDGETS:-}
+      RORI_EXPLORATION_RATE: ${RORI_EXPLORATION_RATE:-0.10}
+      RORI_MODEL_STEWARD: ${RORI_MODEL_STEWARD:-true}
+      RORI_VAULT_KEY_FILE: /run/secrets/vault_key
     secrets:
       - vault_key
     depends_on:
@@ -172,7 +178,7 @@ services:
       temporal-namespace: {condition: service_completed_successfully}
       redis: {condition: service_healthy}
     healthcheck:
-      test: [CMD, /app/jarvisd, health]
+      test: [CMD, /app/rorid, health]
       interval: 10s
       timeout: 3s
       retries: 10
@@ -182,23 +188,29 @@ services:
     command: [worker]
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://jarvis:${JARVIS_DB_PASSWORD}@postgres:5432/paro?sslmode=disable
+      DATABASE_URL: postgres://jarvis:${RORI_DB_PASSWORD}@postgres:5432/paro?sslmode=disable
       REDIS_URL: redis://redis:6379/0
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: jarvis
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1/responses}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.6-terra}
-      JARVIS_QUICK_MODEL: ${JARVIS_QUICK_MODEL:-openai::gpt-5.6-luna}
-      JARVIS_STANDARD_MODEL: ${JARVIS_STANDARD_MODEL:-openai::gpt-5.6-terra}
-      JARVIS_HARD_MODEL: ${JARVIS_HARD_MODEL:-openai::gpt-5.6-sol}
-      JARVIS_RESEARCH_MODEL: ${JARVIS_RESEARCH_MODEL:-google-gemini::gemini-3.5-flash-lite}
-      JARVIS_ENGINEERING_MODEL: ${JARVIS_ENGINEERING_MODEL:-anthropic::claude-sonnet-4-6}
-      JARVIS_CRITIC_MODEL: ${JARVIS_CRITIC_MODEL:-anthropic::claude-sonnet-4-6}
-      JARVIS_FALLBACK_MODELS: ${JARVIS_FALLBACK_MODELS:-}
-      JARVIS_RESEARCH_FALLBACK_MODELS: ${JARVIS_RESEARCH_FALLBACK_MODELS:-}
-      JARVIS_ENGINEERING_FALLBACK_MODELS: ${JARVIS_ENGINEERING_FALLBACK_MODELS:-}
-      JARVIS_CRITIC_FALLBACK_MODELS: ${JARVIS_CRITIC_FALLBACK_MODELS:-}
+      RORI_QUICK_MODEL: ${RORI_QUICK_MODEL:-openai::gpt-5.6-luna}
+      RORI_STANDARD_MODEL: ${RORI_STANDARD_MODEL:-openai::gpt-5.6-terra}
+      RORI_HARD_MODEL: ${RORI_HARD_MODEL:-openai::gpt-5.6-sol}
+      RORI_RESEARCH_MODEL: ${RORI_RESEARCH_MODEL:-google-gemini::gemini-3.5-flash-lite}
+      RORI_WEB_READ: ${RORI_WEB_READ:-allowlist}
+      RORI_GITHUB_TOKEN: ${RORI_GITHUB_TOKEN:-}
+      RORI_MCP_CALLS: ${RORI_MCP_CALLS:-on}
+      RORI_RECONCILE_URL: ${RORI_RECONCILE_URL:-}
+      RORI_RECONCILE_TOKEN: ${RORI_RECONCILE_TOKEN:-}
+      RORI_RECONCILE_TICKET_PROVIDER: ${RORI_RECONCILE_TICKET_PROVIDER:-github}
+      RORI_ENGINEERING_MODEL: ${RORI_ENGINEERING_MODEL:-anthropic::claude-sonnet-4-6}
+      RORI_CRITIC_MODEL: ${RORI_CRITIC_MODEL:-anthropic::claude-sonnet-4-6}
+      RORI_FALLBACK_MODELS: ${RORI_FALLBACK_MODELS:-}
+      RORI_RESEARCH_FALLBACK_MODELS: ${RORI_RESEARCH_FALLBACK_MODELS:-}
+      RORI_ENGINEERING_FALLBACK_MODELS: ${RORI_ENGINEERING_FALLBACK_MODELS:-}
+      RORI_CRITIC_FALLBACK_MODELS: ${RORI_CRITIC_FALLBACK_MODELS:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_BASE_URL: ${GEMINI_BASE_URL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -213,7 +225,7 @@ services:
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-}
       HF_TOKEN: ${HF_TOKEN:-}
       HUGGINGFACE_BASE_URL: ${HUGGINGFACE_BASE_URL:-}
-      JARVIS_VAULT_KEY_FILE: /run/secrets/vault_key
+      RORI_VAULT_KEY_FILE: /run/secrets/vault_key
     secrets:
       - vault_key
     depends_on:

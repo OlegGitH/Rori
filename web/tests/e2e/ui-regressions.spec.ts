@@ -5,7 +5,7 @@ import { radarProject } from "./fixtures/project";
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
   await page.goto("/login");
-  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
@@ -85,7 +85,7 @@ test("healthy snapshots and project selection survive blocked browser storage", 
   });
   // Avoid the standard sign-in helper's storage write in this test.
   await page.goto("/login");
-  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByText("Polling 5s", { exact: true })).toBeVisible();

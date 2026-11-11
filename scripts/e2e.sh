@@ -6,11 +6,11 @@ set -a
 . ./.env
 set +a
 
-export JARVIS_E2E_TOKEN="${JARVIS_E2E_TOKEN:-${JARVIS_API_TOKEN:-}}"
-export JARVIS_E2E_BASE_URL="${JARVIS_E2E_BASE_URL:-http://127.0.0.1:3000}"
+export RORI_E2E_TOKEN="${RORI_E2E_TOKEN:-${RORI_API_TOKEN:-}}"
+export RORI_E2E_BASE_URL="${RORI_E2E_BASE_URL:-http://127.0.0.1:3000}"
 export RADAR_E2E_BASE_URL="${RADAR_E2E_BASE_URL:-http://127.0.0.1:3100}"
 export FLY_BRAIN_E2E_BASE_URL="${FLY_BRAIN_E2E_BASE_URL:-http://127.0.0.1:3200}"
-test -n "$JARVIS_E2E_TOKEN" || { echo 'JARVIS_E2E_TOKEN or JARVIS_API_TOKEN is required' >&2; exit 2; }
+test -n "$RORI_E2E_TOKEN" || { echo 'RORI_E2E_TOKEN or RORI_API_TOKEN is required' >&2; exit 2; }
 
 failures=0
 
@@ -33,7 +33,7 @@ run_suite() {
   fi
 }
 
-run_suite "Mission Control browser suite" "$JARVIS_E2E_BASE_URL/login" sh -c 'cd web && npm run test:e2e'
+run_suite "Mission Control browser suite" "$RORI_E2E_BASE_URL/login" sh -c 'cd web && npm run test:e2e'
 run_suite "World Future Radar browser suite" "$RADAR_E2E_BASE_URL/api/health" sh -c 'cd web && npx playwright test --config=playwright.radar.config.ts'
 run_suite "Fly-Brain browser suite" "$FLY_BRAIN_E2E_BASE_URL/health" sh -c 'cd web && npx playwright test --config=playwright.fly.config.ts'
 

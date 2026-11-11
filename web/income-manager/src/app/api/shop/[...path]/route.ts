@@ -15,7 +15,7 @@ async function handle(request:Request,{params}:{params:Promise<{path:string[]}>}
   const headers=new Headers({"Content-Type":response.headers.get("Content-Type")??"application/json","Cache-Control":"no-store","Referrer-Policy":"no-referrer"});
   const disposition=response.headers.get("Content-Disposition");if(disposition)headers.set("Content-Disposition",disposition);
   const text=await response.text();
-  if(isCheckout&&response.ok){const result=JSON.parse(text);if(!/^[a-f0-9]{32}$/.test(result.order_id))throw Error("Invalid order identity");const secure=new URL(request.url).protocol==="https:"||process.env.JARVIS_ENV==="production";headers.append("Set-Cookie",`income_order_${result.order_id}=${access}; HttpOnly; SameSite=Lax; Path=/api/shop/${path[0]}/orders/${result.order_id}/download; Max-Age=604800${secure?"; Secure":""}`)}
+  if(isCheckout&&response.ok){const result=JSON.parse(text);if(!/^[a-f0-9]{32}$/.test(result.order_id))throw Error("Invalid order identity");const secure=new URL(request.url).protocol==="https:"||process.env.RORI_ENV==="production";headers.append("Set-Cookie",`income_order_${result.order_id}=${access}; HttpOnly; SameSite=Lax; Path=/api/shop/${path[0]}/orders/${result.order_id}/download; Max-Age=604800${secure?"; Secure":""}`)}
   return new Response(text,{status:response.status,headers});
  }catch(e){return Response.json({error:e instanceof RangeError?"Request too large":"Payment service unavailable. Retry the saved order."},{status:e instanceof RangeError?413:503})}
 }

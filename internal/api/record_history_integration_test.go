@@ -31,7 +31,7 @@ func TestIntegrationHistoryHTTPPagesAndAuthority(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parsed.User = url.UserPassword("jarvis", os.Getenv("JARVIS_DB_PASSWORD"))
+	parsed.User = url.UserPassword("jarvis", os.Getenv("RORI_DB_PASSWORD"))
 	app, err := state.Open(t.Context(), parsed.String())
 	if err != nil {
 		t.Fatal(err)

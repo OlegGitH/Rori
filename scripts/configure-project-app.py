@@ -80,10 +80,10 @@ def main():
     args = parser.parse_args()
     try:
         api, control = origin(args.api), origin(args.control)
-        token = os.environ.get("JARVIS_API_TOKEN", "")
+        token = os.environ.get("RORI_API_TOKEN", "")
         if not token:
             for line in (ROOT / ".env").read_text().splitlines():
-                if line.startswith("JARVIS_API_TOKEN="):
+                if line.startswith("RORI_API_TOKEN="):
                     token = line.split("=", 1)[1].strip().strip("\"'")
         if not token:
             raise ValueError("Configure the owner token in the environment or root .env")
@@ -100,7 +100,7 @@ def main():
                 break
         directory, key, title = APPS[args.app]
         project = choose_project(rows, title, args.project_id)
-        values = {key: project["id"], "JARVIS_API_URL": api, "JARVIS_CONTROL_URL": control}
+        values = {key: project["id"], "RORI_API_URL": api, "RORI_CONTROL_URL": control}
         destination = ROOT / "web" / directory / ".env.local"
         if args.apply:
             save_settings(destination, values)

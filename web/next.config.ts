@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   output: "standalone",
   // Build a candidate beside the running bundle so updates can be verified first.
-  distDir: process.env.JARVIS_BUILD_DIR ?? ".next",
+  distDir: process.env.RORI_BUILD_DIR ?? ".next",
 };
 
 export default nextConfig;

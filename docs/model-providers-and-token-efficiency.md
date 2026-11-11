@@ -35,7 +35,7 @@ return typed search records beside the final message. See the
 3. Configure a research route such as:
 
    ```sh
-   JARVIS_RESEARCH_MODEL=perplexity::openai/gpt-5.6-luna
+   RORI_RESEARCH_MODEL=perplexity::openai/gpt-5.6-luna
    ```
 
 4. Restart the API and worker before submitting the run.
@@ -51,8 +51,8 @@ but Rori does not treat the provider or source as independently verified.
 Mistral, Groq, and OpenRouter use the same pattern:
 
 ```sh
-JARVIS_ENGINEERING_MODEL=openrouter::anthropic/claude-sonnet-4.6
-JARVIS_CRITIC_MODEL=mistral::mistral-small-latest
+RORI_ENGINEERING_MODEL=openrouter::anthropic/claude-sonnet-4.6
+RORI_CRITIC_MODEL=mistral::mistral-small-latest
 ```
 
 Use an exact model identifier exposed by the provider. OpenRouter documents its
@@ -71,8 +71,8 @@ fine-grained Hugging Face token with **Make calls to Inference Providers** can
 route across supported upstream providers. Its model suffix controls routing:
 
 ```sh
-JARVIS_RESEARCH_MODEL=huggingface::openai/gpt-oss-120b:fastest
-JARVIS_CRITIC_MODEL=huggingface::deepseek-ai/DeepSeek-R1:cheapest
+RORI_RESEARCH_MODEL=huggingface::openai/gpt-oss-120b:fastest
+RORI_CRITIC_MODEL=huggingface::deepseek-ai/DeepSeek-R1:cheapest
 ```
 
 `:fastest` selects the highest-throughput live provider, `:cheapest` selects the
@@ -307,9 +307,9 @@ Unpriced models are budgeted at a conservative $15 / $75 per million tokens
 until a price is recorded. The steward records `budget.threshold` events at
 80% and 100% of each daily, monthly, and provider limit, once per period.
 
-Starting limits come from `JARVIS_RUN_BUDGET_USD`, `JARVIS_RUN_BUDGET_TOKENS`,
-`JARVIS_DAILY_BUDGET_USD`, `JARVIS_MONTHLY_BUDGET_USD`,
-`JARVIS_PROVIDER_MONTHLY_BUDGETS`, and `JARVIS_EXPLORATION_RATE` (0 disables a
+Starting limits come from `RORI_RUN_BUDGET_USD`, `RORI_RUN_BUDGET_TOKENS`,
+`RORI_DAILY_BUDGET_USD`, `RORI_MONTHLY_BUDGET_USD`,
+`RORI_PROVIDER_MONTHLY_BUDGETS`, and `RORI_EXPLORATION_RATE` (0 disables a
 limit); afterwards **Costs** or `PUT /v1/budgets` changes them.
 
 ## Token reduction: current controls

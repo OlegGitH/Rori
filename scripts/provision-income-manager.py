@@ -29,8 +29,8 @@ def catalog():
     return out
 
 def main():
-    env=environment();base=env.get('JARVIS_API_URL','http://127.0.0.1:8080').rstrip('/');token=env.get('JARVIS_API_TOKEN','')
-    if not token: raise SystemExit('Configure JARVIS_API_TOKEN in the server environment.')
+    env=environment();base=env.get('RORI_API_URL','http://127.0.0.1:8080').rstrip('/');token=env.get('RORI_API_TOKEN','')
+    if not token: raise SystemExit('Configure RORI_API_TOKEN in the server environment.')
     def api(path,method='GET',body=None,key=None):
         headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
         if key:headers['Idempotency-Key']=key
@@ -44,7 +44,7 @@ def main():
     current=api('/v1/projects/'+project)
     if not current.get('application_url'):
         api('/v1/projects/'+project,'PATCH',{'project_type':'software_delivery','development_status':'testing','deployment_status':'not_deployed','version':'0.1.0','application_url':'http://127.0.0.1:3500','logs_url':'http://127.0.0.1:3000/activity?project='+project})
-    config='JARVIS_API_URL='+base+'\nJARVIS_CONTROL_URL='+env.get('JARVIS_CONTROL_URL','http://127.0.0.1:3000')+'\nINCOME_PROJECT_ID='+project+'\n'
+    config='RORI_API_URL='+base+'\nRORI_CONTROL_URL='+env.get('RORI_CONTROL_URL','http://127.0.0.1:3000')+'\nINCOME_PROJECT_ID='+project+'\n'
     (ROOT/'web/income-manager/.env.local').write_text(config)
     context={'goal':brief['outcome'],'rules':brief['constraints']+' '+brief['exclusions']+' Hypothetical cash scenarios are never observed revenue. Preserve context for another Alien Agent.','architecture':'Separate Next.js application on port 3500. Typed Go income endpoints reuse PostgreSQL work inputs, RLS, events and native Temporal runs. No new authority or schema bypass.','setup':'Start Rori API and worker; run npm run dev in web/income-manager. Provider credentials remain server-side in the existing vault.','current_state':'Starter opportunities persisted. Private board and tracked agent work implemented. Social, payment and publishing integrations are not connected.','next_steps':'Validate one income hypothesis; inspect source-linked research; approve a bounded experiment. External releases require exact scoped authority and evidence.','references':['http://127.0.0.1:3500','http://127.0.0.1:3000/docs/income-manager'],'base_version':0,'operation_key':'income-context-v1'}
     existing=api('/v1/alien-project-context/'+project)

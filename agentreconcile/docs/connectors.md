@@ -121,6 +121,45 @@ truncation, an edited issue, failure classification, and an unsent request.
 **has not been run** for this release, because no sandbox credentials were
 available.
 
+## Stripe refunds connector
+
+`provider: "stripe"` creates a Stripe refund for `refund.create`. It is enabled
+with `AR_STRIPE_KEY` (a secret or, preferably, a restricted key that can only
+read and write refunds). `AR_STRIPE_API` defaults to `https://api.stripe.com`.
+It accepts no other operation type, and the other providers do not accept
+`refund.create`.
+
+Declared capabilities: `native_idempotency`, `lookup_by_reference` and
+`eventual_consistency`.
+
+- Every create carries `Idempotency-Key: agentreconcile-<operation id>`. Stripe
+  returns the stored result for a repeated key, so an ambiguous create is
+  retried under the same key instead of going to manual review. This is the
+  opposite recovery path from GitHub (ADR 0009).
+- Stripe may prune idempotency keys after 24 hours. The connector sends nothing
+  for an operation older than 23 hours and records the attempt as `not_sent`
+  with category `idempotency_window_expired`.
+- Correlation: the refund's metadata holds `agentreconcile_operation=<id>`.
+- Verification lists the refunds of the payment intent, 100 per page and at
+  most 10 pages, and matches that metadata. It fingerprints the payment intent,
+  amount and reason. A truncated listing is incomplete. Absence is never
+  treated as proof, because the listing is not documented as read-your-writes.
+- A matching refund whose status is `failed` or `canceled` is reported as
+  contradictory evidence and ends in `MANUAL_REVIEW`. It is neither confirmed
+  nor repeated automatically.
+- Failure classification: `429` is `rate_limit`; `401/403` are
+  `authentication`; `400/402/404` are `invalid_request`; `409` (a request with
+  the same key is still in flight) and `5xx` are `transient`.
+
+**Test status:** the connector is tested against a fake Stripe API covering
+success among unrelated refunds, a lost create response with a lagging listing
+followed by a deduplicated retry, pagination and truncation, an amount
+mismatch, a failed refund, failure classification, the idempotency window and
+an unsent request. `TestStripeLive` refunds one unit of a test-mode payment
+intent you name (`AR_STRIPE_LIVE_KEY`, `AR_STRIPE_LIVE_PAYMENT_INTENT`) and
+refuses live-mode keys. It is skipped by default and **has not been run** for
+this release, because no sandbox credentials were available.
+
 ## Writing a new connector
 
 1. Implement `Adapter`. Use `provider.WatchConnection` around the request so
@@ -132,5 +171,7 @@ available.
    manual reviews, never a duplicate.
 4. Add contract tests against a fake that can lose responses and lag reads,
    mirroring `internal/provider/github_test.go`.
-5. Register it in `registry()` in `cmd/agentreconcile/main.go` behind explicit
+5. If it handles an operation type other than `ticket.create`, implement
+   `provider.Typed` so the API rejects types it does not accept.
+6. Register it in `registry()` in `cmd/agentreconcile/main.go` behind explicit
    configuration.

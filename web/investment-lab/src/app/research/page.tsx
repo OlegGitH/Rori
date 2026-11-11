@@ -17,5 +17,5 @@ export default async function Home() {
   if (status === 401) redirect("/login");
   if (!data) return <main className="login-shell"><h1>Research workspace unavailable</h1><p>Check the Rori backend, project configuration and access. Saved ideas remain in PostgreSQL.</p><Link href="/login">Sign in again</Link></main>;
   const queue = await loadResearchAssignments(backend, data.project.id, data.ideas.map((idea) => idea.id));
-  return <ResearchBoard project={data.project} initialIdeas={data.ideas} queue={queue} controlURL={process.env.JARVIS_CONTROL_URL ?? "http://127.0.0.1:3000"} />;
+  return <ResearchBoard project={data.project} initialIdeas={data.ideas} queue={queue} controlURL={process.env.RORI_CONTROL_URL ?? "http://127.0.0.1:3000"} />;
 }

@@ -4,6 +4,12 @@ Everything below was executed in this environment. Nothing was run in CI yet:
 the workflow in `.github/workflows/ci.yml` is written but has not run on
 GitHub.
 
+> **Changes after this report (unreleased):** the Stripe refunds connector, the
+> `refund.create` operation type and operation type routing were verified on
+> 2026-11-10 with `gofmt`, `go vet` and the unit suite only (CGO off, no
+> database). The database-backed suites below, the race detector and the
+> Compose demonstration have **not** been re-run with these changes.
+
 ## Environment
 
 - Host: macOS (darwin/amd64), Go 1.27.3, Docker Desktop with Compose v5.0.0.

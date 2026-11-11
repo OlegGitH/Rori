@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     const verified = await fetch(`${apiOrigin()}/v1/projects/${projectID()}/site-access`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(10000) });
     if (!verified.ok) return Response.json({ error: verified.status === 401 ? "Invalid or expired token." : "Authentication unavailable. Retry later." }, { status: verified.status === 401 ? 401 : 503 });
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(LAB_COOKIE, token, { httpOnly: true, secure: new URL(request.url).protocol === "https:" || process.env.JARVIS_ENV === "production", sameSite: "strict", path: "/", maxAge: 8 * 3600 });
+    response.cookies.set(LAB_COOKIE, token, { httpOnly: true, secure: new URL(request.url).protocol === "https:" || process.env.RORI_ENV === "production", sameSite: "strict", path: "/", maxAge: 8 * 3600 });
     return response;
   } catch(error) { if(error instanceof RangeError)return Response.json({error:"Input too large"},{status:413});if(error instanceof SyntaxError)return Response.json({error:"Invalid login request"},{status:400});return Response.json({ error: "Rori API is unavailable." }, { status: 503 }); }
 }

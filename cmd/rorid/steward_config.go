@@ -50,17 +50,17 @@ func budgetDefaults(lookup environmentLookup) state.BudgetSettings {
 		return &value
 	}
 	settings := state.BudgetSettings{
-		RunUSD: usd("JARVIS_RUN_BUDGET_USD", "2"), DailyUSD: usd("JARVIS_DAILY_BUDGET_USD", "25"), MonthlyUSD: usd("JARVIS_MONTHLY_BUDGET_USD", "300"),
+		RunUSD: usd("RORI_RUN_BUDGET_USD", "2"), DailyUSD: usd("RORI_DAILY_BUDGET_USD", "25"), MonthlyUSD: usd("RORI_MONTHLY_BUDGET_USD", "300"),
 		ProviderMonthlyUSD: map[string]float64{}, ExplorationRate: 0.10,
 	}
-	if tokens, err := strconv.ParseInt(value(lookup, "JARVIS_RUN_BUDGET_TOKENS", "3000000"), 10, 64); err == nil && tokens > 0 {
+	if tokens, err := strconv.ParseInt(value(lookup, "RORI_RUN_BUDGET_TOKENS", "3000000"), 10, 64); err == nil && tokens > 0 {
 		settings.RunTokens = &tokens
 	}
-	if rate, err := strconv.ParseFloat(value(lookup, "JARVIS_EXPLORATION_RATE", "0.10"), 64); err == nil && rate >= 0 && rate <= 0.5 {
+	if rate, err := strconv.ParseFloat(value(lookup, "RORI_EXPLORATION_RATE", "0.10"), 64); err == nil && rate >= 0 && rate <= 0.5 {
 		settings.ExplorationRate = rate
 	}
-	// JARVIS_PROVIDER_MONTHLY_BUDGETS=anthropic=50,openai=100
-	for _, item := range strings.Split(lookup("JARVIS_PROVIDER_MONTHLY_BUDGETS"), ",") {
+	// RORI_PROVIDER_MONTHLY_BUDGETS=anthropic=50,openai=100
+	for _, item := range strings.Split(lookup("RORI_PROVIDER_MONTHLY_BUDGETS"), ",") {
 		name, amount, found := strings.Cut(strings.TrimSpace(item), "=")
 		if limit, err := strconv.ParseFloat(strings.TrimSpace(amount), 64); found && err == nil && limit > 0 {
 			settings.ProviderMonthlyUSD[strings.TrimSpace(name)] = limit

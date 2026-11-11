@@ -7,16 +7,16 @@ set +a
 # Container/image caches and multi-platform compilers need a separate budget.
 # This check runs before even the isolated stack cleanup/provisioning commands.
 minimum_free_gib=20
-if [ "${JARVIS_TEST_SKIP_BUILD:-false}" = "true" ]; then minimum_free_gib=2; fi
+if [ "${RORI_TEST_SKIP_BUILD:-false}" = "true" ]; then minimum_free_gib=2; fi
 python3 scripts/check_test_capacity.py --min-free-gib "$minimum_free_gib"
-test_project="${JARVIS_TEST_PROJECT:-paro-integration}"
+test_project="${RORI_TEST_PROJECT:-paro-integration}"
 postgres_port="${TEST_POSTGRES_PORT:-15432}"
 api_port="${TEST_API_PORT:-18080}"
 cleanup() { docker compose -p "$test_project" -f compose.yaml -f compose.test.yaml down --volumes --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT INT TERM
 compose() { docker compose -p "$test_project" -f compose.yaml -f compose.test.yaml "$@"; }
 cleanup
-if [ "${JARVIS_TEST_SKIP_BUILD:-false}" = "true" ]; then
+if [ "${RORI_TEST_SKIP_BUILD:-false}" = "true" ]; then
   compose up -d --no-build --wait postgres temporal mock-openai
 else
   compose build api worker migrate mock-openai
@@ -24,7 +24,7 @@ else
 fi
 compose run --rm temporal-namespace
 compose run --rm migrate
-TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres_port}/paro?sslmode=disable" go test -count=1 -run Integration ./cmd/jarvisd
+TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres_port}/paro?sslmode=disable" go test -count=1 -run Integration ./cmd/rorid
 TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres_port}/paro?sslmode=disable" go test -count=1 -run Integration ./internal/state
 TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres_port}/paro?sslmode=disable" go test -count=1 -run Integration ./internal/durable
 TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres_port}/paro?sslmode=disable" go test -count=1 -run Integration ./internal/api
@@ -33,7 +33,7 @@ TEST_DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:${postgres
 # those fixtures before measuring the deployment concurrency and crash matrix.
 compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d paro -c "UPDATE runs SET status='failed',error='integration fixture closed' WHERE status IN ('queued','running','waiting_provider','cancel_requested')" >/dev/null
 
-auth="Authorization: Bearer $JARVIS_API_TOKEN"
+auth="Authorization: Bearer $RORI_API_TOKEN"
 api_base="http://127.0.0.1:${api_port}"
 
 workers_up() {

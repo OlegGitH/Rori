@@ -112,6 +112,7 @@ func providerClient(timeout time.Duration) *http.Client {
 }
 
 var githubRepo = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$`)
+var stripeKey = regexp.MustCompile(`^(sk|rk)_(test|live)_[A-Za-z0-9]{16,250}$`)
 
 // registry builds the explicitly configured provider adapters.
 func registry(timeout time.Duration) (map[string]provider.Adapter, error) {
@@ -138,8 +139,19 @@ func registry(timeout time.Duration) (map[string]provider.Adapter, error) {
 		}
 		result["github"] = &provider.GitHub{BaseURL: base, Repo: repo, Token: token, Client: providerClient(timeout)}
 	}
+	if key := os.Getenv("AR_STRIPE_KEY"); key != "" {
+		api := os.Getenv("AR_STRIPE_API")
+		if api == "" {
+			api = "https://api.stripe.com"
+		}
+		base, e := trustedURL(api)
+		if e != nil || !stripeKey.MatchString(key) {
+			return nil, errors.New("configure AR_STRIPE_KEY as a Stripe secret or restricted key and a trusted AR_STRIPE_API")
+		}
+		result["stripe"] = &provider.Stripe{BaseURL: base, Key: key, Client: providerClient(timeout)}
+	}
 	if len(result) == 0 {
-		return nil, errors.New("configure at least one provider: AR_TICKET_URL or AR_GITHUB_REPO")
+		return nil, errors.New("configure at least one provider: AR_TICKET_URL, AR_GITHUB_REPO or AR_STRIPE_KEY")
 	}
 	return result, nil
 }
@@ -241,11 +253,14 @@ func run(ctx context.Context, args []string) error {
 		if e != nil {
 			return e
 		}
-		names := map[string]bool{}
-		for name := range providers {
+		names, types := map[string]bool{}, map[string][]string{}
+		for name, adapter := range providers {
 			names[name] = true
+			if typed, ok := adapter.(provider.Typed); ok {
+				types[name] = typed.OperationTypes()
+			}
 		}
-		return server(ctx, os.Getenv("AR_LISTEN"), (&httpapi.API{Store: store, Credentials: credentials, Providers: names, Metrics: instruments.Handler, Log: slog.Default()}).Handler())
+		return server(ctx, os.Getenv("AR_LISTEN"), (&httpapi.API{Store: store, Credentials: credentials, Providers: names, Types: types, Metrics: instruments.Handler, Log: slog.Default()}).Handler())
 	}
 	return worker(ctx, store, providers, timeout, instruments, args[1:])
 }

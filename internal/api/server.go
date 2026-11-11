@@ -314,6 +314,7 @@ func (s *Server) Handler() http.Handler {
 	// Coordination and resources
 	mux.HandleFunc("GET /v1/tools", s.tools)
 	mux.HandleFunc("PUT /v1/tools/{name}/policy", s.setToolPolicy)
+	mux.HandleFunc("GET /v1/external-actions", s.externalActions)
 	mux.HandleFunc("GET /v1/mcp/servers", s.mcpServers)
 	mux.HandleFunc("POST /v1/mcp/servers", s.createMCPServer)
 	mux.HandleFunc("PATCH /v1/mcp/servers/{id}", s.updateMCPServer)

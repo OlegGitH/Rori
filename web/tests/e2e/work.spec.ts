@@ -3,7 +3,7 @@ import { expect, test, type Page } from "./fixtures/paced";
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
   await page.goto("/login");
-  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/dashboard/);
   await page.goto("/work");
@@ -12,7 +12,7 @@ async function signIn(page: Page) {
 test("guided intake persists projects, inputs, tasks and linked subtasks", async ({ page }) => {
   // This journey includes several saves plus a durable run with a bounded 60 s completion check.
   test.setTimeout(90_000);
-  test.skip(process.env.JARVIS_E2E_MOCK_PROVIDER !== "true", "Mutating work intake runs only against the isolated mock-provider stack");
+  test.skip(process.env.RORI_E2E_MOCK_PROVIDER !== "true", "Mutating work intake runs only against the isolated mock-provider stack");
   await signIn(page);
   const suffix = Date.now().toString();
   const open = async (kind: string) => {
@@ -75,7 +75,7 @@ test("guided intake persists projects, inputs, tasks and linked subtasks", async
   await expect(page.getByText("Parent:", { exact: false }).first()).toBeVisible();
 
   // A credential-free full-stack test opts in explicitly. Never launch on a live provider by accident.
-  if (process.env.JARVIS_E2E_MOCK_PROVIDER === "true") {
+  if (process.env.RORI_E2E_MOCK_PROVIDER === "true") {
     await page.goto(selectedURL);
     await page.getByRole("button", { name: "Launch task", exact: true }).click();
     await expect(page.getByText("Mission completed", { exact: true })).toBeVisible({ timeout: 60000 });

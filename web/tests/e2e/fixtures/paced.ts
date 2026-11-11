@@ -9,9 +9,9 @@ export type { Page } from "@playwright/test";
 // each test, wait until the identity's budget can absorb another page. The
 // limit itself is unchanged; the API reports the tightest policy in its
 // RateLimit headers. Without a token or a reachable API this is a no-op.
-const api = process.env.JARVIS_E2E_API_URL ?? process.env.JARVIS_API_URL ?? "http://127.0.0.1:8080";
-const token = process.env.JARVIS_E2E_TOKEN;
-const reserve = Number(process.env.JARVIS_E2E_READ_RESERVE ?? 60);
+const api = process.env.RORI_E2E_API_URL ?? process.env.RORI_API_URL ?? "http://127.0.0.1:8080";
+const token = process.env.RORI_E2E_TOKEN;
+const reserve = Number(process.env.RORI_E2E_READ_RESERVE ?? 60);
 
 async function readBudget() {
   const response = await fetch(`${api}/v1/auth/me`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5_000) });

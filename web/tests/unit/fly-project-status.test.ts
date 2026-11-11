@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from "vitest";
 const mocks=vi.hoisted(()=>({api:vi.fn(),APIError:class extends Error{constructor(public status:number,message:string){super(message)}}}));
-vi.mock("@/services/server-api",()=>({jarvisAPI:mocks.api,JarvisAPIError:mocks.APIError}));
+vi.mock("@/services/server-api",()=>({roriAPI:mocks.api,RoriAPIError:mocks.APIError}));
 import {GET} from "@/app/api/control-plane/project-apps/fly-brain/route";
 afterEach(()=>{vi.unstubAllGlobals();vi.resetAllMocks()});
 describe("Fly project status",()=>{

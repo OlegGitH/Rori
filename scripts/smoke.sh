@@ -6,11 +6,11 @@ set -a
 . ./.env
 set +a
 
-api_base="${JARVIS_SMOKE_API_URL:-http://127.0.0.1:8080}"
-console_base="${JARVIS_SMOKE_CONSOLE_URL:-http://127.0.0.1:3000}"
-radar_base="${JARVIS_SMOKE_RADAR_URL:-http://127.0.0.1:3100}"
-fly_brain_base="${JARVIS_SMOKE_FLY_BRAIN_URL:-http://127.0.0.1:3200}"
-test -n "${JARVIS_API_TOKEN:-}" || { echo 'JARVIS_API_TOKEN is required' >&2; exit 2; }
+api_base="${RORI_SMOKE_API_URL:-http://127.0.0.1:8080}"
+console_base="${RORI_SMOKE_CONSOLE_URL:-http://127.0.0.1:3000}"
+radar_base="${RORI_SMOKE_RADAR_URL:-http://127.0.0.1:3100}"
+fly_brain_base="${RORI_SMOKE_FLY_BRAIN_URL:-http://127.0.0.1:3200}"
+test -n "${RORI_API_TOKEN:-}" || { echo 'RORI_API_TOKEN is required' >&2; exit 2; }
 
 temporary="$(mktemp -d)"
 cleanup() { rm -rf "$temporary"; }
@@ -44,16 +44,16 @@ check_json "API health status is ok" "$temporary/health.json" 'import json,sys; 
 unauthorized="$(curl --silent --output /dev/null --write-out '%{http_code}' "$api_base/v1/sessions")"
 test "$unauthorized" = "401" && pass "Unauthenticated API request is rejected" || fail "Unauthenticated API status: expected 401, got $unauthorized"
 
-fetch "Authenticated identity endpoint" "$temporary/me.json" -H "Authorization: Bearer $JARVIS_API_TOKEN" "$api_base/v1/auth/me"
+fetch "Authenticated identity endpoint" "$temporary/me.json" -H "Authorization: Bearer $RORI_API_TOKEN" "$api_base/v1/auth/me"
 check_json "Bootstrap identity is an active administrator" "$temporary/me.json" 'import json,sys; u=json.load(open(sys.argv[1])); assert u["id"] and u["role"] == "admin" and u["status"] == "active"'
 
 fetch "Mission Control login page" "$temporary/login.html" "$console_base/login"
 grep -q 'Sign in to Mission Control' "$temporary/login.html" && pass "Mission Control login content" || fail "Mission Control login content"
 
-LOGIN_BODY="$temporary/login.json" JARVIS_SMOKE_TOKEN="$JARVIS_API_TOKEN" python3 - <<'PY'
+LOGIN_BODY="$temporary/login.json" RORI_SMOKE_TOKEN="$RORI_API_TOKEN" python3 - <<'PY'
 import json, os
 with open(os.environ["LOGIN_BODY"], "w", encoding="utf-8") as handle:
-    json.dump({"token": os.environ["JARVIS_SMOKE_TOKEN"]}, handle)
+    json.dump({"token": os.environ["RORI_SMOKE_TOKEN"]}, handle)
 PY
 fetch "Mission Control browser login" "$temporary/user.json" \
   -D "$temporary/login.headers" -c "$temporary/cookies" \
@@ -65,7 +65,7 @@ grep -qi 'set-cookie: jarvis_access=.*HttpOnly.*SameSite=strict' "$temporary/log
 fetch "Mission Control snapshot" "$temporary/snapshot.json" -b "$temporary/cookies" "$console_base/api/control-plane/snapshot"
 check_json "Snapshot reports a healthy live backend" "$temporary/snapshot.json" 'import json,sys; s=json.load(open(sys.argv[1])); assert s["source"] == "live" and s["backendStatus"] == "healthy" and "agents" in s and "totals" in s'
 
-fetch "Radar backend overview" "$temporary/radar-api.json" -H "Authorization: Bearer $JARVIS_API_TOKEN" "$api_base/v1/radar?period=7d"
+fetch "Radar backend overview" "$temporary/radar-api.json" -H "Authorization: Bearer $RORI_API_TOKEN" "$api_base/v1/radar?period=7d"
 check_json "Radar seed lineage and domain inventory" "$temporary/radar-api.json" 'import json,sys; r=json.load(open(sys.argv[1])); assert r["dataset"] == "seeded_milestone_1" and len(r["domains"]) >= 12 and r["counts"]["active_events"] >= 12 and isinstance(r["developments"], list)'
 
 fetch "Radar application health" "$temporary/radar-health.json" "$radar_base/api/health"

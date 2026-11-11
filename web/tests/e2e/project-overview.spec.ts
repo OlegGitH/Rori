@@ -6,7 +6,7 @@ const archived = { ...radarProject, id: "archived", ref: "PRJ-OLD", title: "Arch
 async function setup(page: Page) {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
   await page.goto("/login");
-  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.route("**/api/control-plane/projects", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ projects: [radarProject, planned, archived], objectives: [], runs: [] }) }));

@@ -4,13 +4,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const baseURL = process.env.JARVIS_DEMO_URL || "http://127.0.0.1:3000";
-const token = process.env.JARVIS_DEMO_TOKEN;
-const outputDirectory = path.resolve(process.env.JARVIS_DEMO_OUTPUT || "artifacts/demo");
+const baseURL = process.env.RORI_DEMO_URL || "http://127.0.0.1:3000";
+const token = process.env.RORI_DEMO_TOKEN;
+const outputDirectory = path.resolve(process.env.RORI_DEMO_OUTPUT || "artifacts/demo");
 const rawDirectory = path.join(outputDirectory, "raw");
 
 if (!token) {
-	console.error("JARVIS_DEMO_TOKEN is required");
+	console.error("RORI_DEMO_TOKEN is required");
 	process.exit(2);
 }
 

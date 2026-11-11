@@ -32,8 +32,8 @@ func New(key []byte) (*Cipher, error) {
 }
 
 func Load() (*Cipher, error) {
-	value := strings.TrimSpace(os.Getenv("JARVIS_VAULT_KEY"))
-	if path := os.Getenv("JARVIS_VAULT_KEY_FILE"); path != "" {
+	value := strings.TrimSpace(os.Getenv("RORI_VAULT_KEY"))
+	if path := os.Getenv("RORI_VAULT_KEY_FILE"); path != "" {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return nil, fmt.Errorf("read vault key: %w", err)
@@ -41,7 +41,7 @@ func Load() (*Cipher, error) {
 		value = strings.TrimSpace(string(data))
 	}
 	if value == "" {
-		return nil, errors.New("JARVIS_VAULT_KEY_FILE or JARVIS_VAULT_KEY is required")
+		return nil, errors.New("RORI_VAULT_KEY_FILE or RORI_VAULT_KEY is required")
 	}
 	key, err := base64.StdEncoding.DecodeString(value)
 	if err != nil {

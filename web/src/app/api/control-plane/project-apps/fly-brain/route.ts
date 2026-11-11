@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { JarvisAPIError, jarvisAPI } from "@/services/server-api";
+import { RoriAPIError, roriAPI } from "@/services/server-api";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export async function GET() {
  try {
   const projectID=process.env.FLY_BRAIN_PROJECT_ID??"ffbde33e9019959880cb364540a92eeb";
-  const workspace=await jarvisAPI<{version:number;ideas:{phase?:string;impactScore?:number}[]}>(`/v1/projects/${encodeURIComponent(projectID)}/fly-workspace`);
+  const workspace=await roriAPI<{version:number;ideas:{phase?:string;impactScore?:number}[]}>(`/v1/projects/${encodeURIComponent(projectID)}/fly-workspace`);
   const internalURL = (process.env.FLY_BRAIN_INTERNAL_URL ?? "http://127.0.0.1:3200").replace(/\/$/, "");
   const publicURL = (process.env.FLY_BRAIN_PUBLIC_URL ?? "http://127.0.0.1:3200").replace(/\/$/, "");
   const health = await fetch(`${internalURL}/health`, { cache: "no-store", signal: AbortSignal.timeout(2500) }).catch(() => null);
@@ -20,5 +20,5 @@ export async function GET() {
     data_source:"persisted_user_ideas",workspace_version:workspace.version,
     generated_at: new Date().toISOString(),
   }, { headers: { "Cache-Control": "no-store" } });
- }catch(error){return NextResponse.json({error:"Fly-Brain saved workspace is unavailable"},{status:error instanceof JarvisAPIError?error.status:503})}
+ }catch(error){return NextResponse.json({error:"Fly-Brain saved workspace is unavailable"},{status:error instanceof RoriAPIError?error.status:503})}
 }

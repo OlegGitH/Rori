@@ -103,7 +103,7 @@ func TestSecretVaultSelectionAndCleanup(t *testing.T) {
 		},
 		loadVault: func() (vault.Service, error) { return testVault{}, nil },
 	}
-	service, cleanup, err := loadSecretVault(context.Background(), "development", mapLookup(map[string]string{"JARVIS_KMS_KEY": "key"}), dependencies)
+	service, cleanup, err := loadSecretVault(context.Background(), "development", mapLookup(map[string]string{"RORI_KMS_KEY": "key"}), dependencies)
 	if err != nil || service.Version() != 1 {
 		t.Fatalf("KMS service=%T err=%v", service, err)
 	}
@@ -112,7 +112,7 @@ func TestSecretVaultSelectionAndCleanup(t *testing.T) {
 		t.Fatal("KMS resource was not closed")
 	}
 	dependencies.newKMS = func(context.Context, string) (vaultResource, error) { return vaultResource{}, errors.New("kms failed") }
-	if _, _, err = loadSecretVault(context.Background(), "development", mapLookup(map[string]string{"JARVIS_KMS_KEY": "key"}), dependencies); err == nil {
+	if _, _, err = loadSecretVault(context.Background(), "development", mapLookup(map[string]string{"RORI_KMS_KEY": "key"}), dependencies); err == nil {
 		t.Fatal("KMS failure was ignored")
 	}
 	if _, _, err = loadSecretVault(context.Background(), "production", mapLookup(nil), dependencies); err == nil {
@@ -214,7 +214,7 @@ func TestRuntimeConfigurationDefaultsAndOverrides(t *testing.T) {
 	if defaults.Listen != "127.0.0.1:8080" || defaults.OpenAIModel == "" || defaults.RoleModels["critic"] == "" {
 		t.Fatalf("defaults=%+v", defaults)
 	}
-	values := map[string]string{"JARVIS_LISTEN": ":9999", "OPENAI_MODEL": "custom", "WORKOS_ISSUER": "issuer", "WORKOS_AUDIENCE": "audience", "REDIS_URL": "redis"}
+	values := map[string]string{"RORI_LISTEN": ":9999", "OPENAI_MODEL": "custom", "WORKOS_ISSUER": "issuer", "WORKOS_AUDIENCE": "audience", "REDIS_URL": "redis"}
 	configured := loadAPIRuntimeConfig(mapLookup(values))
 	if configured.Listen != ":9999" || configured.OpenAIModel != "custom" || configured.Identity.Issuer != "issuer" || configured.RedisURL != "redis" {
 		t.Fatalf("configured=%+v", configured)
@@ -232,7 +232,7 @@ func TestRuntimeConfigurationDefaultsAndOverrides(t *testing.T) {
 }
 
 func TestDefaultDependenciesConstructLocalResources(t *testing.T) {
-	t.Setenv("JARVIS_VAULT_KEY", base64.StdEncoding.EncodeToString(make([]byte, 32)))
+	t.Setenv("RORI_VAULT_KEY", base64.StdEncoding.EncodeToString(make([]byte, 32)))
 	dependencies := defaultServiceDependencies()
 	if dependencies.migrate == nil || dependencies.openStore == nil || dependencies.health == nil {
 		t.Fatal("default dependencies are incomplete")

@@ -43,12 +43,12 @@ func TestKeyLength(t *testing.T) {
 func TestLoadFromEnvironmentAndFilePrecedence(t *testing.T) {
 	envKey := bytes.Repeat([]byte{1}, 32)
 	fileKey := bytes.Repeat([]byte{2}, 32)
-	t.Setenv("JARVIS_VAULT_KEY", base64.StdEncoding.EncodeToString(envKey))
+	t.Setenv("RORI_VAULT_KEY", base64.StdEncoding.EncodeToString(envKey))
 	path := filepath.Join(t.TempDir(), "vault.key")
 	if err := os.WriteFile(path, []byte(base64.StdEncoding.EncodeToString(fileKey)+"\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("JARVIS_VAULT_KEY_FILE", path)
+	t.Setenv("RORI_VAULT_KEY_FILE", path)
 	cipher, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -64,16 +64,16 @@ func TestLoadFromEnvironmentAndFilePrecedence(t *testing.T) {
 }
 
 func TestLoadRejectsMissingAndMalformedKeys(t *testing.T) {
-	t.Setenv("JARVIS_VAULT_KEY", "")
-	t.Setenv("JARVIS_VAULT_KEY_FILE", "")
+	t.Setenv("RORI_VAULT_KEY", "")
+	t.Setenv("RORI_VAULT_KEY_FILE", "")
 	if _, err := Load(); err == nil {
 		t.Fatal("missing key accepted")
 	}
-	t.Setenv("JARVIS_VAULT_KEY", "not-base64")
+	t.Setenv("RORI_VAULT_KEY", "not-base64")
 	if _, err := Load(); err == nil {
 		t.Fatal("malformed key accepted")
 	}
-	t.Setenv("JARVIS_VAULT_KEY", base64.StdEncoding.EncodeToString(make([]byte, 31)))
+	t.Setenv("RORI_VAULT_KEY", base64.StdEncoding.EncodeToString(make([]byte, 31)))
 	if _, err := Load(); err == nil {
 		t.Fatal("wrong-length key accepted")
 	}

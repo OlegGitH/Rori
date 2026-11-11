@@ -51,10 +51,14 @@ func Deliver(ctx context.Context, client *http.Client, url, secret string, paylo
 	}
 	timestamp := time.Now().Unix()
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("User-Agent", "Jarvis-Webhooks/1")
-	request.Header.Set("Jarvis-Webhook-Id", payload.ID)
-	request.Header.Set("Jarvis-Timestamp", strconv.FormatInt(timestamp, 10))
-	request.Header.Set("Jarvis-Signature", Sign(secret, timestamp, body))
+	request.Header.Set("User-Agent", "Rori-Webhooks/1")
+	// The Jarvis-* headers are the product's former name. They carry the same
+	// values and stay until receivers have moved to the Rori-* names.
+	for _, prefix := range []string{"Rori-", "Jarvis-"} {
+		request.Header.Set(prefix+"Webhook-Id", payload.ID)
+		request.Header.Set(prefix+"Timestamp", strconv.FormatInt(timestamp, 10))
+		request.Header.Set(prefix+"Signature", Sign(secret, timestamp, body))
+	}
 	response, err := client.Do(request)
 	if errors.Is(err, egress.ErrBlocked) {
 		return "blocked by network rules", err

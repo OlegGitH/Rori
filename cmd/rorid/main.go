@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"paro/internal/envcompat"
 	"paro/internal/model"
 )
 
@@ -25,7 +26,11 @@ type credentialClient struct {
 func (c credentialClient) CredentialID() string { return c.credentialID }
 
 func main() {
+	legacy := envcompat.Apply()
 	log := slog.New(slog.NewJSONHandler(os.Stderr, nil))
+	if len(legacy) > 0 {
+		log.Warn("config.legacy_names", "detail", "rename these JARVIS_ settings to RORI_; the old names will stop working in a later release", "names", legacy)
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, log); err != nil {

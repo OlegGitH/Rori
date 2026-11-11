@@ -81,3 +81,15 @@ func TestMetricsHandlerRequiresMetricsScope(t *testing.T) {
 		}
 	}
 }
+
+func TestOperationTypeRouting(t *testing.T) {
+	api := API{Types: map[string][]string{"stripe": {"refund.create"}}}
+	for _, tc := range []struct {
+		provider, kind string
+		want           bool
+	}{{"stripe", "refund.create", true}, {"stripe", "ticket.create", false}, {"plain", "ticket.create", true}, {"plain", "refund.create", false}} {
+		if got := api.accepts(tc.provider, tc.kind); got != tc.want {
+			t.Fatal(tc)
+		}
+	}
+}

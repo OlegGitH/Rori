@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {chromium} from '../web/node_modules/playwright/index.mjs';
 const output=process.env.PLUGIN_REPORT_DIR??'artifacts/agent-plugin-studio-20261021';await mkdir(output,{recursive:true});
-const token=(await readFile('.env','utf8')).split('\n').find(line=>line.startsWith('JARVIS_API_TOKEN='))?.slice('JARVIS_API_TOKEN='.length).trim().replace(/^['"]|['"]$/g,'');if(!token)throw Error('Configure the local identity; no token values are printed.');
+const token=(await readFile('.env','utf8')).split('\n').find(line=>line.startsWith('RORI_API_TOKEN='))?.slice('RORI_API_TOKEN='.length).trim().replace(/^['"]|['"]$/g,'');if(!token)throw Error('Configure the local identity; no token values are printed.');
 const browser=await chromium.launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:1500,height:1050}});const origin='http://127.0.0.1:3800';const auth=await context.request.post(origin+'/api/login',{headers:{Origin:origin},data:{token}});if(!auth.ok())throw Error('Studio sign-in unavailable: '+auth.status());

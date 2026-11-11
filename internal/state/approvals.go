@@ -119,8 +119,8 @@ func (s *Store) DecideApproval(ctx context.Context, id, action string) (Approval
 	}
 	err := s.tx(ctx, func(tx pgx.Tx) error {
 		var proposal []byte
-		var status, operationKey string
-		if err := tx.QueryRow(ctx, "SELECT id,status,proposal,operation_key FROM approvals WHERE id=$1 OR ref=$1 FOR UPDATE", id).Scan(&id, &status, &proposal, &operationKey); err != nil {
+		var status, operationKey, resourceType string
+		if err := tx.QueryRow(ctx, "SELECT id,status,proposal,operation_key,resource_type FROM approvals WHERE id=$1 OR ref=$1 FOR UPDATE", id).Scan(&id, &status, &proposal, &operationKey, &resourceType); err != nil {
 			return err
 		}
 		target := "denied"
@@ -134,7 +134,9 @@ func (s *Store) DecideApproval(ctx context.Context, id, action string) (Approval
 			return fmt.Errorf("%w: approval is already %s", ErrConflict, status)
 		}
 		var jobID any
-		if action == "approve" {
+		// An approved external action is sent by the worker that waits for
+		// this decision; only a device proposal becomes a device job here.
+		if action == "approve" && resourceType == "device" {
 			var input DeviceJobInput
 			if err := json.Unmarshal(proposal, &input); err != nil {
 				return err

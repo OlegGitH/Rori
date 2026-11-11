@@ -7,9 +7,9 @@ const json = (body: unknown, status = 200) => ({ status, contentType: "applicati
 async function openVault(page: Page) {
   test.setTimeout(90000);
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
-  const origin = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
-  const token = process.env.JARVIS_E2E_TOKEN;
-  if (!token) throw new Error("JARVIS_E2E_TOKEN is required");
+  const origin = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  const token = process.env.RORI_E2E_TOKEN;
+  if (!token) throw new Error("RORI_E2E_TOKEN is required");
   expect((await page.request.post("/api/auth/login", { headers: { Origin: origin }, data: { token } })).ok()).toBe(true);
   await page.goto("/settings/vault");
   await expect(page.getByRole("heading", { name: "Provider Credential Vault", exact: true })).toBeVisible();

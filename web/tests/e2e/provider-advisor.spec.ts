@@ -1,5 +1,5 @@
 import {test,expect} from "./fixtures/paced";
-async function login(page:import("@playwright/test").Page){await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));const response=await page.request.post("/api/auth/login",{headers:{Origin:process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}});expect(response.ok()).toBe(true)}
+async function login(page:import("@playwright/test").Page){await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));const response=await page.request.post("/api/auth/login",{headers:{Origin:process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.RORI_E2E_TOKEN??"1234"}});expect(response.ok()).toBe(true)}
 test("API guide uses saved records, switches workload and shows actual usage",async({page})=>{
  test.setTimeout(120000);await login(page);let executionRequests=0;page.on("request",r=>{if(r.method()==="POST"&&/\/(test|runs|refresh)$/.test(new URL(r.url()).pathname))executionRequests++});
  const saved=await page.request.get("/api/control-plane/models/advisor?days=7");expect(saved.ok()).toBe(true);const snapshot=await saved.json();expect(snapshot.recommendations_are_advisory).toBe(true);

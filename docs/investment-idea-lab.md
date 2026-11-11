@@ -107,7 +107,7 @@ The homepage explains the three steps: save a question, assign research, and rev
 
 **Awaiting your review** means a report was submitted, not accepted. **Handoff accepted** means an authorized user reviewed it, not that a strategy's returns were validated. **In progress** is a persisted task state; open Rori for lease freshness. A partial outage is shown explicitly rather than implying there are no tasks. External costs remain unmeasured unless reported. The separate status panel on each card continues to describe market sync and financial confidence.
 
-For hosted installations, set the server's `JARVIS_CONTROL_URL` to your Mission Control origin so project and handoff links open the correct website.
+For hosted installations, set the server's `RORI_CONTROL_URL` to your Mission Control origin so project and handoff links open the correct website.
 
 An unavailable native model provider does not stop an already connected external assistant from taking an assigned task. In **Rori → Alien Agents**, select a guest with this project grant and assign the saved work item. The assistant claims it, reads the pinned project rules, saves checkpoints and reports the result for your review.
 
@@ -133,7 +133,7 @@ The application uses the existing `web/node_modules` installation. It does not r
 
 ```sh
 cd web/investment-lab
-export JARVIS_API_URL=http://127.0.0.1:8080
+export RORI_API_URL=http://127.0.0.1:8080
 export INVESTMENT_PROJECT_ID=<saved-project-id>
 npm run dev
 ```
@@ -232,7 +232,7 @@ npm run typecheck
 npm run test:e2e
 ```
 
-PostgreSQL integration tests require an isolated `TEST_DATABASE_URL` and `JARVIS_DB_PASSWORD`; do not point the test harness at the owner's application database. Browser tests require the app/API running and `JARVIS_E2E_TOKEN`. The generated HTML report states which checks ran, which were skipped and whether external credentials were available.
+PostgreSQL integration tests require an isolated `TEST_DATABASE_URL` and `RORI_DB_PASSWORD`; do not point the test harness at the owner's application database. Browser tests require the app/API running and `RORI_E2E_TOKEN`. The generated HTML report states which checks ran, which were skipped and whether external credentials were available.
 
 ## Economic news impact agent
 
@@ -403,7 +403,7 @@ python3 scripts/configure-project-app.py --app investment
 python3 scripts/configure-project-app.py --app investment --apply
 ```
 
-The first command previews the selected active project. The second saves `INVESTMENT_PROJECT_ID`, `JARVIS_API_URL` and `JARVIS_CONTROL_URL` to `web/investment-lab/.env.local` with private file permissions. It preserves other local settings and never copies owner or provider credentials into the app. Restart the Investment frontend, then sign in again. New logins verify access to the configured project before creating a browser cookie.
+The first command previews the selected active project. The second saves `INVESTMENT_PROJECT_ID`, `RORI_API_URL` and `RORI_CONTROL_URL` to `web/investment-lab/.env.local` with private file permissions. It preserves other local settings and never copies owner or provider credentials into the app. Restart the Investment frontend, then sign in again. New logins verify access to the configured project before creating a browser cookie.
 
 For duplicate project names, pass `--project-id` with the intended saved ID. Remote API/control origins require HTTPS. The utility refuses redirects rather than forwarding its authentication to another host. It can also configure the existing `radar`, `income`, `science` and `mobile` Next applications when explicitly selected.
 

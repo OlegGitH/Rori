@@ -25,7 +25,7 @@ Run the protected Go API with migration38, then:
 
 ```sh
 FLY_BRAIN_PROJECT_ID=your_saved_project_id \
-JARVIS_API_URL=http://127.0.0.1:8080 \
+RORI_API_URL=http://127.0.0.1:8080 \
 FLY_BRAIN_PUBLIC_URL=http://127.0.0.1:3200 \
 HOST=127.0.0.1 PORT=3200 node web/fly-brain/server.mjs
 ```

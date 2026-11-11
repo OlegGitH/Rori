@@ -1,12 +1,12 @@
 import {test,expect} from "./fixtures/paced";
-const token=process.env.JARVIS_E2E_TOKEN;
+const token=process.env.RORI_E2E_TOKEN;
 test.describe("Project website access",()=>{
- test.skip(!token,"JARVIS_E2E_TOKEN required for authenticated backend tests");
+ test.skip(!token,"RORI_E2E_TOKEN required for authenticated backend tests");
  test("admin can publish, restore private mode, and reject cross-origin changes",async({page})=>{
   test.setTimeout(90000);
   await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
   const login=await page.request.post("/api/auth/login",{data:{token}});expect(login.ok()).toBeTruthy();
-  const targetProject=process.env.JARVIS_E2E_PROJECT_ID;
+  const targetProject=process.env.RORI_E2E_PROJECT_ID;
   const created=targetProject?await page.request.get(`/api/control-plane/projects/${targetProject}/site-access`):await page.request.post("/api/control-plane/projects",{data:{title:`Website access E2E ${Date.now()}`,description:"Isolated policy fixture",project_type:"software_delivery"}});expect(created.ok()).toBeTruthy();const saved=await created.json();const project={id:targetProject??saved.id};
   try{
    await page.goto(`/projects/${project.id}`);const area=page.getByRole("region",{name:"Website access"});const toggle=area.getByRole("switch",{name:"Require sign-in"});await expect(toggle).toBeEnabled({timeout:25000});await expect(toggle).toHaveAttribute("aria-checked","true");

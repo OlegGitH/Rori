@@ -67,7 +67,7 @@ Migration 41 adds forced-RLS tables `mobile_ideas` and `mobile_scans`, organizat
 
 1. Start PostgreSQL, Redis, Temporal, the Rori API and worker.
 2. Run migrations explicitly with the administrative initialization command; requests never modify schemas.
-3. Set `STUDIO_PROJECT_ID`, `JARVIS_API_URL` and `JARVIS_CONTROL_URL` in `web/mobile-studio/.env.local`. No provider secret belongs in this app.
+3. Set `STUDIO_PROJECT_ID`, `RORI_API_URL` and `RORI_CONTROL_URL` in `web/mobile-studio/.env.local`. No provider secret belongs in this app.
 4. From the repository root run `npm run dev --prefix web/mobile-studio`.
 5. Visit port 3700 and sign in. `/health` confirms the web process is serving; it does not prove native builds or the backend are healthy.
 
@@ -77,7 +77,7 @@ Migration 41 adds forced-RLS tables `mobile_ideas` and `mobile_scans`, organizat
 
 The first delivery also verifies and runs the Next.js standalone production build on port 3700. This is a local website deployment, not an App Store release.
 
-Build with `STUDIO_BUILD=1 npm run build --prefix web/mobile-studio`. Copy `.next-build/static` into `.next-build/standalone/mobile-studio/.next-build/static`, then run the generated `server.js` with `STUDIO_PROJECT_ID`, `JARVIS_API_URL`, `JARVIS_CONTROL_URL`, `PORT=3700` and `HOSTNAME=127.0.0.1` set. The generated server is under `web/mobile-studio/.next-build/standalone/mobile-studio/`.
+Build with `STUDIO_BUILD=1 npm run build --prefix web/mobile-studio`. Copy `.next-build/static` into `.next-build/standalone/mobile-studio/.next-build/static`, then run the generated `server.js` with `STUDIO_PROJECT_ID`, `RORI_API_URL`, `RORI_CONTROL_URL`, `PORT=3700` and `HOSTNAME=127.0.0.1` set. The generated server is under `web/mobile-studio/.next-build/standalone/mobile-studio/`.
 
 Stop the existing web process before replacing a running release. Preserve PostgreSQL volumes; restarting this web process must not erase ideas or assessments. For remote hosting, configure HTTPS, private access and secure cookies as part of the deployment review.
 

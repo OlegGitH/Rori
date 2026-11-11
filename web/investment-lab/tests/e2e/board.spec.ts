@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 async function login(page: Page) {
-  const token = process.env.JARVIS_E2E_TOKEN;
-  if (!token) throw new Error("JARVIS_E2E_TOKEN required; run against an isolated test workspace");
+  const token = process.env.RORI_E2E_TOKEN;
+  if (!token) throw new Error("RORI_E2E_TOKEN required; run against an isolated test workspace");
   await page.goto("/login"); await page.getByLabel("Personal access token").fill(token);
   await page.getByRole("button", { name: "Open workspace" }).click();
   await expect(page).toHaveURL(/\/$/);

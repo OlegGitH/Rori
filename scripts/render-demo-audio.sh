@@ -23,8 +23,8 @@ if [ ! -f "$video" ]; then
 fi
 
 "$tts" \
-	--voice "${JARVIS_DEMO_VOICE:-en-US-GuyNeural}" \
-	--rate "${JARVIS_DEMO_VOICE_RATE:-+28%}" \
+	--voice "${RORI_DEMO_VOICE:-en-US-GuyNeural}" \
+	--rate "${RORI_DEMO_VOICE_RATE:-+28%}" \
 	--file "$root/docs/demo-narration.txt" \
 	--write-media "$audio" \
 	--write-subtitles "$captions"

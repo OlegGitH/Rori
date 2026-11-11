@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"paro/internal/device"
+	"paro/internal/envcompat"
 	"paro/internal/terminal"
 )
 
@@ -41,17 +42,18 @@ type config struct {
 }
 
 func main() {
+	envcompat.Apply()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:], os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, "jarvis-device:", err)
+		fmt.Fprintln(os.Stderr, "rori-device:", err)
 		os.Exit(1)
 	}
 }
 
 func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: jarvis-device enroll|install|run")
+		return errors.New("usage: rori-device enroll|install|run")
 	}
 	switch args[0] {
 	case "enroll":
@@ -61,7 +63,7 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) error {
 	case "install":
 		return install(ctx, args[1:], out, errOut)
 	default:
-		return errors.New("usage: jarvis-device enroll|install|run")
+		return errors.New("usage: rori-device enroll|install|run")
 	}
 }
 
@@ -81,7 +83,7 @@ func enroll(ctx context.Context, args []string, out, errOut io.Writer) error {
 	flags.SetOutput(errOut)
 	hostname, _ := os.Hostname()
 	cwd, _ := os.Getwd()
-	server := flags.String("server", value("JARVIS_API_URL", "http://127.0.0.1:8080"), "Rori API URL")
+	server := flags.String("server", value("RORI_API_URL", "http://127.0.0.1:8080"), "Rori API URL")
 	name := flags.String("name", hostname, "device display name")
 	workspace := flags.String("workspace", cwd, "only directory exposed to device jobs")
 	capabilities := flags.String("capabilities", "system.info,workspace.list,workspace.read", "comma-separated capability grants")
@@ -112,7 +114,7 @@ func enroll(ctx context.Context, args []string, out, errOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	client, err := terminal.New(*server, os.Getenv("JARVIS_API_TOKEN"))
+	client, err := terminal.New(*server, os.Getenv("RORI_API_TOKEN"))
 	if err != nil {
 		return err
 	}
@@ -174,7 +176,7 @@ func install(ctx context.Context, args []string, out, errOut io.Writer) error {
 	if *enrollmentPath == "" && flags.NArg() == 1 {
 		*enrollmentPath = flags.Arg(0)
 	} else if flags.NArg() != 0 {
-		return errors.New("usage: jarvis-device install -enrollment connection.json")
+		return errors.New("usage: rori-device install -enrollment connection.json")
 	}
 	if *enrollmentPath == "" {
 		return errors.New("-enrollment is required")

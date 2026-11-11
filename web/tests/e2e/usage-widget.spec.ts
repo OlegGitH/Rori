@@ -4,7 +4,7 @@ test.use({ serviceWorkers: "block" });
 test.beforeEach(async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
-  const response = await page.request.post("/api/auth/login", { headers: { Origin: process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000" }, data: { token: process.env.JARVIS_E2E_TOKEN ?? "1234" } });
+  const response = await page.request.post("/api/auth/login", { headers: { Origin: process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000" }, data: { token: process.env.RORI_E2E_TOKEN ?? "1234" } });
   expect(response.ok()).toBe(true);
 });
 

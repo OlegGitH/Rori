@@ -8,13 +8,13 @@ function unavailable(error: unknown) {
 export async function proxy(request:NextRequest){
  const token=request.cookies.get(RADAR_AUTH_COOKIE)?.value;
  if(token){
-  try{if(await authenticatedWebsiteAccess(process.env.JARVIS_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"",token))return NextResponse.next()}
+  try{if(await authenticatedWebsiteAccess(process.env.RORI_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"",token))return NextResponse.next()}
   catch(error){return unavailable(error)}
  }
  // Only a deliberately public introduction is allowed without identity.
  // All saved news, analysis, refreshes and API operations remain protected.
  if(request.nextUrl.pathname==="/"){
-  try{if(!(await websiteRequiresAuth(process.env.JARVIS_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"")))return NextResponse.next()}
+  try{if(!(await websiteRequiresAuth(process.env.RORI_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"")))return NextResponse.next()}
   catch(error){return unavailable(error)}
  }
  const login=new URL("/login",request.url);login.searchParams.set("returnTo",request.nextUrl.pathname);return NextResponse.redirect(login);

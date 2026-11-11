@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/services/server-api", () => ({ jarvisAPIWithToken: mocks.api, JarvisAPIError: mocks.APIError }));
+vi.mock("@/services/server-api", () => ({ roriAPIWithToken: mocks.api, RoriAPIError: mocks.APIError }));
 
 import { POST } from "@/app/api/auth/login/route";
 
@@ -17,7 +17,7 @@ describe("login route", () => {
   afterEach(() => { mocks.api.mockReset(); vi.unstubAllEnvs(); });
 
   it("rejects malformed, short, and oversized credentials before the backend", async () => {
-    vi.stubEnv("JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN", "false");
+    vi.stubEnv("RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN", "false");
     expect((await POST(request("{"))).status).toBe(400);
     expect((await POST(request(JSON.stringify({ token: "short" })))).status).toBe(401);
     expect((await POST(request(JSON.stringify({ token: "x".repeat(257) })))).status).toBe(401);
@@ -53,7 +53,7 @@ describe("login route", () => {
   });
 
   it("does not describe a wrong temporary password as expired", async () => {
-    vi.stubEnv("JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN", "true");
+    vi.stubEnv("RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN", "true");
     mocks.api.mockRejectedValueOnce(new mocks.APIError(401, "unauthorized"));
     const response = await POST(request(JSON.stringify({ token: "4321" })));
     expect(response.status).toBe(401);

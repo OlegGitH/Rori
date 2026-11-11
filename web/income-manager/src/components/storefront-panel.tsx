@@ -9,10 +9,12 @@ export function StorefrontPanel({canMutate,canAdmin,onSales}:{canMutate:boolean;
  const [data,setData]=useState<Snapshot|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[creating,setCreating]=useState(false);
  const [reconnecting,setReconnecting]=useState(false);
  const [setupID,setSetupID]=useState("");
- useEffect(()=>setSetupID(crypto.randomUUID().replaceAll("-","")),[]);
+ // The proposed shop ID is created after mount so server and browser markup match.
+ useEffect(()=>{const timer=setTimeout(()=>setSetupID(crypto.randomUUID().replaceAll("-","")),0);return()=>clearTimeout(timer)},[]);
  const keys=useRef(new Map<string,string>());
- const reload=useCallback(async(signal?:AbortSignal)=>{const r=await fetch("/api/storefront",{cache:"no-store",signal});if(!r.ok)throw Error("Could not load storefront. Check your session and backend.");setData(await r.json())},[]);
- useEffect(()=>{const c=new AbortController();void reload(c.signal).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[reload]);
+ const load=useCallback(async(signal?:AbortSignal):Promise<Snapshot>=>{const r=await fetch("/api/storefront",{cache:"no-store",signal});if(!r.ok)throw Error("Could not load storefront. Check your session and backend.");return r.json()},[]);
+ const reload=useCallback(async()=>setData(await load()),[load]);
+ useEffect(()=>{const c=new AbortController();void load(c.signal).then(setData).catch(e=>{if(!c.signal.aborted)setError(e.message)});return()=>c.abort()},[load]);
  async function act(path:string,body:unknown){setBusy(true);setError("");const fingerprint=path+JSON.stringify(body),key=keys.current.get(fingerprint)??crypto.randomUUID();keys.current.set(fingerprint,key);try{const r=await fetch(`/api/actions/${path}`,{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},body:JSON.stringify(body)});const v=await r.json();if(!r.ok)throw Error(v.error??"Storefront action failed");keys.current.delete(fingerprint);setCreating(false);setReconnecting(false);await reload()}catch(e){setError(e instanceof Error?e.message:"Request failed")}finally{setBusy(false)}}
  useEffect(()=>{if(data)onSales?.({connected:!!data.shop,live:data.shop?.live??false,amount:data.sales.gross_paid_grosz/100})},[data,onSales]);
  const shop=data?.shop;

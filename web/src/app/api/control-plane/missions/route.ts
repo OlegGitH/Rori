@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { JarvisAPIError, jarvisAPI } from "@/services/server-api";
+import { RoriAPIError, roriAPI } from "@/services/server-api";
 
 export const runtime = "nodejs";
 
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
     if (!title || title.length > 160 || !message || message.length > 16_000 || model.length > 128 || projectID.length > 128 || objectiveID.length > 128) {
       return NextResponse.json({ error: "A title and mission brief are required" }, { status: 400 });
     }
-    const session = await jarvisAPI<Session>("/v1/sessions", { method: "POST", body: JSON.stringify({ title }) });
-    const run = await jarvisAPI<AcceptedRun>("/v1/runs", {
+    const session = await roriAPI<Session>("/v1/sessions", { method: "POST", body: JSON.stringify({ title }) });
+    const run = await roriAPI<AcceptedRun>("/v1/runs", {
       method: "POST",
       headers: { "Idempotency-Key": randomUUID() },
       body: JSON.stringify({ session_id: session.id, message, project_id: projectID, objective_id: objectiveID, ...(model ? { model } : {}) }),
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof SyntaxError ? "Mission request must be valid JSON" : error instanceof Error ? error.message : "Mission submission failed" },
-      { status: error instanceof JarvisAPIError ? error.status : error instanceof SyntaxError ? 400 : 503 },
+      { status: error instanceof RoriAPIError ? error.status : error instanceof SyntaxError ? 400 : 503 },
     );
   }
 }

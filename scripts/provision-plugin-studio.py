@@ -17,10 +17,10 @@ def main():
         if '=' in line and not line.lstrip().startswith('#'):
             name, value = line.split('=', 1)
             values.setdefault(name.strip(), value.strip().strip('\"\''))
-    base = configuration.origin(values.get('JARVIS_API_URL', 'http://127.0.0.1:8080'))
-    control = configuration.origin(values.get('JARVIS_CONTROL_URL', 'http://127.0.0.1:3000'))
+    base = configuration.origin(values.get('RORI_API_URL', 'http://127.0.0.1:8080'))
+    control = configuration.origin(values.get('RORI_CONTROL_URL', 'http://127.0.0.1:3000'))
     site = configuration.origin(values.get('PLUGIN_PUBLIC_URL', 'http://127.0.0.1:3800'))
-    token = values.get('JARVIS_API_TOKEN', '')
+    token = values.get('RORI_API_TOKEN', '')
     if not token:
         raise ValueError('Configure the owner identity')
     opener = build_opener(configuration.NoRedirect())
@@ -50,7 +50,7 @@ def main():
         content = {'source':'agent-plugin-studio/idea/v1','content':json.dumps(idea['spec']),'priority':'normal','sensitivity':'internal'}
         item = api('/v1/work-items','POST',{'kind':'input','project_id':project['id'],'title':idea['title'],'brief':content},'agent-plugin-studio-starter-v1-'+str(index))
         saved.append({'id':item['id'],'ref':item['ref'],'title':item['title']})
-    configuration.save_settings(app/'.env.local', {'PLUGIN_PROJECT_ID':project['id'],'JARVIS_API_URL':base,'JARVIS_CONTROL_URL':control,'PLUGIN_PUBLIC_URL':site})
+    configuration.save_settings(app/'.env.local', {'PLUGIN_PROJECT_ID':project['id'],'RORI_API_URL':base,'RORI_CONTROL_URL':control,'PLUGIN_PUBLIC_URL':site})
     if not project.get('application_url'):
         api('/v1/projects/'+project['id'],'PATCH',{'application_url':site,'version':'0.1.0','development_status':'development','deployment_status':'not_deployed','description':'Private agent-plugin idea studio: implementation prompts, Rori tasks, anticipated value and staged deployment plans.'})
     print(json.dumps({'project_id':project['id'],'project_ref':project['ref'],'ideas':saved,'website':site,'deployment':'Link configured; start and verify the application before claiming it is online.'},indent=2))

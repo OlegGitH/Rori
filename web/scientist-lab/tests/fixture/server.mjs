@@ -47,7 +47,7 @@ const api = http.createServer(async(req,res)=>{
   return send({error:"Fixture route not found"},404);
 });
 api.listen(3611,"127.0.0.1");
-const child=spawn("../node_modules/.bin/next",["dev","--hostname","127.0.0.1","--port","3610"],{env:{...process.env,JARVIS_API_URL:"http://127.0.0.1:3611",SCIENCE_PROJECT_ID:"fixture",SCIENCE_E2E:"1"},stdio:"inherit"});
+const child=spawn("../node_modules/.bin/next",["dev","--hostname","127.0.0.1","--port","3610"],{env:{...process.env,RORI_API_URL:"http://127.0.0.1:3611",SCIENCE_PROJECT_ID:"fixture",SCIENCE_E2E:"1"},stdio:"inherit"});
 const stop=()=>{child.kill("SIGTERM");api.close();};
 process.on("SIGTERM",stop);process.on("SIGINT",stop);
 child.on("exit",code=>{api.close();process.exit(code??0)});

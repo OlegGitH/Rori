@@ -11,7 +11,7 @@ const brief: WorkRecord = { id: "task-planned", ref: "WRK-MOBILE", kind: "task",
 
 async function setup(page: Page, options: { role?: AuthUser["role"]; permissions?: string[]; stale?: boolean; memberships?: boolean } = {}) {
   // Browser-only fixture: never creates records or performs actions in the operator's DB.
-  const base = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  const base = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
   await page.context().addCookies([{ name: "jarvis_access", value: "mobile-ui-fixture-only", url: base, httpOnly: true, sameSite: "Strict" }]);
   await page.addInitScript(() => { localStorage.setItem("jarvis:onboarding:v1", "complete"); localStorage.removeItem("jarvis:project-scope"); });
   const role = options.role ?? "admin";

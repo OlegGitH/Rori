@@ -16,8 +16,8 @@
 1. Build once and record each container digest.
 2. Run SAST, dependency/secret/image scans, SBOM, unit, race, integration, browser, replay, and tenant isolation tests.
 3. Apply Terraform in staging and add Secret Manager versions through the protected operator workflow.
-4. Run `jarvisd migrate` with the migration identity.
-5. If upgrading the local vault, run `jarvisd reencrypt-credentials` with the old key mounted only for that job and `JARVIS_KMS_KEY` set. Destroy the job and revoke old-key access after count verification.
+4. Run `rorid migrate` with the migration identity.
+5. If upgrading the local vault, run `rorid reencrypt-credentials` with the old key mounted only for that job and `RORI_KMS_KEY` set. Destroy the job and revoke old-key access after count verification.
 6. Deploy API and workers. New submissions use `JarvisRunV2`; keep v1 registered until Temporal reports no open legacy histories.
 7. Run two-organization security tests, restore drill, certified load, and 24-hour soak.
 8. Complete independent grey-box penetration test and focused retest.

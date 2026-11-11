@@ -123,10 +123,10 @@ resource "google_cloud_run_v2_job" "migration" {
       }
       containers {
         image   = var.images.api
-        command = ["/app/jarvisd"]
+        command = ["/app/rorid"]
         args    = ["migrate"]
         env {
-          name  = "JARVIS_ENV"
+          name  = "RORI_ENV"
           value = "production"
         }
         volume_mounts {
@@ -184,7 +184,7 @@ resource "google_cloud_run_v2_worker_pool" "workers_dr" {
     }
     containers {
       image   = var.images.worker
-      command = ["/app/jarvisd"]
+      command = ["/app/rorid"]
       args    = ["worker"]
       resources {
         limits = {
@@ -205,7 +205,7 @@ resource "google_cloud_run_v2_worker_pool" "workers_dr" {
         value = "/var/run/rori/redis-ca/ca.pem"
       }
       env {
-        name  = "JARVIS_ENV"
+        name  = "RORI_ENV"
         value = "production"
       }
       env {
@@ -230,7 +230,7 @@ resource "google_cloud_run_v2_worker_pool" "workers_dr" {
         }
       }
       env {
-        name  = "JARVIS_KMS_KEY"
+        name  = "RORI_KMS_KEY"
         value = google_kms_crypto_key.vault.id
       }
       env {

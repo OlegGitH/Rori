@@ -1,8 +1,8 @@
 import {expect,test} from "@playwright/test";
 import type {StrategySetup} from "../../src/types/market";
 test.beforeEach(async({page})=>{
- if(!process.env.JARVIS_E2E_TOKEN)throw new Error("JARVIS_E2E_TOKEN required");
- await page.goto("/login");await page.getByLabel("Personal access token").fill(process.env.JARVIS_E2E_TOKEN);await page.getByRole("button",{name:"Open workspace"}).click();await expect(page.getByRole("heading",{name:"See the market. Understand the signals."})).toBeVisible();
+ if(!process.env.RORI_E2E_TOKEN)throw new Error("RORI_E2E_TOKEN required");
+ await page.goto("/login");await page.getByLabel("Personal access token").fill(process.env.RORI_E2E_TOKEN);await page.getByRole("button",{name:"Open workspace"}).click();await expect(page.getByRole("heading",{name:"See the market. Understand the signals."})).toBeVisible();
 });
 test("persists complete user strategy rules, rejects partial forms and restores the modal after reload",async({page})=>{
  await page.getByLabel("Search strategies").fill("Monaco");const card=page.locator(".strategy-card");await expect(card).toHaveCount(1);await card.getByRole("button",{name:"Configure agents & rules"}).click();const dialog=page.getByRole("dialog");await expect(dialog).toBeVisible();

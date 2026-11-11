@@ -7,10 +7,10 @@ func TestDeviceBinaryNameAllowsOnlySupportedTargets(t *testing.T) {
 		os, arch, want string
 		valid          bool
 	}{
-		{"darwin", "arm64", "jarvis-device-darwin-arm64", true},
-		{"linux", "amd64", "jarvis-device-linux-amd64", true},
-		{"windows", "amd64", "jarvis-device-windows-amd64.exe", true},
-		{"windows", "arm64", "jarvis-device-windows-arm64.exe", true},
+		{"darwin", "arm64", "rori-device-darwin-arm64", true},
+		{"linux", "amd64", "rori-device-linux-amd64", true},
+		{"windows", "amd64", "rori-device-windows-amd64.exe", true},
+		{"windows", "arm64", "rori-device-windows-arm64.exe", true},
 		{"windows", "386", "", false},
 		{"../windows", "amd64", "", false},
 	}

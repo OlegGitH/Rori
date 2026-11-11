@@ -59,7 +59,7 @@ func (s *Server) deviceBinary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/octet-stream")
-	downloadName := "jarvis-device"
+	downloadName := "rori-device"
 	if osName == "windows" {
 		downloadName += ".exe"
 	}
@@ -73,7 +73,7 @@ func deviceBinaryName(osName, arch string) (string, bool) {
 	if !valid {
 		return "", false
 	}
-	name := "jarvis-device-" + osName + "-" + arch
+	name := "rori-device-" + osName + "-" + arch
 	if osName == "windows" {
 		name += ".exe"
 	}

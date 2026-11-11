@@ -1,6 +1,6 @@
 import {afterEach,expect,it,vi} from "vitest";
 const api=vi.hoisted(()=>vi.fn());
-vi.mock("@/services/server-api",()=>({jarvisAPI:api,JarvisAPIError:class extends Error{constructor(public status:number,message:string){super(message)}}}));
+vi.mock("@/services/server-api",()=>({roriAPI:api,RoriAPIError:class extends Error{constructor(public status:number,message:string){super(message)}}}));
 import {GET} from "@/app/api/control-plane/event-feed/route";
 import {POST,PUT} from "@/app/api/control-plane/notifications/[...path]/route";
 const context=(...path:string[])=>({params:Promise.resolve({path})});

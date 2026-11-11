@@ -1,6 +1,7 @@
 package durable
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"sort"
@@ -70,6 +71,12 @@ var toolRisk = map[string][2]string{
 	agents.ToolSearchJobs:      {"low", "Reads saved jobs"},
 	agents.ToolGetJob:          {"low", "Reads one saved job and its result"},
 	agents.ToolSearchDecisions: {"low", "Reads saved decisions"},
+	agents.ToolWebFetch:        {"medium", "Reads one public web page from a host the organization allows"},
+	agents.ToolGitHubRead:      {"medium", "Reads one GitHub repository's metadata, issues, pull requests, files or commits"},
+	agents.ToolMCPList:         {"low", "Lists pinned MCP tools"},
+	agents.ToolMCPCall:         {"high", "Calls a pinned MCP tool; each tool waits for approval unless its own policy is set to auto"},
+	agents.ToolCreateTicket:    {"high", "Creates one ticket through AgentReconcile, after human approval, and verifies it"},
+	agents.ToolRefundPayment:   {"high", "Refunds a Stripe payment through AgentReconcile, after human approval, and verifies it"},
 	agents.ToolListDevices:     {"low", "Lists registered computers"},
 	agents.ToolDeviceInfo:      {"low", "Reads system facts from a computer"},
 	agents.ToolDeviceListFiles: {"medium", "Lists files in a computer's workspace"},
@@ -85,6 +92,29 @@ var toolRisk = map[string][2]string{
 	"perplexity.web_search":    {"medium", "Searches the public web through the provider"},
 }
 
+// MCPToolDefinitions lists the pinned tools of enabled MCP servers as policy
+// subjects. Each waits for approval by default; an administrator may set a
+// reviewed read-only tool to auto or disable it.
+func MCPToolDefinitions(servers []state.MCPServer) []ToolDefinition {
+	var definitions []ToolDefinition
+	for _, server := range servers {
+		if server.Status != "enabled" {
+			continue
+		}
+		for _, tool := range server.Tools {
+			if tool.State != "pinned" {
+				continue
+			}
+			var parameters map[string]any
+			_ = json.Unmarshal(tool.InputSchema, &parameters)
+			definitions = append(definitions, ToolDefinition{Name: MCPPolicyName(server.ID, tool.Name), Kind: "mcp", Roles: []string{string(domain.Research), string(domain.Engineering)},
+				Description: tool.Name + " on " + server.Name + ": " + tool.Description, Risk: "high", Effect: "Runs on an outside system through mcp_call",
+				Approvable: true, Lockable: true, Parameters: parameters})
+		}
+	}
+	return definitions
+}
+
 // ToolCatalog lists every tool a new run could grant under template, merged
 // across the executive and specialist roles.
 func ToolCatalog(template state.Config) []ToolDefinition {
@@ -97,10 +127,14 @@ func ToolCatalog(template state.Config) []ToolDefinition {
 				risk = [2]string{"medium", tool.Description}
 			}
 			_, device := agents.DeviceActions[tool.Name]
+			alwaysApproved := tool.Name == agents.ToolDeviceRun || tool.Name == agents.ToolCreateTicket || tool.Name == agents.ToolRefundPayment
 			definition = &ToolDefinition{Name: tool.Name, Kind: kind, Description: tool.Description, Risk: risk[0], Effect: risk[1], Approvable: device && tool.Name != agents.ToolDeviceRun,
-				RequiresApproval: tool.Name == agents.ToolDeviceRun, Lockable: tool.Name != agents.SubmitReport, Parameters: tool.Parameters}
+				RequiresApproval: alwaysApproved, Lockable: tool.Name != agents.SubmitReport, Parameters: tool.Parameters}
 			if device {
 				definition.Kind = "device"
+			}
+			if agents.ExternalActions[tool.Name] {
+				definition.Kind = "external"
 			}
 			byName[tool.Name] = definition
 		}

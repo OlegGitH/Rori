@@ -22,12 +22,12 @@ random_base64() {
 if [ ! -e .env ]; then
 	cat > .env <<EOF
 POSTGRES_PASSWORD=$(random_hex)
-JARVIS_DB_PASSWORD=$(random_hex)
-JARVIS_API_TOKEN=$(random_hex)
-JARVIS_DISABLE_BOOTSTRAP_TOKEN=false
+RORI_DB_PASSWORD=$(random_hex)
+RORI_API_TOKEN=$(random_hex)
+RORI_DISABLE_BOOTSTRAP_TOKEN=false
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4.1
-JARVIS_API_URL=http://127.0.0.1:8080
+RORI_API_URL=http://127.0.0.1:8080
 TEMPORAL_BIND_ADDRESS=127.0.0.1
 EOF
 	chmod 600 .env

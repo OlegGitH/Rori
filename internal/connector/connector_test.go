@@ -40,7 +40,7 @@ func TestFallbackFailureClassificationDoesNotRouteAuthenticationErrors(t *testin
 	}
 }
 func TestChildEnvironmentNeverPassesCredentials(t *testing.T) {
-	env := ChildEnvironment([]string{"HOME=/safe", "PATH=/bin", "OPENAI_API_KEY=secret", "ANTHROPIC_API_KEY=secret", "GEMINI_API_KEY=secret", "GOOGLE_API_KEY=secret", "JARVIS_ALIEN_TOKEN=secret", "CLAUDE_CODE_OAUTH_TOKEN=secret", "CODEX_ACCESS_TOKEN=secret", "HTTP_PROXY=https://secret", "NODE_OPTIONS=--require=/attack"})
+	env := ChildEnvironment([]string{"HOME=/safe", "PATH=/bin", "OPENAI_API_KEY=secret", "ANTHROPIC_API_KEY=secret", "GEMINI_API_KEY=secret", "GOOGLE_API_KEY=secret", "RORI_ALIEN_TOKEN=secret", "CLAUDE_CODE_OAUTH_TOKEN=secret", "CODEX_ACCESS_TOKEN=secret", "HTTP_PROXY=https://secret", "NODE_OPTIONS=--require=/attack"})
 	text := strings.Join(env, "\n")
 	if strings.Contains(text, "secret") || strings.Contains(text, "NODE_OPTIONS") {
 		t.Fatal("credential/override leak")

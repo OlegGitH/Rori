@@ -15,7 +15,7 @@ Open `http://127.0.0.1:3300` and sign in with an owner-provided Rori personal ac
 Environment:
 
 - `INBOX_PROJECT_ID`: required project ID, fixed at server startup.
-- `JARVIS_API_URL`: backend origin, default `http://127.0.0.1:8080`. Origin only; credentials, paths, queries and fragments are rejected. Remote origins require HTTPS.
+- `RORI_API_URL`: backend origin, default `http://127.0.0.1:8080`. Origin only; credentials, paths, queries and fragments are rejected. Remote origins require HTTPS.
 - `INBOX_PUBLIC_URL`: exact browser origin, default `http://127.0.0.1:3300`. Set this when changing port or publishing behind an existing HTTPS proxy; writes require this exact Origin. Remote origins require HTTPS and receive Secure cookies.
 - `HOST`: listen address, default `127.0.0.1`.
 - `PORT`: listen port, default `3300`.

@@ -72,7 +72,7 @@ research retrieval tool is not granted or its status cannot be confirmed.
    such as Perplexity. Follow **Models & tokens** in the documentation for the
    provider’s official key page.
 2. Configure a search-capable research route on the API, for example
-   `JARVIS_RESEARCH_MODEL=perplexity::sonar`, and ensure the organization’s model
+   `RORI_RESEARCH_MODEL=perplexity::sonar`, and ensure the organization’s model
    policy selects an enabled supported route for research.
 3. Allow `perplexity.web_search` under the tool policy. Confirm the registry shows
    it granted to research; adding a credential alone does not grant a tool.
@@ -134,7 +134,7 @@ Provider keys remain in Rori’s server-side vault.
 Run `python3 scripts/provision-income-manager.py` from the repository root after
 the updated API starts. The command registers the project and starter inputs
 idempotently and writes `web/income-manager/.env.local` with `INCOME_PROJECT_ID`,
-`JARVIS_API_URL` and `JARVIS_CONTROL_URL`. No provider key is copied. Start it with
+`RORI_API_URL` and `RORI_CONTROL_URL`. No provider key is copied. Start it with
 `cd web/income-manager && npm run dev`. Use HTTPS for hosted authentication.
 
 ## Release 0.1.0

@@ -19,7 +19,7 @@ def check_go(text):
     if not buckets:return ['Go coverage profile is empty']
     total=sum(v[0] for v in buckets.values());covered=sum(v[1] for v in buckets.values())
     if total==0 or 100*covered/total<65:errors.append('Overall Go coverage below65%')
-    gates={'cmd/jarvisd':60,'internal/durable':65,'internal/identity':80,'internal/egress':80,'internal/ratelimit':80,'internal/providercontrol':80,'internal/redisconfig':80,'internal/databaseconfig':80}
+    gates={'cmd/rorid':60,'internal/durable':65,'internal/identity':80,'internal/egress':80,'internal/ratelimit':80,'internal/providercontrol':80,'internal/redisconfig':80,'internal/databaseconfig':80}
     for package,minimum in gates.items():
         values=[v for p,v in buckets.items() if p.endswith('/'+package)]
         if not values or sum(v[0] for v in values)==0 or 100*sum(v[1] for v in values)/sum(v[0] for v in values)<minimum:errors.append(package+' coverage missing or below'+str(minimum)+'%')

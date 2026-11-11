@@ -18,7 +18,7 @@ class LocalBackendGuardTests(unittest.TestCase):
             (root / "mock-bin").mkdir()
             shutil.copy2(LAUNCHER, root / "scripts/local-backend.sh")
             (root / ".env").write_text(
-                f"DATABASE_URL={database_url}\nJARVIS_ENV={environment}\n"
+                f"DATABASE_URL={database_url}\nRORI_ENV={environment}\n"
             )
             docker = root / "mock-bin/docker"
             docker.write_text(

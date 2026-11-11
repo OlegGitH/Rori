@@ -219,5 +219,5 @@ verified evidence.
 ## Schema ownership
 
 Goose migrations are embedded under `internal/state/migrations`. The dedicated
-`jarvisd migrate` command applies them. API requests and workers never modify
+`rorid migrate` command applies them. API requests and workers never modify
 schema implicitly.

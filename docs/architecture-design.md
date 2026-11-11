@@ -342,7 +342,7 @@ objectives, penetration testing, and live security detection services.
 | Agent prompts and schemas | `internal/agents` |
 | Model provider adapter | `internal/provider/openai` |
 | Credential encryption | `internal/vault` |
-| Computer-agent protocol and execution | `internal/device`, `cmd/jarvis-device` |
+| Computer-agent protocol and execution | `internal/device`, `cmd/rori-device` |
 | Web control plane | `web/src/app`, `web/src/features` |
 | Typed client adapters | `web/src/services` |
 | Deployment | `compose.yaml`, `deploy` |

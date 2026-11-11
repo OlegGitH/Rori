@@ -41,7 +41,7 @@ const databaseGrants = `GRANT USAGE ON SCHEMA public TO jarvis;
 
 func runService(ctx context.Context, log *slog.Logger, config startupConfig, lookup environmentLookup, dependencies serviceDependencies) error {
 	if config.Mode == "health" {
-		return dependencies.health(ctx, value(lookup, "JARVIS_HEALTH_URL", "http://127.0.0.1:8080/readyz"), nil)
+		return dependencies.health(ctx, value(lookup, "RORI_HEALTH_URL", "http://127.0.0.1:8080/readyz"), nil)
 	}
 	if config.Mode == "migrate" {
 		return runMigration(ctx, config.DatabaseURL, dependencies)
@@ -124,7 +124,7 @@ func openInitializedStore(ctx context.Context, databaseURL string, dependencies 
 }
 
 func runCredentialReencryption(ctx context.Context, log *slog.Logger, store *state.Store, lookup environmentLookup, dependencies serviceDependencies) error {
-	kmsVault, err := dependencies.newKMS(ctx, lookup("JARVIS_KMS_KEY"))
+	kmsVault, err := dependencies.newKMS(ctx, lookup("RORI_KMS_KEY"))
 	if err != nil {
 		return err
 	}
@@ -150,7 +150,7 @@ func runCredentialReencryption(ctx context.Context, log *slog.Logger, store *sta
 }
 
 func loadSecretVault(ctx context.Context, environment string, lookup environmentLookup, dependencies serviceDependencies) (vault.Service, func(), error) {
-	if kmsKey := lookup("JARVIS_KMS_KEY"); kmsKey != "" {
+	if kmsKey := lookup("RORI_KMS_KEY"); kmsKey != "" {
 		resource, err := dependencies.newKMS(ctx, kmsKey)
 		if err != nil {
 			return nil, func() {}, err
@@ -158,7 +158,7 @@ func loadSecretVault(ctx context.Context, environment string, lookup environment
 		return resource.Service, func() { closeResource(resource.close) }, nil
 	}
 	if environment == "production" {
-		return nil, func() {}, errors.New("JARVIS_KMS_KEY is required in production")
+		return nil, func() {}, errors.New("RORI_KMS_KEY is required in production")
 	}
 	service, err := dependencies.loadVault()
 	if err != nil {
@@ -178,11 +178,28 @@ func runWorker(ctx context.Context, log *slog.Logger, store *state.Store, secret
 		return err
 	}
 	defer temporalClient.Close()
-	queue := value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue)
+	queue := value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue)
 	instance := dependencies.newWorker(temporalClient, queue, worker.Options{WorkerStopTimeout: 10 * time.Second, MaxConcurrentActivityExecutionSize: 4})
 	stewardConfig := steward.Config{Defaults: stewardDefaults(loadAPIRuntimeConfig(lookup)), EnvironmentProviders: environmentProviders(lookup)}
-	durable.Register(instance, &durable.Activities{Store: store, ProviderControl: control, Model: providerModelFactory(store, secretVault, lookup), Steward: stewardConfig})
-	log.Info("worker.started", "queue", queue)
+	webReader, err := newWebReader(store, lookup)
+	if err != nil {
+		return err
+	}
+	gitHubReader, err := newGitHubReader(store, lookup)
+	if err != nil {
+		return err
+	}
+	mcpClient, err := newMCPClient(store, lookup)
+	if err != nil {
+		return err
+	}
+	reconciler, err := newReconcileClient(lookup)
+	if err != nil {
+		return err
+	}
+	durable.Register(instance, &durable.Activities{Store: store, ProviderControl: control, Model: providerModelFactory(store, secretVault, lookup), Steward: stewardConfig,
+		Web: webReader, GitHub: gitHubReader, MCP: mcpClient, Reconcile: reconciler})
+	log.Info("worker.started", "queue", queue, "github_read", gitHubReader != nil, "mcp_calls", mcpClient != nil, "verified_actions", reconciler != nil)
 	return serveWorker(ctx, instance, newReadinessState(), 15*time.Second)
 }
 
@@ -221,19 +238,19 @@ type apiRuntimeConfig struct {
 
 func loadAPIRuntimeConfig(lookup environmentLookup) apiRuntimeConfig {
 	return apiRuntimeConfig{
-		Listen: value(lookup, "JARVIS_LISTEN", "127.0.0.1:8080"), InstallerDir: value(lookup, "JARVIS_INSTALLER_DIR", "bin/device"),
+		Listen: value(lookup, "RORI_LISTEN", "127.0.0.1:8080"), InstallerDir: value(lookup, "RORI_INSTALLER_DIR", "bin/device"),
 		PublicURL: value(lookup, "MISSION_CONTROL_PUBLIC_URL", "http://127.0.0.1:3000"), WebhookSecret: lookup("WORKOS_WEBHOOK_SECRET"),
-		OpenAIModel: value(lookup, "OPENAI_MODEL", "gpt-5.6-terra"), QuickModel: value(lookup, "JARVIS_QUICK_MODEL", "openai::gpt-5.6-luna"),
-		StandardModel: value(lookup, "JARVIS_STANDARD_MODEL", "openai::gpt-5.6-terra"), HardModel: value(lookup, "JARVIS_HARD_MODEL", "openai::gpt-5.6-sol"),
-		RoleModels: map[string]string{"research": value(lookup, "JARVIS_RESEARCH_MODEL", "google-gemini::gemini-3.5-flash-lite"), "engineering": value(lookup, "JARVIS_ENGINEERING_MODEL", "anthropic::claude-sonnet-4-6"), "critic": value(lookup, "JARVIS_CRITIC_MODEL", "anthropic::claude-sonnet-4-6")},
+		OpenAIModel: value(lookup, "OPENAI_MODEL", "gpt-5.6-terra"), QuickModel: value(lookup, "RORI_QUICK_MODEL", "openai::gpt-5.6-luna"),
+		StandardModel: value(lookup, "RORI_STANDARD_MODEL", "openai::gpt-5.6-terra"), HardModel: value(lookup, "RORI_HARD_MODEL", "openai::gpt-5.6-sol"),
+		RoleModels: map[string]string{"research": value(lookup, "RORI_RESEARCH_MODEL", "google-gemini::gemini-3.5-flash-lite"), "engineering": value(lookup, "RORI_ENGINEERING_MODEL", "anthropic::claude-sonnet-4-6"), "critic": value(lookup, "RORI_CRITIC_MODEL", "anthropic::claude-sonnet-4-6")},
 		FallbackModels: map[string][]string{
-			"jarvis": references(lookup("JARVIS_FALLBACK_MODELS")), "research": references(lookup("JARVIS_RESEARCH_FALLBACK_MODELS")),
-			"engineering": references(lookup("JARVIS_ENGINEERING_FALLBACK_MODELS")), "critic": references(lookup("JARVIS_CRITIC_FALLBACK_MODELS")),
+			"jarvis": references(lookup("RORI_FALLBACK_MODELS")), "research": references(lookup("RORI_RESEARCH_FALLBACK_MODELS")),
+			"engineering": references(lookup("RORI_ENGINEERING_FALLBACK_MODELS")), "critic": references(lookup("RORI_CRITIC_FALLBACK_MODELS")),
 		},
-		LegacySpecialists: lookup("JARVIS_RESUMABLE_SPECIALISTS") == "false",
+		LegacySpecialists: lookup("RORI_RESUMABLE_SPECIALISTS") == "false",
 		Identity:          identity.WorkOSConfig{Issuer: lookup("WORKOS_ISSUER"), Audience: lookup("WORKOS_AUDIENCE"), JWKSURL: lookup("WORKOS_JWKS_URL")},
 		WorkOSAPIKey:      lookup("WORKOS_API_KEY"), RedisURL: lookup("REDIS_URL"),
-		EgressOptions: egress.Options{LocalEndpoints: references(lookup("JARVIS_EGRESS_LOCAL_ENDPOINTS"))},
+		EgressOptions: egress.Options{LocalEndpoints: references(lookup("RORI_EGRESS_LOCAL_ENDPOINTS"))},
 	}
 }
 
@@ -250,7 +267,7 @@ func references(list string) []string {
 
 func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVault vault.Service, startup startupConfig, lookup environmentLookup, dependencies serviceDependencies) error {
 	config := loadAPIRuntimeConfig(lookup)
-	projectApplications, err := api.ParseProjectApplications(lookup("JARVIS_PROJECT_APPS"), startup.Environment == "production")
+	projectApplications, err := api.ParseProjectApplications(lookup("RORI_PROJECT_APPS"), startup.Environment == "production")
 	if err != nil {
 		return err
 	}
@@ -277,12 +294,12 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	}, RoleModels: config.RoleModels, FallbackModels: config.FallbackModels, LegacySpecialists: config.LegacySpecialists, Log: log, Vault: secretVault, InstallerDir: config.InstallerDir, Identity: identityVerifier, Limiter: limiter,
 		WorkOSWebhookSecret: config.WebhookSecret, WorkOSPortal: portal, PublicURL: config.PublicURL,
 		Steward: steward.Config{Defaults: stewardDefaults(config), EnvironmentProviders: environmentProviders(lookup)}, BudgetDefaults: budgetDefaults(lookup),
-		Temporal: temporalClient, TaskQueue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}, EgressOptions: config.EgressOptions, ProjectApplications: projectApplications}
+		Temporal: temporalClient, TaskQueue: value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue), HTTPClient: &http.Client{Timeout: 20 * time.Second}, EgressOptions: config.EgressOptions, ProjectApplications: projectApplications}
 	handler := controlServer.Handler()
 	readiness := newReadinessState()
 	server := dependencies.newHTTPServer(config.Listen, readinessHandler(handler, readiness, store.Pool.Ping))
-	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "JARVIS_TASK_QUEUE", durable.TaskQueue), Log: log,
-		Steward: lookup("JARVIS_MODEL_STEWARD") != "false"}
+	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue), Log: log,
+		Steward: lookup("RORI_MODEL_STEWARD") != "false"}
 	log.Info("api.started", "address", config.Listen)
 	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
 	background := func(ctx context.Context) {

@@ -31,14 +31,14 @@ func value(lookup environmentLookup, key, fallback string) string {
 
 func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, error) {
 	if len(args) != 2 {
-		return startupConfig{}, errors.New("usage: jarvisd api|worker|migrate|reencrypt-credentials|health")
+		return startupConfig{}, errors.New("usage: rorid api|worker|migrate|reencrypt-credentials|health")
 	}
-	config := startupConfig{Mode: args[1], Environment: value(lookup, "JARVIS_ENV", "development"), DatabaseURL: lookup("DATABASE_URL")}
-	if (lookup("K_SERVICE") != "" || lookup("CLOUD_RUN_JOB") != "" || lookup("CLOUD_RUN_WORKER_POOL") != "") && lookup("JARVIS_ENV") != "production" {
-		return startupConfig{}, errors.New("managed Cloud Run services require explicit JARVIS_ENV=production")
+	config := startupConfig{Mode: args[1], Environment: value(lookup, "RORI_ENV", "development"), DatabaseURL: lookup("DATABASE_URL")}
+	if (lookup("K_SERVICE") != "" || lookup("CLOUD_RUN_JOB") != "" || lookup("CLOUD_RUN_WORKER_POOL") != "") && lookup("RORI_ENV") != "production" {
+		return startupConfig{}, errors.New("managed Cloud Run services require explicit RORI_ENV=production")
 	}
 	if config.Environment != "development" && config.Environment != "test" && config.Environment != "production" {
-		return startupConfig{}, errors.New("JARVIS_ENV must be development, test or production")
+		return startupConfig{}, errors.New("RORI_ENV must be development, test or production")
 	}
 	switch config.Mode {
 	case "health":
@@ -50,14 +50,23 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 	if config.DatabaseURL == "" {
 		return startupConfig{}, errors.New("DATABASE_URL is required")
 	}
-	localEndpoints := references(lookup("JARVIS_EGRESS_LOCAL_ENDPOINTS"))
+	localEndpoints := references(lookup("RORI_EGRESS_LOCAL_ENDPOINTS"))
 	if config.Environment == "production" && len(localEndpoints) != 0 {
 		return startupConfig{}, errors.New("local egress exceptions are forbidden in production")
 	}
 	if err := egress.ValidateLocalEndpoints(localEndpoints); err != nil {
 		return startupConfig{}, err
 	}
-	if _, err := api.ParseProjectApplications(lookup("JARVIS_PROJECT_APPS"), config.Environment == "production"); err != nil {
+	if _, err := webReadMode(lookup); err != nil {
+		return startupConfig{}, err
+	}
+	if _, err := mcpCallsEnabled(lookup); err != nil {
+		return startupConfig{}, err
+	}
+	if _, err := newReconcileClient(lookup); err != nil {
+		return startupConfig{}, err
+	}
+	if _, err := api.ParseProjectApplications(lookup("RORI_PROJECT_APPS"), config.Environment == "production"); err != nil {
 		return startupConfig{}, err
 	}
 	if config.Environment == "production" {
@@ -79,39 +88,39 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 }
 
 func loadBootstrapToken(environment string, lookup environmentLookup) (string, error) {
-	disabled, err := strconv.ParseBool(value(lookup, "JARVIS_DISABLE_BOOTSTRAP_TOKEN", "false"))
+	disabled, err := strconv.ParseBool(value(lookup, "RORI_DISABLE_BOOTSTRAP_TOKEN", "false"))
 	if err != nil {
-		return "", errors.New("JARVIS_DISABLE_BOOTSTRAP_TOKEN must be true or false")
+		return "", errors.New("RORI_DISABLE_BOOTSTRAP_TOKEN must be true or false")
 	}
-	allowShort, err := strconv.ParseBool(value(lookup, "JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN", "false"))
+	allowShort, err := strconv.ParseBool(value(lookup, "RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN", "false"))
 	if err != nil {
-		return "", errors.New("JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN must be true or false")
+		return "", errors.New("RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN must be true or false")
 	}
-	token := lookup("JARVIS_API_TOKEN")
+	token := lookup("RORI_API_TOKEN")
 	if disabled {
 		return "", nil
 	}
 	if environment == "production" {
-		return "", errors.New("JARVIS_API_TOKEN bootstrap authentication must be disabled in production")
+		return "", errors.New("RORI_API_TOKEN bootstrap authentication must be disabled in production")
 	}
 	if len(token) < 32 && !allowShort {
-		return "", errors.New("JARVIS_API_TOKEN must contain at least 32 characters")
+		return "", errors.New("RORI_API_TOKEN must contain at least 32 characters")
 	}
 	if len(token) < 4 {
-		return "", errors.New("JARVIS_API_TOKEN must contain at least 4 characters in short-token mode")
+		return "", errors.New("RORI_API_TOKEN must contain at least 4 characters in short-token mode")
 	}
 	return token, nil
 }
 
 func validateManagedDependencies(config startupConfig, lookup environmentLookup) error {
-	if config.Mode == "reencrypt-credentials" && lookup("JARVIS_KMS_KEY") == "" {
-		return errors.New("JARVIS_KMS_KEY is required to re-encrypt credentials")
+	if config.Mode == "reencrypt-credentials" && lookup("RORI_KMS_KEY") == "" {
+		return errors.New("RORI_KMS_KEY is required to re-encrypt credentials")
 	}
 	if config.Environment != "production" || config.Mode == "migrate" {
 		return nil
 	}
-	if lookup("JARVIS_KMS_KEY") == "" {
-		return errors.New("JARVIS_KMS_KEY is required in production")
+	if lookup("RORI_KMS_KEY") == "" {
+		return errors.New("RORI_KMS_KEY is required in production")
 	}
 	if config.Mode == "api" || config.Mode == "worker" {
 		endpoint, err := url.Parse(lookup("REDIS_URL"))

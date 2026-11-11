@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { JarvisAPIError, jarvisAPI } from "@/services/server-api";
+import { RoriAPIError, roriAPI } from "@/services/server-api";
 
 interface ProjectApplicationOverview {
   dataset: string;
@@ -19,7 +19,7 @@ export async function GET() {
   const publicURL = (process.env.RADAR_APP_PUBLIC_URL ?? "http://127.0.0.1:3100").replace(/\/$/, "");
   try {
     const [overview, health] = await Promise.all([
-      jarvisAPI<ProjectApplicationOverview>("/v1/radar?period=7d"),
+      roriAPI<ProjectApplicationOverview>("/v1/radar?period=7d"),
       fetch(`${internalURL}/api/health`, { cache: "no-store", signal: AbortSignal.timeout(2500) })
         .then(async (response) => response.ok ? response.json() as Promise<{ status: string; version: string }> : null)
         .catch(() => null),
@@ -39,7 +39,7 @@ export async function GET() {
       latest_report: overview.latest_report,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    const status = error instanceof JarvisAPIError ? error.status : 503;
+    const status = error instanceof RoriAPIError ? error.status : 503;
     return NextResponse.json({ error: error instanceof Error ? error.message : "Project application unavailable" }, { status });
   }
 }

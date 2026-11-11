@@ -12,7 +12,7 @@ npm start --prefix web/plugin-studio
 
 Open `http://127.0.0.1:3800`. The Go API and PostgreSQL must be available. Model runs additionally require the Temporal worker, Redis and a working configured model route. Task-only does not invoke a model.
 
-The server reads only `PLUGIN_PROJECT_ID`, `JARVIS_API_URL`, `JARVIS_CONTROL_URL`, `PLUGIN_PUBLIC_URL`, `PORT` and `HOST` from its own `.env.local`. Owner/provider credentials are not inherited or copied by provisioning. API and public origins are validated; remote origins require HTTPS. Set `PLUGIN_PUBLIC_URL` when changing port or hosting origin. The listener defaults to loopback.
+The server reads only `PLUGIN_PROJECT_ID`, `RORI_API_URL`, `RORI_CONTROL_URL`, `PLUGIN_PUBLIC_URL`, `PORT` and `HOST` from its own `.env.local`. Owner/provider credentials are not inherited or copied by provisioning. API and public origins are validated; remote origins require HTTPS. Set `PLUGIN_PUBLIC_URL` when changing port or hosting origin. The listener defaults to loopback.
 
 `npm test`, `npm run typecheck`, `npm run test:e2e`. The browser suite builds first and uses synthetic fixtures on 3811; it does not touch production records or providers. Shared dependencies are installed under `web/node_modules` using the parent lockfile. No additional dependency installation is required for this monorepo.
 

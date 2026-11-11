@@ -47,6 +47,10 @@ type Payload struct {
 	CustomerReference string `json:"customer_reference"`
 	Title             string `json:"title"`
 	Body              string `json:"body"`
+	// Refund fields, used with operation type refund.create.
+	PaymentIntent string `json:"payment_intent,omitempty"`
+	Amount        int64  `json:"amount,omitempty"`
+	Reason        string `json:"reason,omitempty"`
 }
 type Policy struct {
 	MaxAttempts int `json:"max_attempts,omitempty"`

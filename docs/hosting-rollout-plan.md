@@ -101,7 +101,7 @@ Configure actual/forecast billing alerts and application token/money/concurrency
 
 The current API production mode requires WorkOS issuer, audience, webhook secret and API key; Redis; and Google KMS. The worker requires Redis and KMS. Keep these requirements on both hosting paths. See [current release blockers](first-deployed-release.md).
 
-- Set `JARVIS_ENV=production`, disable bootstrap authentication, and remove `1234` from hosted access.
+- Set `RORI_ENV=production`, disable bootstrap authentication, and remove `1234` from hosted access.
 - Use hosted WorkOS login, owner membership and MFA. Keep public signup disabled. Test invitation, logout, refresh, organization switching and suspension.
 - Enforce app entitlements, roles, token audiences, exact browser origins and host-only HTTP-only cookies.
 - Store only required secret references per service; keep provider keys out of browser bundles, image layers, Terraform state and logs.
@@ -121,7 +121,7 @@ Prepare one reviewed configuration manifest per environment:
 | `MISSION_CONTROL_PUBLIC_URL` | `https://control.yourdomain.com`; console and dependent services |
 | `RADAR_APP_PUBLIC_URL` | `https://futureradar.yourdomain.com` |
 | `FLY_BRAIN_PUBLIC_URL` | `https://flybrain.yourdomain.com` |
-| `JARVIS_API_URL` | Private API service URL for server-side adapters |
+| `RORI_API_URL` | Private API service URL for server-side adapters |
 | WorkOS callback/logout origins | Exact registered HTTPS routes matching the release |
 | WorkOS webhook | Dedicated signed endpoint, its own quota; reachable without a browser login challenge |
 | Computer and guest endpoints | Approved machine hostname and protocol allowlist |

@@ -3,7 +3,7 @@ import { authenticatedWebsiteAccess, SiteAccessUnavailable } from "../../../shar
 import { cookies } from "next/headers";
 import { RADAR_AUTH_COOKIE } from "@radar/lib/auth";
 
-const baseURL = () => (process.env.JARVIS_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
+const baseURL = () => (process.env.RORI_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
 
 export class RadarAPIError extends Error {
   constructor(public readonly status: number, message: string, public readonly retryAfter?: string) { super(message); }

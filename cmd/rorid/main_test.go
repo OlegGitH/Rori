@@ -12,12 +12,12 @@ import (
 )
 
 func TestEnvUsesConfiguredValueAndFallback(t *testing.T) {
-	t.Setenv("JARVIS_TEST_ENV", "configured")
-	if got := env("JARVIS_TEST_ENV", "fallback"); got != "configured" {
+	t.Setenv("RORI_TEST_ENV", "configured")
+	if got := env("RORI_TEST_ENV", "fallback"); got != "configured" {
 		t.Fatal(got)
 	}
-	t.Setenv("JARVIS_TEST_ENV", "")
-	if got := env("JARVIS_TEST_ENV", "fallback"); got != "fallback" {
+	t.Setenv("RORI_TEST_ENV", "")
+	if got := env("RORI_TEST_ENV", "fallback"); got != "fallback" {
 		t.Fatal(got)
 	}
 }
@@ -27,16 +27,16 @@ func TestRunRejectsInvalidStartupConfiguration(t *testing.T) {
 	t.Cleanup(func() { os.Args = original })
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	os.Args = []string{"jarvisd"}
+	os.Args = []string{"rorid"}
 	if err := run(context.Background(), log); err == nil || !strings.Contains(err.Error(), "usage") {
 		t.Fatalf("missing mode error = %v", err)
 	}
-	os.Args = []string{"jarvisd", "api"}
+	os.Args = []string{"rorid", "api"}
 	t.Setenv("DATABASE_URL", "")
 	if err := run(context.Background(), log); err == nil || !strings.Contains(err.Error(), "DATABASE_URL") {
 		t.Fatalf("missing database error = %v", err)
 	}
-	os.Args = []string{"jarvisd", "unknown"}
+	os.Args = []string{"rorid", "unknown"}
 	t.Setenv("DATABASE_URL", "postgres://unused")
 	if err := run(context.Background(), log); err == nil || !strings.Contains(err.Error(), "unknown service mode") {
 		t.Fatalf("unknown mode error = %v", err)
@@ -44,7 +44,7 @@ func TestRunRejectsInvalidStartupConfiguration(t *testing.T) {
 }
 
 func TestLoadStartupConfigValidatesAllModes(t *testing.T) {
-	base := map[string]string{"DATABASE_URL": "postgres://example", "JARVIS_API_TOKEN": strings.Repeat("x", 32)}
+	base := map[string]string{"DATABASE_URL": "postgres://example", "RORI_API_TOKEN": strings.Repeat("x", 32)}
 	lookup := func(values map[string]string) environmentLookup {
 		return func(key string) string {
 			if configured, ok := values[key]; ok {
@@ -54,15 +54,15 @@ func TestLoadStartupConfigValidatesAllModes(t *testing.T) {
 		}
 	}
 	for _, mode := range []string{"api", "worker", "migrate"} {
-		config, err := loadStartupConfig([]string{"jarvisd", mode}, lookup(nil))
+		config, err := loadStartupConfig([]string{"rorid", mode}, lookup(nil))
 		if err != nil || config.Mode != mode || config.Environment != "development" {
 			t.Errorf("mode %s: config=%+v err=%v", mode, config, err)
 		}
 	}
-	if _, err := loadStartupConfig([]string{"jarvisd", "reencrypt-credentials"}, lookup(nil)); err == nil || !strings.Contains(err.Error(), "KMS") {
+	if _, err := loadStartupConfig([]string{"rorid", "reencrypt-credentials"}, lookup(nil)); err == nil || !strings.Contains(err.Error(), "KMS") {
 		t.Fatalf("reencryption without KMS error = %v", err)
 	}
-	if config, err := loadStartupConfig([]string{"jarvisd", "health"}, func(string) string { return "" }); err != nil || config.DatabaseURL != "" {
+	if config, err := loadStartupConfig([]string{"rorid", "health"}, func(string) string { return "" }); err != nil || config.DatabaseURL != "" {
 		t.Fatalf("health config=%+v err=%v", config, err)
 	}
 }
@@ -74,14 +74,14 @@ func TestBootstrapTokenPolicy(t *testing.T) {
 		wantToken         string
 		wantError         string
 	}{
-		{"long development token", "development", map[string]string{"JARVIS_API_TOKEN": strings.Repeat("a", 32)}, strings.Repeat("a", 32), ""},
-		{"short mode", "development", map[string]string{"JARVIS_API_TOKEN": "1234", "JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN": "true"}, "1234", ""},
-		{"short token rejected", "development", map[string]string{"JARVIS_API_TOKEN": "1234"}, "", "32 characters"},
-		{"too short even in short mode", "development", map[string]string{"JARVIS_API_TOKEN": "123", "JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN": "true"}, "", "at least 4"},
-		{"disabled", "production", map[string]string{"JARVIS_DISABLE_BOOTSTRAP_TOKEN": "true"}, "", ""},
-		{"production bootstrap rejected", "production", map[string]string{"JARVIS_API_TOKEN": strings.Repeat("a", 32)}, "", "disabled in production"},
-		{"invalid disabled flag", "development", map[string]string{"JARVIS_DISABLE_BOOTSTRAP_TOKEN": "sometimes"}, "", "true or false"},
-		{"invalid short flag", "development", map[string]string{"JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN": "sometimes"}, "", "true or false"},
+		{"long development token", "development", map[string]string{"RORI_API_TOKEN": strings.Repeat("a", 32)}, strings.Repeat("a", 32), ""},
+		{"short mode", "development", map[string]string{"RORI_API_TOKEN": "1234", "RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN": "true"}, "1234", ""},
+		{"short token rejected", "development", map[string]string{"RORI_API_TOKEN": "1234"}, "", "32 characters"},
+		{"too short even in short mode", "development", map[string]string{"RORI_API_TOKEN": "123", "RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN": "true"}, "", "at least 4"},
+		{"disabled", "production", map[string]string{"RORI_DISABLE_BOOTSTRAP_TOKEN": "true"}, "", ""},
+		{"production bootstrap rejected", "production", map[string]string{"RORI_API_TOKEN": strings.Repeat("a", 32)}, "", "disabled in production"},
+		{"invalid disabled flag", "development", map[string]string{"RORI_DISABLE_BOOTSTRAP_TOKEN": "sometimes"}, "", "true or false"},
+		{"invalid short flag", "development", map[string]string{"RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN": "sometimes"}, "", "true or false"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -94,7 +94,7 @@ func TestBootstrapTokenPolicy(t *testing.T) {
 }
 
 func TestLocalEgressExceptionsRequireExplicitNonProductionOrigins(t *testing.T) {
-	base := map[string]string{"DATABASE_URL": "postgres://fixture", "JARVIS_API_TOKEN": strings.Repeat("x", 32)}
+	base := map[string]string{"DATABASE_URL": "postgres://fixture", "RORI_API_TOKEN": strings.Repeat("x", 32)}
 	for _, tc := range []struct {
 		environment, endpoints string
 		allowed                bool
@@ -110,9 +110,9 @@ func TestLocalEgressExceptionsRequireExplicitNonProductionOrigins(t *testing.T) 
 		for key, value := range base {
 			config[key] = value
 		}
-		config["JARVIS_ENV"] = tc.environment
-		config["JARVIS_EGRESS_LOCAL_ENDPOINTS"] = tc.endpoints
-		_, err := loadStartupConfig([]string{"jarvisd", "api"}, mapLookup(config))
+		config["RORI_ENV"] = tc.environment
+		config["RORI_EGRESS_LOCAL_ENDPOINTS"] = tc.endpoints
+		_, err := loadStartupConfig([]string{"rorid", "api"}, mapLookup(config))
 		if (err == nil) != tc.allowed {
 			t.Fatalf("environment %s endpoints %s: %v", tc.environment, tc.endpoints, err)
 		}
@@ -121,7 +121,7 @@ func TestLocalEgressExceptionsRequireExplicitNonProductionOrigins(t *testing.T) 
 
 func TestProductionDependencyValidation(t *testing.T) {
 	complete := map[string]string{
-		"JARVIS_KMS_KEY": "kms", "REDIS_URL": "rediss://:fixture@redis:6378", "REDIS_CA_CERT_FILE": "/mounted/ca.pem", "WORKOS_ISSUER": "issuer", "WORKOS_AUDIENCE": "audience",
+		"RORI_KMS_KEY": "kms", "REDIS_URL": "rediss://:fixture@redis:6378", "REDIS_CA_CERT_FILE": "/mounted/ca.pem", "WORKOS_ISSUER": "issuer", "WORKOS_AUDIENCE": "audience",
 		"WORKOS_WEBHOOK_SECRET": "webhook", "WORKOS_API_KEY": "api",
 		"WORKOS_JWKS_URL": "https://api.workos.com/sso/jwks/client_test",
 	}
@@ -131,7 +131,7 @@ func TestProductionDependencyValidation(t *testing.T) {
 			t.Errorf("complete %s dependencies: %v", mode, err)
 		}
 	}
-	for _, missing := range []string{"JARVIS_KMS_KEY", "REDIS_URL", "REDIS_CA_CERT_FILE", "WORKOS_ISSUER", "WORKOS_AUDIENCE", "WORKOS_JWKS_URL", "WORKOS_WEBHOOK_SECRET", "WORKOS_API_KEY"} {
+	for _, missing := range []string{"RORI_KMS_KEY", "REDIS_URL", "REDIS_CA_CERT_FILE", "WORKOS_ISSUER", "WORKOS_AUDIENCE", "WORKOS_JWKS_URL", "WORKOS_WEBHOOK_SECRET", "WORKOS_API_KEY"} {
 		t.Run(missing, func(t *testing.T) {
 			values := map[string]string{}
 			for key, configured := range complete {
@@ -147,12 +147,12 @@ func TestProductionDependencyValidation(t *testing.T) {
 
 func TestProductionCannotSilentlyBecomeDevelopmentOrUseCleartextRedis(t *testing.T) {
 	for _, environment := range []string{"prod", "beta", "Production"} {
-		_, err := loadStartupConfig([]string{"jarvisd", "worker"}, mapLookup(map[string]string{"DATABASE_URL": "postgres://fixture", "JARVIS_ENV": environment}))
-		if err == nil || !strings.Contains(err.Error(), "JARVIS_ENV") {
+		_, err := loadStartupConfig([]string{"rorid", "worker"}, mapLookup(map[string]string{"DATABASE_URL": "postgres://fixture", "RORI_ENV": environment}))
+		if err == nil || !strings.Contains(err.Error(), "RORI_ENV") {
 			t.Fatal("unrecognized environment accepted", environment, err)
 		}
 	}
-	err := validateManagedDependencies(startupConfig{Mode: "worker", Environment: "production"}, mapLookup(map[string]string{"JARVIS_KMS_KEY": "key", "REDIS_URL": "redis://fixture:6379", "REDIS_CA_CERT_FILE": "/fixture/ca.pem"}))
+	err := validateManagedDependencies(startupConfig{Mode: "worker", Environment: "production"}, mapLookup(map[string]string{"RORI_KMS_KEY": "key", "REDIS_URL": "redis://fixture:6379", "REDIS_CA_CERT_FILE": "/fixture/ca.pem"}))
 	if err == nil || !strings.Contains(err.Error(), "rediss") {
 		t.Fatal("production cleartext Redis accepted", err)
 	}
@@ -161,19 +161,19 @@ func TestProductionCannotSilentlyBecomeDevelopmentOrUseCleartextRedis(t *testing
 func TestManagedEnvironmentAndDatabaseTLSFailClosed(t *testing.T) {
 	for _, marker := range []string{"K_SERVICE", "CLOUD_RUN_JOB", "CLOUD_RUN_WORKER_POOL"} {
 		for _, environment := range []string{"", "development", "test"} {
-			_, err := loadStartupConfig([]string{"jarvisd", "worker"}, mapLookup(map[string]string{marker: "managed", "JARVIS_ENV": environment}))
-			if err == nil || !strings.Contains(err.Error(), "JARVIS_ENV=production") {
+			_, err := loadStartupConfig([]string{"rorid", "worker"}, mapLookup(map[string]string{marker: "managed", "RORI_ENV": environment}))
+			if err == nil || !strings.Contains(err.Error(), "RORI_ENV=production") {
 				t.Fatalf("managed environment accepted: %s %q %v", marker, environment, err)
 			}
 		}
 	}
 	for _, endpoint := range []string{"postgres://fixture/db", "postgres://fixture/db?sslmode=disable", "postgres://fixture/db?sslmode=require", "postgres://fixture/db?sslmode=verify-full", "postgres://fixture/db?sslmode=verify-ca&sslrootcert=/ca.pem"} {
-		_, err := loadStartupConfig([]string{"jarvisd", "migrate"}, mapLookup(map[string]string{"JARVIS_ENV": "production", "DATABASE_URL": endpoint}))
+		_, err := loadStartupConfig([]string{"rorid", "migrate"}, mapLookup(map[string]string{"RORI_ENV": "production", "DATABASE_URL": endpoint}))
 		if err == nil || !strings.Contains(err.Error(), "verify-full") {
 			t.Fatalf("unverified database TLS accepted: %v", err)
 		}
 	}
-	_, err := loadStartupConfig([]string{"jarvisd", "migrate"}, mapLookup(map[string]string{"JARVIS_ENV": "production", "DATABASE_URL": "postgres://verified.example/db?sslmode=verify-full&sslrootcert=/var/run/rori/database-ca/ca.pem"}))
+	_, err := loadStartupConfig([]string{"rorid", "migrate"}, mapLookup(map[string]string{"RORI_ENV": "production", "DATABASE_URL": "postgres://verified.example/db?sslmode=verify-full&sslrootcert=/var/run/rori/database-ca/ca.pem"}))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,8 +6,8 @@ services:
       dockerfile: web/scientist-lab/Dockerfile
     image: rori/citizen-scientist-lab:0.1.1
     environment:
-      JARVIS_API_URL: ${JARVIS_API_URL:-http://host.docker.internal:8080}
-      JARVIS_CONTROL_URL: ${JARVIS_CONTROL_URL:-http://127.0.0.1:3000}
+      RORI_API_URL: ${RORI_API_URL:-http://host.docker.internal:8080}
+      RORI_CONTROL_URL: ${RORI_CONTROL_URL:-http://127.0.0.1:3000}
       SCIENCE_PROJECT_ID: ${SCIENCE_PROJECT_ID:?Set the provisioned project ID}
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["127.0.0.1:3600:3600"]

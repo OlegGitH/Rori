@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- A Stripe refunds connector (`provider: "stripe"`, operation type
+  `refund.create`) that retries ambiguous creates under the same Stripe
+  idempotency key and verifies refunds by metadata. Tested against a fake
+  Stripe API only.
+- Operation type routing: each provider accepts only its declared operation
+  types, and a payload field that belongs to another type is rejected.
+- An Apache 2.0 `LICENSE`, a security policy and a comparison with workflow
+  engines, idempotency keys and agent frameworks.
+
 ## 0.2.0 — 2026-10-25
 
 ### Added

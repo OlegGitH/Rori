@@ -1,6 +1,9 @@
 # License recommendation
 
-No license file is included yet. Choosing one is the owner's decision.
+The repository includes the Apache License 2.0 in [LICENSE](../LICENSE),
+following the recommendation below. The choice is the owner's: replace the file
+before the first public release if you decide differently. Nothing is licensed
+to anyone until the code is published.
 
 **Recommendation: Apache License 2.0** for the open-source core.
 

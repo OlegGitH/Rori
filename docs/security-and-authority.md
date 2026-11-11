@@ -39,9 +39,9 @@ IDs for authorization and audit linkage; it does not implement those protocols.
 
 ### Bootstrap token
 
-`JARVIS_API_TOKEN` remains available for local development and migration of the
+`RORI_API_TOKEN` remains available for local development and migration of the
 bootstrap organization. Production startup fails unless
-`JARVIS_DISABLE_BOOTSTRAP_TOKEN=true`.
+`RORI_DISABLE_BOOTSTRAP_TOKEN=true`.
 
 ### Personal tokens
 
@@ -79,7 +79,7 @@ call the Go API. Local development retains an HTTP-only personal-token fallback.
 The API remains the authorization authority in both modes.
 
 Local sign-in cookies expire after 12 hours. Sign in again with the same local
-password or a still-valid personal token. The configured `JARVIS_API_TOKEN`
+password or a still-valid personal token. The configured `RORI_API_TOKEN`
 bootstrap password has no expiry; issued personal and service tokens do.
 A database outage returns `503` and a retry message, rather than claiming that
 the password expired. For the source-built local setup, start Docker Desktop
@@ -140,8 +140,8 @@ of changing providers during recovery. Provider adapters for Gemini and Claude
 reject tool-bearing specialist requests; authority tools remain with the
 executive path.
 
-Operators can override the policy with `JARVIS_RESEARCH_MODEL`,
-`JARVIS_ENGINEERING_MODEL`, and `JARVIS_CRITIC_MODEL`. Values use
+Operators can override the policy with `RORI_RESEARCH_MODEL`,
+`RORI_ENGINEERING_MODEL`, and `RORI_CRITIC_MODEL`. Values use
 `provider::model`, for example `anthropic::claude-sonnet-4-6`.
 
 The executive model is selected from three admission tiers. Rori scores the
@@ -150,8 +150,8 @@ high-complexity terms. Quick work uses GPT-5.6 Luna with low reasoning,
 standard work uses GPT-5.6 Terra with high reasoning, and hard work uses
 GPT-5.6 Sol with maximum reasoning. The tier, score, model, reasoning effort,
 and specialist routes are exposed with the mission record. Override the tier
-models with `JARVIS_QUICK_MODEL`, `JARVIS_STANDARD_MODEL`, and
-`JARVIS_HARD_MODEL`.
+models with `RORI_QUICK_MODEL`, `RORI_STANDARD_MODEL`, and
+`RORI_HARD_MODEL`.
 
 ## Device identity
 
@@ -271,12 +271,32 @@ into each run at submission, so a change never alters work in flight.
 `submit_report` cannot be disabled, and command execution always requires an
 exact human approval.
 
+### External actions
+
+A specialist can change an outside system only through three tools: a call to
+an MCP tool whose contract an administrator pinned, and tickets and refunds
+executed by AgentReconcile. Every such request is journalled before it is
+sent, is bound to an approval of the exact request unless an administrator
+exempted a specific MCP tool, and is sent at most once. An outcome nobody
+could confirm is recorded as `unknown` and is never retried or reported as
+done. The model never supplies a destination: MCP URLs come from the server
+registry and the AgentReconcile address from deployment configuration. See
+[external actions](execution-and-recovery.md#external-actions).
+
+MCP servers that require credentials are not supported yet: calls carry no
+authorization header, so only servers reachable without one (for example on a
+private network) can be used.
+
 ### Egress allowlist
 
 When enforced, every outbound request an organization workload makes must
 match an allowed host (`*.example.com` matches subdomains). This covers model
-providers, credential tests, APINex, MCP discovery, OSV.dev, broker and market
-data, Radar feeds, and webhooks. The check runs in one HTTP transport
+providers, credential tests, APINex, MCP discovery and tool calls, OSV.dev,
+broker and market data, Radar feeds, webhooks, GitHub reads, and pages a
+specialist reads with `web_fetch`.
+Web reading is stricter by default: it is limited to the allowed hosts even
+when enforcement is off (see
+[web reading](execution-and-recovery.md#web-reading)). The check runs in one HTTP transport
 (`internal/egress`) backed by `Store.CheckEgress`, so it applies to each request
 the client sends, including every redirect hop: an allowed host cannot redirect
 a call to a refused one. Callers also check the first host before sending, so a

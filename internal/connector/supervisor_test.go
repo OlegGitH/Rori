@@ -198,7 +198,7 @@ func TestSupervisorCompletesAssignedChunkWithoutPassingGuestCredentials(t *testi
 	if runner.starts != 1 || api.reports != 1 || api.task.Status != "awaiting_review" {
 		t.Fatal("missing reviewed handoff")
 	}
-	if strings.Contains(runner.spec.Input, "private-task-lease") || strings.Contains(strings.Join(runner.spec.Env, "\n"), "JARVIS_") {
+	if strings.Contains(runner.spec.Input, "private-task-lease") || strings.Contains(strings.Join(runner.spec.Env, "\n"), "RORI_") {
 		t.Fatal("supervisor authority entered model process")
 	}
 	if api.lastProgress.UsageReported || api.lastProgress.Manifest.TokensObserved == nil || *api.lastProgress.Manifest.TokensObserved != 12 {

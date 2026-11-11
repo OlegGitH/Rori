@@ -1,6 +1,6 @@
 import {test,expect} from "./fixtures/paced";
 test.beforeEach(async({page})=>{
- const response=await page.request.post("/api/auth/login",{data:{token:process.env.JARVIS_E2E_TOKEN}});expect(response.ok()).toBe(true);
+ const response=await page.request.post("/api/auth/login",{data:{token:process.env.RORI_E2E_TOKEN}});expect(response.ok()).toBe(true);
 });
 test("overview clearly separates the demonstration catalog from publisher sources",async({page})=>{
  const prefetches:string[]=[];

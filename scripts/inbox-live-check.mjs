@@ -1,7 +1,7 @@
 import {chromium} from '../web/node_modules/playwright/index.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const base=process.env.INBOX_E2E_URL??'http://127.0.0.1:3300';
-const token=process.env.JARVIS_E2E_TOKEN;
+const token=process.env.RORI_E2E_TOKEN;
 if(!token)throw Error('Set a local test access token privately.');
 const output=new URL('../artifacts/inbox-build-20261019/',import.meta.url);
 await mkdir(output,{recursive:true});

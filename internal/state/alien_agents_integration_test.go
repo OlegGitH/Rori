@@ -20,7 +20,7 @@ func alienIntegration(t *testing.T) (*Store, *Store, context.Context, context.Co
 	if err != nil {
 		t.Fatal(err)
 	}
-	u.User = url.UserPassword("jarvis", os.Getenv("JARVIS_DB_PASSWORD"))
+	u.User = url.UserPassword("jarvis", os.Getenv("RORI_DB_PASSWORD"))
 	app, err := Open(t.Context(), u.String())
 	if err != nil {
 		t.Fatal(err)

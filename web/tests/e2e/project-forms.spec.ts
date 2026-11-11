@@ -8,9 +8,9 @@ const original = { ...radarProject, id: "project-ui", title: "Project form fixtu
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 async function login(page: Page) {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
-  const token = process.env.JARVIS_E2E_TOKEN;
-  if (!token) throw new Error("JARVIS_E2E_TOKEN required");
-  const origin = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  const token = process.env.RORI_E2E_TOKEN;
+  if (!token) throw new Error("RORI_E2E_TOKEN required");
+  const origin = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
   expect((await page.request.post("/api/auth/login", { headers: { Origin: origin }, data: { token } })).ok()).toBe(true);
 }
 function board(project: BackendProject) {

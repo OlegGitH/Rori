@@ -47,7 +47,7 @@ func acquireScienceMeasurement() (func(), bool) {
 }
 func (s *Server) scienceMeasured(w http.ResponseWriter, r *http.Request) {
 	if !scienceRunnerAvailable() {
-		write(w, 503, map[string]string{"error": "Install the versioned science-runner beside jarvisd before measuring."})
+		write(w, 503, map[string]string{"error": "Install the versioned science-runner beside rorid before measuring."})
 		return
 	}
 	var in state.ScienceFixtureInput

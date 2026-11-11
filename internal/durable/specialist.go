@@ -13,9 +13,11 @@ import (
 	"go.temporal.io/sdk/temporal"
 	"paro/internal/agents"
 	"paro/internal/domain"
+	"paro/internal/egress"
 	"paro/internal/model"
 	"paro/internal/sentinel"
 	"paro/internal/state"
+	"paro/internal/webread"
 )
 
 // A specialist job is a loop of turns. Every turn is one generation saved
@@ -585,6 +587,38 @@ func (a *Activities) SpecialistTool(ctx context.Context, in CallSpec) (CallResul
 			reportErr = errors.New("submit_report must be the only call of its turn")
 		}
 		return save(map[string]string{"error": reportErr.Error()})
+	case call.Name == agents.ToolWebFetch:
+		return save(a.webFetch(ctx, call, policy.Mode))
+	case call.Name == agents.ToolGitHubRead:
+		return save(a.githubRead(ctx, call, policy.Mode))
+	case call.Name == agents.ToolMCPList:
+		tools, err := a.mcpTools(ctx, policies)
+		if err != nil {
+			return CallResult{}, classify(err)
+		}
+		return save(tools)
+	case agents.ExternalActions[call.Name]:
+		key := deviceActionKey(in.RunID, step)
+		action, err := a.requestExternal(ctx, in.RunID, job.Ref, key, call, policies)
+		var refusal toolRefusal
+		if errors.As(err, &refusal) || errors.Is(err, state.ErrInvalid) || errors.Is(err, state.ErrConflict) {
+			return save(map[string]string{"error": err.Error()})
+		}
+		if err != nil {
+			return CallResult{}, classify(err)
+		}
+		output, done, err := a.advanceExternal(ctx, in.RunID, key, call.Name, action)
+		if err != nil {
+			return CallResult{}, classify(err)
+		}
+		if done {
+			return save(output)
+		}
+		detail := "waiting for " + action.Target
+		if action.ApprovalStatus == "pending" {
+			detail = "waiting for approval " + action.ApprovalRef
+		}
+		return CallResult{Pending: true}, classify(a.Store.SetJobWaiting(ctx, in.RunID, in.JobID, true, detail))
 	case call.Name == agents.ToolListDevices:
 		devices, err := a.Store.AgentDevices(ctx)
 		if err != nil {
@@ -625,8 +659,41 @@ func (a *Activities) SpecialistTool(ctx context.Context, in CallSpec) (CallResul
 	}
 }
 
-// AwaitSpecialistTool observes a pending device action until it completes,
-// fails, is denied, or its approval expires. It holds no state of its own, so
+const webFetchTimeout = 20 * time.Second
+
+// webFetch reads one page for a specialist. Every failure becomes a tool
+// result, because a page that cannot be read is an observation for the model,
+// not a reason to fail the job. A repeated read after a crash is harmless.
+func (a *Activities) webFetch(ctx context.Context, call model.Call, mode string) map[string]any {
+	var input struct {
+		URL string `json:"url"`
+	}
+	switch {
+	case json.Unmarshal([]byte(call.Arguments), &input) != nil:
+		return map[string]any{"error": "arguments must be an object with a url string"}
+	case a.Web == nil:
+		return map[string]any{"error": "web reading is not enabled on this installation"}
+	case mode == "approval":
+		return map[string]any{"error": "web_fetch cannot wait for an approval; an administrator must set its tool policy to enabled or disabled"}
+	}
+	ctx, cancel := context.WithTimeout(ctx, webFetchTimeout)
+	defer cancel()
+	page, err := a.Web.Fetch(ctx, input.URL)
+	switch {
+	case err == nil:
+		return map[string]any{"status": "completed", "observation": true, "untrusted_content": true, "page": page}
+	case errors.Is(err, webread.ErrRefused):
+		return map[string]any{"status": "refused", "error": strings.TrimPrefix(err.Error(), webread.ErrRefused.Error()+": "), "url": input.URL}
+	case errors.Is(err, egress.ErrBlocked):
+		return map[string]any{"status": "refused", "error": "the organization's network rules do not allow this host", "url": input.URL}
+	case errors.Is(err, context.DeadlineExceeded):
+		return map[string]any{"status": "failed", "error": "the page did not answer in time", "url": input.URL}
+	}
+	return map[string]any{"status": "failed", "error": "the page could not be retrieved", "url": input.URL}
+}
+
+// AwaitSpecialistTool observes a pending device or external action until it
+// completes, fails, is denied, or its approval expires. It holds no state of its own, so
 // a redelivery on another worker continues the same wait.
 func (a *Activities) AwaitSpecialistTool(ctx context.Context, in CallSpec) error {
 	ctx = state.WithOrganization(ctx, in.OrganizationID)
@@ -644,13 +711,24 @@ func (a *Activities) AwaitSpecialistTool(ctx context.Context, in CallSpec) error
 		} else if !errors.Is(err, state.ErrNotFound) {
 			return classify(err)
 		}
-		action, err := a.Store.AgentDeviceAction(ctx, deviceActionKey(in.RunID, step))
-		if err != nil {
-			return classify(err)
-		}
-		output, done, err := a.settleAction(ctx, in.RunID, deviceActionKey(in.RunID, step), call.Name, action)
-		if err != nil {
-			return classify(err)
+		var action state.AgentAction
+		var output map[string]any
+		var done bool
+		if agents.ExternalActions[call.Name] {
+			external, err := a.Store.ExternalAction(ctx, deviceActionKey(in.RunID, step))
+			if err != nil {
+				return classify(err)
+			}
+			if output, done, err = a.advanceExternal(ctx, in.RunID, deviceActionKey(in.RunID, step), call.Name, external); err != nil {
+				return classify(err)
+			}
+		} else {
+			if action, err = a.Store.AgentDeviceAction(ctx, deviceActionKey(in.RunID, step)); err != nil {
+				return classify(err)
+			}
+			if output, done, err = a.settleAction(ctx, in.RunID, deviceActionKey(in.RunID, step), call.Name, action); err != nil {
+				return classify(err)
+			}
 		}
 		if done {
 			job, err := a.Store.SpecialistJob(ctx, in.JobID)

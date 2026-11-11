@@ -1,7 +1,7 @@
 import {test,expect} from "./fixtures/paced";
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const response=await page.request.post("/api/auth/login",{data:{token:process.env.JARVIS_E2E_TOKEN}});expect(response.ok()).toBe(true);
+ const response=await page.request.post("/api/auth/login",{data:{token:process.env.RORI_E2E_TOKEN}});expect(response.ok()).toBe(true);
 });
 test("heuristic and certificate limitations stay visible on real routes",async({page})=>{
  await page.goto("/agents");await expect(page.locator('[data-module-status="derived"]')).toContainText("not calibrated probabilities");

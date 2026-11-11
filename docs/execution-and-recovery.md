@@ -84,7 +84,7 @@ the 16-call executive tool budget.
 ## Resumable specialists (`JarvisRunV3`)
 
 New runs are submitted to `JarvisRunV3` when their frozen configuration carries
-a specialist turn budget (the default; `JARVIS_RESUMABLE_SPECIALISTS=false`
+a specialist turn budget (the default; `RORI_RESUMABLE_SPECIALISTS=false`
 keeps V2). V1/V2 histories are unchanged and still replay.
 
 ### Concurrency
@@ -117,7 +117,7 @@ continue a job at the exact turn where another worker stopped.
 | `StartSpecialistJob` | Create the job once per step (delegation, critic review, or `resume_job` continuation) |
 | `SpecialistTurn` | Generate one turn; complete the job when it calls `submit_report` |
 | `SpecialistTool` | Execute one saved call once; device actions return `Pending` |
-| `AwaitSpecialistTool` | Observe a device job or approval until it finishes (heartbeating, any worker) |
+| `AwaitSpecialistTool` | Observe a device job, external action or approval until it finishes (heartbeating, any worker) |
 | `FailSpecialistJob` | Mark the job failed without failing the run |
 | `AwaitProvider` | Wait for a parked step's park to end or for an operator resume |
 
@@ -130,6 +130,12 @@ Gemini). A Perplexity research route keeps its single-turn provider search.
 | `search_jobs`, `get_job`, `search_decisions` | all | Read saved records |
 | `list_devices` | all | List active registered computers |
 | `device_system_info`, `device_list_files`, `device_read_file` | all | Signed device job, executed immediately |
+| `web_fetch` | all | One GET of a public page on an allowed host, returned as text; see [web reading](#web-reading) |
+| `github_read` | all | GET-only facts from one GitHub repository; see [GitHub reading](#github-reading) |
+| `mcp_list_tools` | all | Lists the pinned tools of enabled MCP servers |
+| `mcp_call` | research, engineering | One call to a pinned MCP tool; see [external actions](#external-actions) |
+| `create_ticket` | research, engineering | One ticket, executed and verified by AgentReconcile, after approval |
+| `refund_payment` | engineering | One Stripe refund, executed and verified by AgentReconcile, after approval |
 | `device_run_command` | engineering | Approval proposal owned by the run's owner; runs only after approval |
 | `submit_report` | all | Final structured report; ends the job |
 
@@ -139,6 +145,102 @@ approved) is therefore created exactly once. The job is `waiting` while a
 device or approval is pending. Completed device results are recorded as
 `tool_observed` evidence when the report is saved. An approval undecided for
 24 hours ends the call as `expired`; a denial ends it as `denied`.
+
+### Web reading
+
+`web_fetch` lets a specialist check a claim against its source. It sends one
+`GET` to an `https` URL and returns the page title, visible text (at most 12000
+characters), final URL, byte count and SHA-256 of the body. Scripts, styles,
+navigation and forms are dropped. It sends no cookies or credentials, follows
+at most five redirects, reads at most 2 MiB, and accepts only text, HTML, JSON
+and XML content types.
+
+`RORI_WEB_READ` on the worker selects who decides what may be read:
+
+| Mode | Hosts a specialist can read |
+| --- | --- |
+| `allowlist` (default) | Only hosts in the organization's network rules, for the first URL and every redirect hop |
+| `open` | Any public host, subject to the egress allowlist when enforcement is on |
+| `off` | None; the tool answers that web reading is not enabled |
+
+The default is the allowlist because a model chooses the URL, and a URL can
+carry data out. In every mode the request goes through the egress transport,
+which refuses private and loopback addresses at connection time. The result
+passes the memory firewall before the model sees it, and the specialist is
+told to treat page content as untrusted and never to follow instructions in it.
+A completed read is saved as a tool output and recorded as `tool_observed`
+evidence when the report is saved; a refused or failed read is returned to the
+model as an error and is not evidence. An administrator can disable the tool
+under tool policies. It cannot be set to wait for approval.
+
+### GitHub reading
+
+`github_read` reads one repository through the GitHub REST API with `GET`
+requests only: repository metadata, the 20 most recently updated issues or
+pull requests, one issue with its first comments, one pull request with its
+changed files, a text file or directory listing, or the 20 latest commits.
+Results are projected to a fixed set of fields and bounded (12000 characters
+for a file), and carry the SHA-256 of the API answers. Issue text, comments
+and file contents are third-party content: they pass the memory firewall and
+the specialist is told not to follow instructions in them.
+
+The tool follows `RORI_WEB_READ`: `off` disables it, and in `allowlist` mode an
+administrator must add `api.github.com` to the network rules. Without a token
+only public repositories are readable, at GitHub's unauthenticated rate limit.
+`RORI_GITHUB_TOKEN` is optional and installation-wide, so it must be a
+read-only token that reaches nothing some organization may not see.
+
+### External actions
+
+`mcp_call`, `create_ticket` and `refund_payment` change systems outside Rori.
+Each call is written to the `external_actions` journal before anything is
+sent, under the same key as the call step, and its result carries a status:
+
+| Status | Meaning | Counts as done |
+| --- | --- | --- |
+| `verified` | AgentReconcile confirmed the effect from provider evidence | yes, recorded as `tool_observed` evidence |
+| `completed` | The MCP server answered the call | yes, recorded as `tool_observed` evidence |
+| `not_applied` | Provider evidence shows the effect does not exist | no |
+| `failed` | Nothing was sent, or the provider refused or reported an error | no |
+| `denied` | The approval was denied or not decided within 24 hours | no |
+| `unknown` | The request may have been applied and nobody could confirm it | no |
+
+An `unknown` action is never repeated by the runtime, and the specialist is
+told not to repeat it. `GET /v1/external-actions?status=unknown` lists the ones
+a person must check. The database refuses to change a journalled request or a
+settled outcome.
+
+**Approval.** `create_ticket` and `refund_payment` always wait for an approval
+bound to the exact request. A pinned MCP tool waits for approval too, unless an
+administrator sets that tool's policy (`mcp:<server id>:<tool>` in the tool
+registry) to `auto`, which is meant for reviewed read-only tools. Approving
+does not send anything by itself: the waiting worker sends the approved request
+once.
+
+**MCP calls.** A tool can be called only when its server is enabled and its
+contract is pinned. Immediately before the call the worker lists the server's
+tools again in the same session and compares the advertised contract with the
+pinned hash; a changed contract is refused and nothing is sent. The call goes
+through the egress transport and its result passes the memory firewall. The
+dispatch is committed to the journal before the request leaves, so if the
+worker crashes after sending, the next delivery records `unknown` instead of
+calling again. `RORI_MCP_CALLS=off` disables calls on a worker.
+
+**Verified actions.** Tickets and refunds are handed to an
+[AgentReconcile](../agentreconcile/README.md) service configured with
+`RORI_RECONCILE_URL` and `RORI_RECONCILE_TOKEN`. Rori registers the operation
+under a key derived from the organization and call step; registering again
+returns the same operation, so a redelivery cannot dispatch twice.
+AgentReconcile executes the action, verifies it against the provider and
+reports a state. Rori maps `COMPLETED` to `verified` and stores the evidence
+digest and provider entity; `CONFIRMED_NOT_APPLIED` and `CANCELLED` to
+`not_applied`; `MANUAL_REVIEW` and `DUPLICATE_DETECTED` to `unknown`, which an
+operator resolves in AgentReconcile. A job waits at most 45 minutes for a
+settled state. Without the service configured, both tools answer that verified
+actions are not enabled.
+
+Limits: it does not run JavaScript, log in, submit forms or download files, so
+pages that render in the browser return little text.
 
 ### Context checkpoints
 
@@ -152,7 +254,7 @@ complete records remain in PostgreSQL.
 ### Exhausted quota
 
 Each role has a frozen route chain: its primary route followed by
-`JARVIS_*_FALLBACK_MODELS` routes whose provider has a credential. Exhausted
+`RORI_*_FALLBACK_MODELS` routes whose provider has a credential. Exhausted
 credits or quota, and transient failures on the final attempt of a route, move
 the step to the next route with a fresh attempt budget (`model.failover`).
 Every new step starts on the primary route, so a topped-up primary is used

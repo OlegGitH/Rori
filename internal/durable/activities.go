@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"strings"
 	"time"
 
@@ -13,10 +14,13 @@ import (
 	"go.temporal.io/sdk/temporal"
 	"paro/internal/device"
 	"paro/internal/domain"
+	"paro/internal/githubread"
 	"paro/internal/model"
 	"paro/internal/providercontrol"
+	"paro/internal/reconcile"
 	"paro/internal/state"
 	"paro/internal/steward"
+	"paro/internal/webread"
 )
 
 // activityRepository is the typed persistence boundary used by Temporal
@@ -38,6 +42,12 @@ type activityRepository interface {
 	RecordFinding(context.Context, state.FindingInput) (bool, error)
 	ActiveFaults(context.Context) ([]state.Fault, error)
 	AgentDeviceAction(context.Context, string) (state.AgentAction, error)
+	MCPServers(context.Context) ([]state.MCPServer, error)
+	RequestExternalAction(context.Context, string, string, string, state.ExternalActionInput, string, bool) (state.ExternalAction, error)
+	ExternalAction(context.Context, string) (state.ExternalAction, error)
+	BeginExternalDispatch(context.Context, string, string) (bool, error)
+	NoteExternalID(context.Context, string, string) error
+	SettleExternalAction(context.Context, string, string, string, string, string, any) error
 	CancelDeviceJob(context.Context, string) error
 	ExpireAgentApproval(context.Context, string, string) (bool, error)
 	StartRun(context.Context, string) error
@@ -67,6 +77,18 @@ type Activities struct {
 	ProviderControl providercontrol.Control
 	// Steward configures model steward cycles run by this worker.
 	Steward steward.Config
+	// Web reads public pages for the web_fetch specialist tool. Nil leaves the
+	// tool granted but answering that web reading is not enabled.
+	Web *webread.Fetcher
+	// GitHub reads repository facts for github_read. Nil answers that it is
+	// not enabled.
+	GitHub *githubread.Reader
+	// MCP sends pinned MCP tool calls through the organization's egress
+	// rules. Nil leaves mcp_call answering that it is not enabled.
+	MCP *http.Client
+	// Reconcile executes and verifies tickets and refunds. Nil leaves those
+	// tools answering that verified actions are not enabled.
+	Reconcile *reconcile.Client
 }
 
 func terminal(err error) error {

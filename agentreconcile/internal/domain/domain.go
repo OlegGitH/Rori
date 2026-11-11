@@ -73,11 +73,23 @@ func CanTransition(from, to State) bool {
 	return false
 }
 
+// Payload carries the fields of every supported operation type. The refund
+// fields are omitted from JSON when empty, so ticket fingerprints are unchanged.
 type Payload struct {
-	Customer string `json:"customer_reference"`
-	Title    string `json:"title"`
-	Body     string `json:"body"`
+	Customer      string `json:"customer_reference"`
+	Title         string `json:"title"`
+	Body          string `json:"body"`
+	PaymentIntent string `json:"payment_intent,omitempty"`
+	Amount        int64  `json:"amount,omitempty"`
+	Reason        string `json:"reason,omitempty"`
 }
+
+// Operation types. Each provider adapter declares which of them it accepts.
+const (
+	TicketCreate = "ticket.create"
+	RefundCreate = "refund.create"
+)
+
 type Policy struct {
 	MaxAttempts int `json:"max_attempts"`
 	MaxChecks   int `json:"max_checks"`
@@ -95,12 +107,26 @@ type Input struct {
 }
 
 var safeID = regexp.MustCompile(`^[A-Za-z0-9_.:-]{1,128}$`)
+var paymentIntentID = regexp.MustCompile(`^pi_[A-Za-z0-9]{1,120}$`)
+
+// validPayload checks the payload against its operation type. A field that
+// belongs to another type is rejected, never ignored.
+func validPayload(kind string, p Payload) bool {
+	switch kind {
+	case TicketCreate:
+		return p.PaymentIntent == "" && p.Amount == 0 && p.Reason == "" && strings.TrimSpace(p.Title) != "" && len(p.Title) <= 512 && len(p.Body) <= 16000 && strings.TrimSpace(p.Customer) != "" && len(p.Customer) <= 128
+	case RefundCreate:
+		reason := p.Reason == "" || p.Reason == "duplicate" || p.Reason == "fraudulent" || p.Reason == "requested_by_customer"
+		return p.Customer == "" && p.Title == "" && p.Body == "" && paymentIntentID.MatchString(p.PaymentIntent) && p.Amount > 0 && p.Amount <= 99999999 && reason
+	}
+	return false
+}
 
 func Normalize(in Input) (Input, error) {
-	if in.Type != "ticket.create" || !safeID.MatchString(in.WorkflowID) || !safeID.MatchString(in.Key) || !safeID.MatchString(in.Provider) || (in.CorrelationID != "" && !safeID.MatchString(in.CorrelationID)) {
+	if !safeID.MatchString(in.WorkflowID) || !safeID.MatchString(in.Key) || !safeID.MatchString(in.Provider) || (in.CorrelationID != "" && !safeID.MatchString(in.CorrelationID)) {
 		return in, ErrInvalid
 	}
-	if strings.TrimSpace(in.Payload.Title) == "" || len(in.Payload.Title) > 512 || len(in.Payload.Body) > 16000 || strings.TrimSpace(in.Payload.Customer) == "" || len(in.Payload.Customer) > 128 {
+	if !validPayload(in.Type, in.Payload) {
 		return in, ErrInvalid
 	}
 	if in.Policy.MaxAttempts == 0 {

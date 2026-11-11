@@ -29,7 +29,7 @@ has_local_process() {
 	pid=$(cat "$file")
 	case "$pid" in ''|*[!0-9]*) return 1 ;; esac
 	[ "$pid" -gt 1 ] && kill -0 "$pid" 2>/dev/null || return 1
-	[ "$(ps -p "$pid" -o command=)" = "$root/bin/jarvisd $service" ]
+	[ "$(ps -p "$pid" -o command=)" = "$root/bin/rorid $service" ]
 }
 
 has_api() { has_service api || has_local_process api; }

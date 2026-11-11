@@ -13,7 +13,7 @@ import (
 func TestIntegrationProjectSiteAccessIsolationAuditAndRestart(t *testing.T) {
 	admin := integrationStore(t)
 	parsed, _ := url.Parse(os.Getenv("TEST_DATABASE_URL"))
-	parsed.User = url.UserPassword("jarvis", os.Getenv("JARVIS_DB_PASSWORD"))
+	parsed.User = url.UserPassword("jarvis", os.Getenv("RORI_DB_PASSWORD"))
 	app, err := Open(t.Context(), parsed.String())
 	if err != nil {
 		t.Fatal(err)

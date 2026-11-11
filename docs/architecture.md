@@ -150,9 +150,9 @@ workflow IDs, preventing duplicate workflows.
 ## Repository layout
 
 ```text
-cmd/jarvis/                 Terminal API client
-cmd/jarvisd/                API, worker, migration, and health process
-cmd/jarvis-device/          Resident computer agent
+cmd/rori/                 Terminal API client
+cmd/rorid/                API, worker, migration, and health process
+cmd/rori-device/          Resident computer agent
 internal/agents/            Prompts and strict model schemas
 internal/api/               HTTP API and role authorization
 internal/device/            Signed protocol, executor, and resident worker

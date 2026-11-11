@@ -18,10 +18,10 @@ stop_managed() {
   fi
   if ! kill -0 "$pid" 2>/dev/null; then rm "$file"; return 0; fi
   command=$(ps -p "$pid" -o command=)
-  if [[ "$command" != "$root/bin/jarvisd $service" ]]; then
+  if [[ "$command" != "$root/bin/rorid $service" ]]; then
     # Also recognize the previous local launcher, but only in this repository.
     cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
-    if [[ "$command" != "./bin/jarvisd $service" || "$cwd" != "$root" ]]; then
+    if [[ "$command" != "./bin/rorid $service" || "$cwd" != "$root" ]]; then
       echo "Refusing to stop an unrelated process recorded in $file" >&2; return 1
     fi
   fi
@@ -51,7 +51,7 @@ from urllib.parse import urlparse
 url = urlparse(os.environ.get("DATABASE_URL", ""))
 if (url.hostname, url.port, url.path, url.username) != ("127.0.0.1", 55433, "/paro", "jarvis"):
     raise SystemExit("Local development requires DATABASE_URL for the existing Docker database at 127.0.0.1:55433/paro; no temporary database is created.")
-if os.environ.get("JARVIS_ENV") == "production":
+if os.environ.get("RORI_ENV") == "production":
     raise SystemExit("Use the deployment configuration for production, not this local development launcher.")
 PY
 docker info >/dev/null
@@ -60,7 +60,7 @@ docker volume inspect paro_postgres-data >/dev/null || {
   exit 1
 }
 mkdir -p bin .paro/logs
-go build -o bin/jarvisd ./cmd/jarvisd
+go build -o bin/rorid ./cmd/rorid
 docker compose stop api worker console
 # The old static Fly-Brain image cannot enforce project access policies, and
 # starting Radar with --no-build would otherwise serve whatever image was last
@@ -74,14 +74,14 @@ import os, subprocess
 from urllib.parse import quote
 env = os.environ.copy()
 env["DATABASE_URL"] = "postgres://postgres:" + quote(env["POSTGRES_PASSWORD"], safe="") + "@127.0.0.1:55433/paro?sslmode=disable"
-raise SystemExit(subprocess.run(["./bin/jarvisd", "migrate"], env=env).returncode)
+raise SystemExit(subprocess.run(["./bin/rorid", "migrate"], env=env).returncode)
 PY
-export JARVIS_LISTEN=127.0.0.1:8080
-export JARVIS_INSTALLER_DIR="$root/bin/device"
+export RORI_LISTEN=127.0.0.1:8080
+export RORI_INSTALLER_DIR="$root/bin/device"
 python3 - <<'PYLAUNCH'
 import subprocess
 from pathlib import Path
-binary = str(Path("bin/jarvisd").resolve())
+binary = str(Path("bin/rorid").resolve())
 for service in ("api", "worker"):
     path = Path(".paro/logs") / (service + ".log")
     with path.open("ab", buffering=0) as log:

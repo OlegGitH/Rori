@@ -12,13 +12,13 @@ import (
 )
 
 func TestCLIHelpAndValidation(t *testing.T) {
-	t.Setenv("JARVIS_API_TOKEN", "")
+	t.Setenv("RORI_API_TOKEN", "")
 	for _, tc := range []struct {
 		args []string
 		want string
 	}{
 		{[]string{"-help"}, ""},
-		{[]string{"-prompt", "hi"}, "JARVIS_API_TOKEN is required"},
+		{[]string{"-prompt", "hi"}, "RORI_API_TOKEN is required"},
 		{[]string{"-timeout", "0"}, "timeout must be positive"},
 		{[]string{"unexpected"}, "unexpected arguments"},
 	} {
@@ -38,7 +38,7 @@ func TestCLIHelpAndValidation(t *testing.T) {
 }
 
 func TestLocalChatCommands(t *testing.T) {
-	t.Setenv("JARVIS_API_TOKEN", "test-token")
+	t.Setenv("RORI_API_TOKEN", "test-token")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/v1/jobs" {
 			_, _ = w.Write([]byte(`[]`))
@@ -62,7 +62,7 @@ func TestLocalChatCommands(t *testing.T) {
 }
 
 func TestRecordCommandsUseTypedHTTPContracts(t *testing.T) {
-	t.Setenv("JARVIS_API_TOKEN", "test-token")
+	t.Setenv("RORI_API_TOKEN", "test-token")
 	type request struct{ method, path string }
 	requests := make([]request, 0, 6)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

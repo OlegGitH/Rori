@@ -90,10 +90,10 @@ export function mapSnapshot(input: {
     timestamp: decision.accepted_at ?? decision.created_at,
   }));
   const approvals = input.approvals.filter((approval) => approval.status === "pending").map((approval) => ({
-		id: approval.ref || approval.id, recordId: approval.id, agent: approval.requested_by, mission: "Device control",
+		id: approval.ref || approval.id, recordId: approval.id, agent: approval.requested_by, mission: approval.resource_type === "external_action" ? "External action" : "Device control",
 		action: approval.action, reason: approval.justification, target: `${approval.resource_type}:${approval.resource_id}`,
-		risk: approval.risk_score, blastRadius: approval.blast_radius, sensitivity: "Local workspace",
-		impact: "Starts a durable device job after approval", reversible: false, confidence: null, evidence: 1,
+		risk: approval.risk_score, blastRadius: approval.blast_radius, sensitivity: approval.resource_type === "external_action" ? "Outside system" : "Local workspace",
+		impact: approval.resource_type === "external_action" ? "Sends this exact request to the outside system once after approval" : "Starts a durable device job after approval", reversible: false, confidence: null, evidence: 1,
 		status: "pending" as const, policy: approval.policy, proposalHash: approval.proposal_hash,
 		projectId: typeof approval.proposal.project_id === "string" ? approval.proposal.project_id : undefined,
     proposal: approval.proposal,

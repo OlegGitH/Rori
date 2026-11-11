@@ -21,15 +21,15 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def request(path, method="GET", payload=None):
-    base = os.environ.get("JARVIS_API_URL", "http://127.0.0.1:8080").rstrip("/")
+    base = os.environ.get("RORI_API_URL", "http://127.0.0.1:8080").rstrip("/")
     url = urlsplit(base)
     if url.username or url.password or url.query or url.fragment or url.path not in ("", "/"):
         raise ValueError("Use the API origin URL without credentials, query or path")
     if url.scheme != "https" and not (url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1", "::1")):
         raise ValueError("Remote API connections require HTTPS")
-    token = os.environ.get("JARVIS_ALIEN_TOKEN", "")
+    token = os.environ.get("RORI_ALIEN_TOKEN", "")
     if not token.startswith("jv_alien_"):
-        raise ValueError("Set JARVIS_ALIEN_TOKEN to your scoped guest token")
+        raise ValueError("Set RORI_ALIEN_TOKEN to your scoped guest token")
     req = Request(base + "/v1/alien" + path, data=None if payload is None else json.dumps(payload, allow_nan=False).encode(), method=method,
                   headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
     try:
@@ -48,7 +48,7 @@ def request(path, method="GET", payload=None):
 def claim_path(task):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", task):
         raise ValueError("Invalid task ID")
-    root = Path(os.environ.get("JARVIS_ALIEN_STATE_DIR", str(Path.home() / ".jarvis" / "alien")))
+    root = Path(os.environ.get("RORI_ALIEN_STATE_DIR", str(Path.home() / ".jarvis" / "alien")))
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     return root / (task + ".json")
 

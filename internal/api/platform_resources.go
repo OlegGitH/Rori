@@ -70,6 +70,15 @@ func (s *Server) tools(w http.ResponseWriter, r *http.Request) {
 		registry.Tools = append(registry.Tools, view)
 	}
 	registry.MCP, err = s.Store.MCPServers(ctx)
+	// A pinned MCP tool is its own policy subject and waits for approval
+	// until an administrator sets it to auto.
+	for _, definition := range durable.MCPToolDefinitions(registry.MCP) {
+		view := toolView{ToolDefinition: definition, Mode: "approval", Granted: definition.Roles}
+		if policy, ok := policies[definition.Name]; ok {
+			view.Mode, view.Note, view.UpdatedBy = policy.Mode, policy.Note, policy.UpdatedBy
+		}
+		registry.Tools = append(registry.Tools, view)
+	}
 	s.respond(w, r, registry, err, http.StatusOK)
 }
 
@@ -94,12 +103,39 @@ func (s *Server) setToolPolicy(w http.ResponseWriter, r *http.Request) {
 			definition = &tool
 		}
 	}
+	if definition == nil && strings.HasPrefix(name, "mcp:") {
+		servers, err := s.Store.MCPServers(r.Context())
+		if err != nil {
+			s.respond(w, r, nil, err, 0)
+			return
+		}
+		for _, tool := range durable.MCPToolDefinitions(servers) {
+			if tool.Name == name {
+				definition = &tool
+			}
+		}
+	}
 	if definition == nil || !definition.Lockable {
 		s.respond(w, r, nil, state.ErrNotFound, 0)
 		return
 	}
 	policy, err := s.Store.SetToolPolicy(r.Context(), name, in.Mode, in.Note, definition.Approvable)
 	s.respond(w, r, policy, err, http.StatusOK)
+}
+
+// externalActions lists the journal of effects specialists requested on
+// outside systems, newest first. ?status=unknown shows the ones whose
+// outcome a person must check.
+func (s *Server) externalActions(w http.ResponseWriter, r *http.Request) {
+	status := r.URL.Query().Get("status")
+	switch status {
+	case "", "requested", "dispatching", "completed", "verified", "not_applied", "unknown", "failed", "denied":
+	default:
+		s.respond(w, r, nil, state.ErrInvalid, 0)
+		return
+	}
+	actions, err := s.Store.ExternalActions(r.Context(), status, 100)
+	s.respond(w, r, map[string]any{"actions": actions}, err, http.StatusOK)
 }
 
 func (s *Server) mcpServers(w http.ResponseWriter, r *http.Request) {

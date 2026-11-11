@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 export { sameOrigin } from "./origin";
 export const STUDIO_COOKIE = "mobile_studio_access";
-export function apiOrigin() { return process.env.JARVIS_API_URL ?? "http://127.0.0.1:8080"; }
+export function apiOrigin() { return process.env.RORI_API_URL ?? "http://127.0.0.1:8080"; }
 export function projectID() {
   const id = process.env.STUDIO_PROJECT_ID;
   if (!id || !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) throw new Error("Configure STUDIO_PROJECT_ID using the saved Rori project ID.");

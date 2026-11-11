@@ -4,10 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
 // sign-in. These checks run against the deployed app and only read: write,
 // conflict, retry, migration and viewer behaviour are covered against a mock
 // API in web/fly-brain/browser.test.mjs, so owner data is never changed here.
-const token = process.env.JARVIS_E2E_TOKEN;
+const token = process.env.RORI_E2E_TOKEN;
 
 async function signIn(page: Page) {
-  if (!token) throw new Error("JARVIS_E2E_TOKEN is required");
+  if (!token) throw new Error("RORI_E2E_TOKEN is required");
   await page.goto("/");
   if (await page.getByRole("heading", { name: "Sign in to the idea map" }).isVisible().catch(() => false)) {
     await page.getByLabel("Personal access token").fill(token);

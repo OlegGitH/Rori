@@ -27,7 +27,7 @@ func New(base, token string) (*Client, error) {
 		return nil, errors.New("server must be an HTTP(S) URL without credentials")
 	}
 	if strings.TrimSpace(token) == "" {
-		return nil, errors.New("JARVIS_API_TOKEN is required")
+		return nil, errors.New("RORI_API_TOKEN is required")
 	}
 	return &Client{BaseURL: strings.TrimRight(base, "/"), Token: token, HTTP: &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}, PollInterval: time.Second}, nil
 }

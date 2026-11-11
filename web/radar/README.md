@@ -24,11 +24,11 @@ organization-scoped records from the JARVIS Go API. See
 Start the existing persistent backend first. From this directory:
 
 ```sh
-JARVIS_API_URL=http://127.0.0.1:8080 npm run dev
+RORI_API_URL=http://127.0.0.1:8080 npm run dev
 ```
 
 For a local deployment using a deliberately short bootstrap token, pass the same
-`JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN` setting to this preview as to the backend.
+`RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN` setting to this preview as to the backend.
 Never enable bootstrap credentials in production. Normal browser credentials
 remain HTTP-only cookies.
 
@@ -38,7 +38,7 @@ npm run test:unit
 npm run lint
 ```
 
-From `web`, with an authorized local test token in `JARVIS_E2E_TOKEN`:
+From `web`, with an authorized local test token in `RORI_E2E_TOKEN`:
 
 ```sh
 node_modules/.bin/playwright test --config playwright.radar.config.ts

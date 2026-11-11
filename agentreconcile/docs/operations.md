@@ -21,6 +21,7 @@ the binary's embedded migration version.
 | `AR_CREDENTIALS_JSON` | serve; worker when metrics are enabled | — | scoped credential hashes, see [api.md](api.md) |
 | `AR_TICKET_URL`, `AR_TICKET_TOKEN` | serve, worker | — | enables the lab providers `native`, `plain`, `opaque` |
 | `AR_GITHUB_REPO`, `AR_GITHUB_TOKEN`, `AR_GITHUB_API` | serve, worker | API `https://api.github.com` | enables `github` |
+| `AR_STRIPE_KEY`, `AR_STRIPE_API` | serve, worker | API `https://api.stripe.com` | enables `stripe`; use a restricted key with refund read and write only |
 | `AR_PROVIDER_TIMEOUT` | worker | `3s` | 100ms–2m; at most half the lease |
 | `AR_WORKER_LEASE` | worker | `15s` | 1s–10m |
 | `AR_WORKER_BACKOFF` | worker | `1s` | base for exponential backoff with jitter (capped at 1m) |

@@ -79,7 +79,7 @@ From the repository root:
 
 ```sh
 # Run with the deployment administrator DSN; schemas never change during requests.
-./bin/jarvisd migrate
+./bin/rorid migrate
 # Start the existing Rori API/worker and persistent dependencies.
 python3 scripts/provision-scientist-lab.py
 cd web/scientist-lab
@@ -121,7 +121,7 @@ Inspect the run's saved trials. The volatile after-commit condition can repeat t
 
 Measured runs and trials are immutable. Repeated submission with the same key returns saved results. An API crash before commit may repeat this finite local experiment; there is no business-side effect to duplicate. A failed measurement commits no successful result. Measurements do not prove that production agents, Temporal, databases or machines recover from outages. Four selected toy cases do not establish scientific confidence or generalization.
 
-Operators install the companion executable beside `jarvisd`:
+Operators install the companion executable beside `rorid`:
 
 ```sh
 go build -o bin/science-runner ./cmd/science-runner

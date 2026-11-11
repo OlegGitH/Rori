@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { BackendApproval, BackendArtifact, BackendDecision, BackendDevice, BackendDeviceJob, BackendDeviceReceipt, BackendEvidence, BackendEvent, BackendJob, BackendObjective, BackendProject, BackendResult, BackendRun, BackendSession } from "@/services/backend-types";
 import { mapSnapshot } from "@/services/control-plane-mapper";
 import type { TrustScore } from "@/types/control-plane";
-import { JarvisAPIError, jarvisAPI } from "@/services/server-api";
+import { RoriAPIError, roriAPI } from "@/services/server-api";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ interface SnapshotResponse {
 
 export async function GET() {
   try {
-		const data = await jarvisAPI<SnapshotResponse>("/v1/control-plane/snapshot");
+		const data = await roriAPI<SnapshotResponse>("/v1/control-plane/snapshot");
 		const { projects, objectives, runs, jobs, decisions, approvals, sessions, results, evidence, artifacts, devices, events } = data;
 		const deviceJobs = data.device_jobs;
 		const deviceReceipts = data.device_receipts;
@@ -32,6 +32,6 @@ export async function GET() {
 		return NextResponse.json(snapshot, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Rori backend unavailable";
-    return NextResponse.json({ error: message }, { status: error instanceof JarvisAPIError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: message }, { status: error instanceof RoriAPIError ? error.status : 503, headers: { "Cache-Control": "no-store" } });
   }
 }

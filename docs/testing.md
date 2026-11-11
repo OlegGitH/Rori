@@ -19,7 +19,7 @@ approval requirement.
 The server lifecycle suite covers every startup mode, invalid configuration,
 constructor and dependency failures, readiness transitions, pre-start
 cancellation, graceful API/worker shutdown, and shutdown timeouts. The
-integration runner also executes the `jarvisd` migration lifecycle against the
+integration runner also executes the `rorid` migration lifecycle against the
 real disposable PostgreSQL database before repository and API contracts run.
 
 Temporal compatibility is checked two ways. Workflow tests exercise V1 and V2
@@ -50,12 +50,12 @@ the work dialog, accessible provisioning and board controls, and 390-pixel
 mobile containment for the dialog, device page, and project status board.
 
 The 2026-10-01 integration-enabled coverage run records 68.5% for
-`cmd/jarvisd`, 77.5% for `internal/durable`, and 55.9% overall Go statements.
+`cmd/rorid`, 77.5% for `internal/durable`, and 55.9% overall Go statements.
 The first two Phase 1 package gates pass; the overall 65% gate remains open for
 the later quality-gate step.
 
 The 2026-10-23 complete PostgreSQL-backed profile records **67.98% overall**,
-**61.30% for `cmd/jarvisd`**, and **73.95% for `internal/durable`**. All Go
+**61.30% for `cmd/rorid`**, and **73.95% for `internal/durable`**. All Go
 coverage gates pass. The runner isolates each package in a disposable
 `rori_restore_coverage_*` database, allowing the recovery inspector to enforce
 its target-name guard. It instruments cross-package calls and merges coverage
@@ -91,12 +91,12 @@ cd web && npx playwright install chromium && cd .. # first run only
 make e2e
 ```
 
-The E2E runner uses `JARVIS_API_TOKEN` from `.env` by default. Override the console URL or token when needed:
+The E2E runner uses `RORI_API_TOKEN` from `.env` by default. Override the console URL or token when needed:
 
 ```sh
-JARVIS_E2E_BASE_URL=https://jarvis.example \
+RORI_E2E_BASE_URL=https://jarvis.example \
 RADAR_E2E_BASE_URL=https://radar.example \
-JARVIS_E2E_TOKEN='personal-access-token' \
+RORI_E2E_TOKEN='personal-access-token' \
 make e2e
 ```
 
@@ -113,7 +113,7 @@ The integration runner creates an isolated Compose project named `paro-integrati
 Port and project overrides are available for concurrent test runs:
 
 ```sh
-JARVIS_TEST_PROJECT=paro-integration-2 \
+RORI_TEST_PROJECT=paro-integration-2 \
 TEST_POSTGRES_PORT=25432 \
 TEST_TEMPORAL_PORT=27233 \
 TEST_API_PORT=28080 \
@@ -148,4 +148,4 @@ make coverage
 
 The Go coverage runner starts a disposable PostgreSQL container on an automatically selected loopback port. This ensures repository and API integration tests contribute to the measured production coverage. It removes the container and its data when the run finishes, writes `coverage.out`, and enforces a 40% statement-coverage floor. Docker must be running.
 
-Vitest writes its report to `web/coverage/`. Coverage is used to find untested security and recovery branches; a passing percentage is not treated as a substitute for the restart, authority, and browser assertions above. The Phase 1 server-startup gate is at least 60% statement coverage for `cmd/jarvisd`; the lifecycle extraction reached 67.0% in its focused unit run.
+Vitest writes its report to `web/coverage/`. Coverage is used to find untested security and recovery branches; a passing percentage is not treated as a substitute for the restart, authority, and browser assertions above. The Phase 1 server-startup gate is at least 60% statement coverage for `cmd/rorid`; the lifecycle extraction reached 67.0% in its focused unit run.

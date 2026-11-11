@@ -24,6 +24,6 @@ regexTarget = "secret"
 regexes = [
   '''^sk-integration-secret-1234$''',
   '''^sk-rotated-integration-9876$''',
-  '''^(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY|JARVIS_ALIEN_TOKEN|CLAUDE_CODE_OAUTH_TOKEN|CODEX_ACCESS_TOKEN)=secret$''',
+  '''^(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY|RORI_ALIEN_TOKEN|CLAUDE_CODE_OAUTH_TOKEN|CODEX_ACCESS_TOKEN)=secret$''',
   '''^Temporal/application$''',
 ]

@@ -4,7 +4,7 @@ import { chromium } from '../web/node_modules/playwright/index.mjs';
 // Authenticated read-only local acceptance. No model/refresh/trading/publication buttons.
 const output = process.env.RORI_PORTFOLIO_REPORT_DIR ?? 'artifacts/project-completion-20261021';
 await mkdir(output, { recursive: true });
-const token = process.env.RORI_TEST_TOKEN ?? (await readFile('.env', 'utf8')).split('\n').find(line => line.startsWith('JARVIS_API_TOKEN='))?.slice('JARVIS_API_TOKEN='.length).trim().replace(/^['"]|['"]$/g, '');
+const token = process.env.RORI_TEST_TOKEN ?? (await readFile('.env', 'utf8')).split('\n').find(line => line.startsWith('RORI_API_TOKEN='))?.slice('RORI_API_TOKEN='.length).trim().replace(/^['"]|['"]$/g, '');
 if (!token) throw Error('Configure the local test identity; never print its token.');
 const applications = [
   { name: 'Rori', port: 3000, login: '/api/auth/login', path: '/dashboard', ready: '[data-testid="usage-widget-content"]' },

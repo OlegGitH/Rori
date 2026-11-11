@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => {
   return { api: vi.fn(), APIError };
 });
 vi.mock("server-only", () => ({}));
-vi.mock("@/services/server-api", () => ({ jarvisAPI: mocks.api, JarvisAPIError: mocks.APIError }));
+vi.mock("@/services/server-api", () => ({ roriAPI: mocks.api, RoriAPIError: mocks.APIError }));
 
 import { GET } from "@/app/api/auth/me/route";
 import { loadSignedInRole } from "@/features/platform/shared";

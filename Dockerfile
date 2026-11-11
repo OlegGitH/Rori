@@ -8,16 +8,16 @@ COPY . .
 FROM source AS build
 RUN --mount=type=cache,target=/root/.cache/go-build \
     mkdir -p /out/installers && \
-    CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/jarvisd ./cmd/jarvisd && \
+    CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/rorid ./cmd/rorid && \
     CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/science-runner ./cmd/science-runner && \
     CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/restorecheck ./cmd/restorecheck && \
-    CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/jarvis-device ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-linux-amd64 ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-linux-arm64 ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-darwin-amd64 ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-darwin-arm64 ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-windows-amd64.exe ./cmd/jarvis-device && \
-    CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/jarvis-device-windows-arm64.exe ./cmd/jarvis-device
+    CGO_ENABLED=0 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/rori-device ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-linux-amd64 ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-linux-arm64 ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-darwin-amd64 ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-darwin-arm64 ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-windows-amd64.exe ./cmd/rori-device && \
+    CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -p=${GO_BUILD_PARALLELISM} -trimpath -o /out/installers/rori-device-windows-arm64.exe ./cmd/rori-device
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab AS runtime-base
 
 # Mock provider is available only through the explicit integration-test target.
@@ -29,9 +29,9 @@ ENTRYPOINT ["/app/mockopenai"]
 
 # Last/default target is the production runtime and has no mock executable.
 FROM runtime-base AS production
-COPY --from=build /out/jarvisd /app/jarvisd
+COPY --from=build /out/rorid /app/rorid
 COPY --from=build /out/science-runner /app/science-runner
 COPY --from=build /out/restorecheck /app/restorecheck
-COPY --from=build /out/jarvis-device /app/jarvis-device
+COPY --from=build /out/rori-device /app/rori-device
 COPY --from=build /out/installers /app/installers
-ENTRYPOINT ["/app/jarvisd"]
+ENTRYPOINT ["/app/rorid"]

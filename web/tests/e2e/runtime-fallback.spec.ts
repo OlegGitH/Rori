@@ -3,7 +3,7 @@ import type {RuntimeFallback,SessionWorker} from "@/types/session-workers";
 test.use({serviceWorkers:"block"});
 test.beforeEach(async({page})=>{
  test.setTimeout(120000);await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const r=await page.request.post("/api/auth/login",{headers:{Origin:process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}});expect(r.ok()).toBeTruthy();
+ const r=await page.request.post("/api/auth/login",{headers:{Origin:process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.RORI_E2E_TOKEN??"1234"}});expect(r.ok()).toBeTruthy();
 });
 test("administrator configures a bounded standby and can disable it",async({page})=>{
  const source:SessionWorker={id:"primary",agent_id:"a",name:"Codex primary fixture",runtime:"codex",version:"fixture",model:"pinned-codex",host_ref:"host",project_id:"project",account_ref:"openai-account",workspace_ref:"workspace",requested_mode:"read-only",allowed_mode:"read-only",hours:1,max_tasks:3,max_chunks:3,chunk_minutes:15,tasks_started:1,desired_state:"running",observed_state:"waiting_quota",waiting_reason:"quota",policy_version:1,retry_version:0,last_seen:new Date().toISOString(),started_at:null,deadline_at:null,current_task_id:null,current_attempt_id:null,quota_until:null,quota_blocked:true};

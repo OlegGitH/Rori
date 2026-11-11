@@ -110,12 +110,27 @@ follows from that declaration.
 | `plain` (lab) | no | yes | yes, via the provider's request ledger | lost responses are resolved by lookup |
 | `opaque` (lab) | no | no | no | ambiguity can only end in `MANUAL_REVIEW` |
 | `github` | no | yes (issue listing) | no | real connector; tested against a fake GitHub API only, see below |
+| `stripe` | yes (`Idempotency-Key`) | yes (refund listing) | no | real connector for `refund.create`; tested against a fake Stripe API only |
 
 The lab providers live in the synthetic ticket service (`agentreconcile
 mock-ticket`), which supports controlled faults: lost responses, commit-then-error,
 pre-commit rejection, `503`, `429` with `Retry-After`, delayed write visibility,
 pre-existing duplicates, and stale, contradictory or unavailable verification.
 See [docs/connectors.md](docs/connectors.md).
+
+The two real connectors show both recovery paths. GitHub cannot deduplicate, so
+a lost response is resolved only by finding the issue, or by a human. Stripe
+deduplicates by idempotency key, so a lost refund response is retried under the
+same key and the customer is refunded once:
+
+```sh
+curl -s -X POST http://127.0.0.1:8091/v1/operations \
+  -H "Authorization: Bearer $AR_API_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"workflow_id":"support-agent","idempotency_key":"run-42-refund","provider":"stripe",
+       "operation_type":"refund.create",
+       "payload":{"payment_intent":"pi_3Example","amount":2500,"reason":"requested_by_customer"},
+       "verification_policy":{}}'
+```
 
 ## Testing
 
@@ -148,7 +163,12 @@ designed behaviour, not production reliability.
 - [Security model](docs/security.md)
 - [Operations](docs/operations.md) — configuration, metrics, manual review
 - [Architecture decision records](docs/adr/)
-- [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [License recommendation](docs/license.md)
+- [How it compares](docs/comparison.md) — workflow engines, idempotency keys, agent frameworks
+- [Roadmap](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE) and the [reasoning](docs/license.md).
 
 ## Status
 

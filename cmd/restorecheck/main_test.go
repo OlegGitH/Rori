@@ -7,7 +7,7 @@ import (
 )
 
 func TestRecoveryModesFailBeforeImplicitDatabaseAccess(t *testing.T) {
-	t.Setenv("JARVIS_ENV", "development")
+	t.Setenv("RORI_ENV", "development")
 	t.Setenv("CLOUD_RUN_JOB", "")
 	for _, test := range []struct{ mode, url, instance, target, want string }{
 		{"migrate", "", "", "", "snapshot|verify"},
@@ -32,11 +32,11 @@ func TestManagedRecoveryRequiresVerifiedTransport(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://host/db?sslmode=disable")
 	t.Setenv("RESTORE_SOURCE_INSTANCE", "source")
 	t.Setenv("CLOUD_RUN_JOB", "recovery")
-	t.Setenv("JARVIS_ENV", "")
-	if err := run(context.Background(), "snapshot"); err == nil || !strings.Contains(err.Error(), "JARVIS_ENV=production") {
+	t.Setenv("RORI_ENV", "")
+	if err := run(context.Background(), "snapshot"); err == nil || !strings.Contains(err.Error(), "RORI_ENV=production") {
 		t.Fatal("managed recovery defaulted to development", err)
 	}
-	t.Setenv("JARVIS_ENV", "production")
+	t.Setenv("RORI_ENV", "production")
 	if err := run(context.Background(), "snapshot"); err == nil || !strings.Contains(err.Error(), "verify-full") {
 		t.Fatal("managed recovery accepted unverified connection", err)
 	}

@@ -69,15 +69,19 @@ guarantees and the assumptions below are true.
 ## Laboratory evidence versus production evidence
 
 Every test result in this repository comes from synthetic providers: the
-ticket lab and a fake GitHub API. They demonstrate that the decision logic and
+ticket lab, a fake GitHub API and a fake Stripe API. They demonstrate that the decision logic and
 the persistence protocol behave as designed under injected faults. They are
 **not** measurements of production reliability, and the GitHub connector has
-**not** been run against the real GitHub API (see
-[test-report.md](test-report.md)).
+**not** been run against the real GitHub API, nor the Stripe connector against
+the Stripe sandbox (see [test-report.md](test-report.md)).
 
 ## Known limitations of v0.2
 
-- Only one operation type, `ticket.create`, with a fixed payload shape.
+- Two operation types, `ticket.create` and `refund.create`, each with a fixed
+  payload shape. Adapter-defined payload schemas are on the roadmap.
+- The Stripe connector relies on Stripe keeping idempotency keys for at least
+  24 hours. It sends nothing for an operation older than 23 hours, and
+  deadlines are capped at 24 hours.
 - Provider adapters are compiled in; there is no plugin interface.
 - The approval workflow is API/CLI only (no inbox UI), and approvals are
   authorized by credential scope, not by individual user identity.

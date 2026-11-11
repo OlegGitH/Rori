@@ -6,7 +6,7 @@ import type { AlienProjectBundle, AlienProjectContent } from "../../src/types/al
 const json = (value: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(value) });
 async function setup(page: Page, role = "admin") {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
-  await page.goto("/login"); await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.goto("/login"); await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click(); await expect(page).toHaveURL(/\/dashboard$/);
   const snapshot = emptyControlPlaneSnapshot(); snapshot.backendStatus = "healthy"; snapshot.records.projects = [radarProject];
   await page.route("**/api/control-plane/snapshot", (route) => route.fulfill(json(snapshot)));

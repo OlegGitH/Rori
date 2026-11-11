@@ -10,7 +10,7 @@ except FileExistsError:
     print('.env already exists; left unchanged.')
 else:
     with os.fdopen(fd, 'w') as config:
-        for name in ('POSTGRES_PASSWORD', 'JARVIS_DB_PASSWORD', 'JARVIS_API_TOKEN'):
+        for name in ('POSTGRES_PASSWORD', 'RORI_DB_PASSWORD', 'RORI_API_TOKEN'):
             config.write(f'{name}={secrets.token_hex(32)}\n')
         config.write('OPENAI_MODEL=gpt-4.1\nOPENAI_API_KEY=\n')
     print('Created .env with local credentials.')

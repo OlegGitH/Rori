@@ -5,7 +5,7 @@ vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 vi.mock("@workos-inc/authkit-nextjs", () => ({ withAuth: vi.fn() }));
 
 import { forwardDeviceRequest } from "@/services/device-gateway";
-import { JarvisAPIError, jarvisAPIWithToken } from "@/services/server-api";
+import { RoriAPIError, roriAPIWithToken } from "@/services/server-api";
 
 describe("server-side API boundaries", () => {
   afterEach(() => {
@@ -16,32 +16,32 @@ describe("server-side API boundaries", () => {
   it("requires a token before contacting the Go API", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await expect(jarvisAPIWithToken("", "/v1/runs")).rejects.toMatchObject({ status: 401 });
+    await expect(roriAPIWithToken("", "/v1/runs")).rejects.toMatchObject({ status: 401 });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("adds bearer authentication and handles JSON and empty responses", async () => {
-    vi.stubEnv("JARVIS_API_URL", "https://jarvis.test/");
+    vi.stubEnv("RORI_API_URL", "https://jarvis.test/");
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: "run-1" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchMock);
-    await expect(jarvisAPIWithToken<{ id: string }>("personal-token", "/v1/runs/run-1")).resolves.toEqual({ id: "run-1" });
-    await expect(jarvisAPIWithToken<void>("personal-token", "/v1/token", { method: "DELETE" })).resolves.toBeUndefined();
+    await expect(roriAPIWithToken<{ id: string }>("personal-token", "/v1/runs/run-1")).resolves.toEqual({ id: "run-1" });
+    await expect(roriAPIWithToken<void>("personal-token", "/v1/token", { method: "DELETE" })).resolves.toBeUndefined();
     expect(fetchMock.mock.calls[0][0]).toBe("https://jarvis.test/v1/runs/run-1");
     expect(fetchMock.mock.calls[0][1]).toEqual(expect.objectContaining({ cache: "no-store", headers: expect.objectContaining({ Authorization: "Bearer personal-token" }) }));
   });
 
   it("returns a typed, bounded upstream error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("sensitive".repeat(100), { status: 503 })));
-    const promise = jarvisAPIWithToken("token", "/v1/runs");
-    await expect(promise).rejects.toBeInstanceOf(JarvisAPIError);
+    const promise = roriAPIWithToken("token", "/v1/runs");
+    await expect(promise).rejects.toBeInstanceOf(RoriAPIError);
     await expect(promise).rejects.toMatchObject({ status: 503 });
-    await promise.catch((error: JarvisAPIError) => expect(error.message.length).toBeLessThan(340));
+    await promise.catch((error: RoriAPIError) => expect(error.message.length).toBeLessThan(340));
   });
 
   it("forwards only signed device headers and selected response metadata", async () => {
-    vi.stubEnv("JARVIS_API_URL", "https://jarvis.internal/");
+    vi.stubEnv("RORI_API_URL", "https://jarvis.internal/");
     const fetchMock = vi.fn().mockResolvedValue(new Response("binary", {
       status: 202,
       headers: { "Content-Type": "application/octet-stream", "Content-Disposition": "attachment", "X-Internal-Secret": "hidden" },

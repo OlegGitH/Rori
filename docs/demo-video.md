@@ -27,14 +27,14 @@ Record against a running Rori console:
 
 ```sh
 NODE_PATH="$PWD/.paro/demo-tools/node_modules" \
-JARVIS_DEMO_TOKEN='<personal access token>' \
+RORI_DEMO_TOKEN='<personal access token>' \
 node scripts/record-demo.cjs
 ./scripts/render-demo-audio.sh
 ```
 
 The renderer uses `en-US-GuyNeural` at `+28%`, which fits the narration inside
 the 74-second recording. Select a different neural voice or rate with
-`JARVIS_DEMO_VOICE` and `JARVIS_DEMO_VOICE_RATE`.
+`RORI_DEMO_VOICE` and `RORI_DEMO_VOICE_RATE`.
 
 Outputs:
 

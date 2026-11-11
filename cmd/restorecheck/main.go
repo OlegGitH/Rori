@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"paro/internal/databaseconfig"
+	"paro/internal/envcompat"
 	"paro/internal/recovery"
 )
 
@@ -22,10 +23,10 @@ func run(ctx context.Context, mode string) error {
 	if os.Getenv("DATABASE_URL") == "" {
 		return errors.New("DATABASE_URL is required; recovery never uses libpq defaults")
 	}
-	if os.Getenv("CLOUD_RUN_JOB") != "" && os.Getenv("JARVIS_ENV") != "production" {
-		return errors.New("managed recovery requires explicit JARVIS_ENV=production")
+	if os.Getenv("CLOUD_RUN_JOB") != "" && os.Getenv("RORI_ENV") != "production" {
+		return errors.New("managed recovery requires explicit RORI_ENV=production")
 	}
-	if os.Getenv("JARVIS_ENV") == "production" {
+	if os.Getenv("RORI_ENV") == "production" {
 		if err := databaseconfig.RequireVerifiedTLS(os.Getenv("DATABASE_URL")); err != nil {
 			return err
 		}
@@ -84,6 +85,7 @@ func run(ctx context.Context, mode string) error {
 }
 
 func main() {
+	envcompat.Apply()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	mode := ""

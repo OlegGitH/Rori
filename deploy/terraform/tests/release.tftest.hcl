@@ -40,7 +40,7 @@ run "private_core_background_and_secrets" {
     error_message = "Migration must use its dedicated pinned credential version."
   }
   assert {
-    condition     = local.service_env.api.WORKOS_JWKS_URL == "https://api.workos.com/sso/jwks/client_fixture" && local.service_env.console.JARVIS_ENV == "production" && local.service_env.api.JARVIS_LISTEN == "0.0.0.0:8080"
+    condition     = local.service_env.api.WORKOS_JWKS_URL == "https://api.workos.com/sso/jwks/client_fixture" && local.service_env.console.RORI_ENV == "production" && local.service_env.api.RORI_LISTEN == "0.0.0.0:8080"
     error_message = "Production signing keys, auth mode and reachable listener must be explicit."
   }
 }

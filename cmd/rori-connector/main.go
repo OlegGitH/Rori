@@ -8,12 +8,14 @@ import (
 	"os"
 	"os/signal"
 	"paro/internal/connector"
+	"paro/internal/envcompat"
 	"path/filepath"
 	"strings"
 	"syscall"
 )
 
 func main() {
+	envcompat.Apply()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Args[1:]); err != nil {

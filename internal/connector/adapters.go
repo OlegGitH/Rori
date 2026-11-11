@@ -172,7 +172,7 @@ func BuildCommand(c Config, w rp.Worker, m *rp.Manifest, prompt string) (Command
 			spec.Args = append(spec.Args, "--resume", resume)
 		}
 	case "gemini":
-		settings := map[string]any{"security": map[string]any{"auth": map[string]string{"enforcedType": "oauth-personal"}}, "advanced": map[string]any{"ignoreLocalEnv": true, "excludedEnvVars": []string{"GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI", "JARVIS_ALIEN_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"}}, "mcpServers": map[string]any{}, "mcp": map[string]any{"allowed": []string{}}, "hooksConfig": map[string]any{"enabled": false}}
+		settings := map[string]any{"security": map[string]any{"auth": map[string]string{"enforcedType": "oauth-personal"}}, "advanced": map[string]any{"ignoreLocalEnv": true, "excludedEnvVars": []string{"GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_GENAI_USE_VERTEXAI", "RORI_ALIEN_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"}}, "mcpServers": map[string]any{}, "mcp": map[string]any{"allowed": []string{}}, "hooksConfig": map[string]any{"enabled": false}}
 		tools := []string{"read_file", "list_directory", "glob", "grep_search"}
 		approval := "plan"
 		if mode == "workspace-write" {

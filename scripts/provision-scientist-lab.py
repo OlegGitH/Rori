@@ -8,8 +8,8 @@ from importlib.util import spec_from_file_location, module_from_spec
 ROOT=Path(__file__).resolve().parents[1]
 spec=spec_from_file_location('income_provision',ROOT/'scripts/provision-income-manager.py');module=module_from_spec(spec);spec.loader.exec_module(module)
 def main():
-    env=module.environment();base=env.get('JARVIS_API_URL','http://127.0.0.1:8080').rstrip('/');token=env.get('JARVIS_API_TOKEN','')
-    if not token:raise SystemExit('Configure JARVIS_API_TOKEN in the server environment.')
+    env=module.environment();base=env.get('RORI_API_URL','http://127.0.0.1:8080').rstrip('/');token=env.get('RORI_API_TOKEN','')
+    if not token:raise SystemExit('Configure RORI_API_TOKEN in the server environment.')
     def api(path,method='GET',body=None,key=None):
         headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
         if key:headers['Idempotency-Key']=key
@@ -64,7 +64,7 @@ def main():
     for source,target,relation in [('P001','T001','related_to'),('R001','A001','motivates'),('L001','G001','cites'),('G001','Q001','motivates'),('Q001','H001','addresses'),('H001','E001','tests')]:api(prefix+'/relations','POST',{'source_id':refs[source],'target_id':refs[target],'relation':relation,'note':'Structural starter relationship; not evidence that the scientific claim is true.'})
     current=api('/v1/projects/'+project)
     if not current.get('application_url'):api('/v1/projects/'+project,'PATCH',{'project_type':'research','development_status':'testing','deployment_status':'not_deployed','version':'0.1.0','application_url':'http://127.0.0.1:3600','logs_url':'http://127.0.0.1:3000/activity?project='+project})
-    (ROOT/'web/scientist-lab/.env.local').write_text('JARVIS_API_URL='+base+'\nJARVIS_CONTROL_URL='+env.get('JARVIS_CONTROL_URL','http://127.0.0.1:3000')+'\nSCIENCE_PROJECT_ID='+project+'\n')
+    (ROOT/'web/scientist-lab/.env.local').write_text('RORI_API_URL='+base+'\nRORI_CONTROL_URL='+env.get('RORI_CONTROL_URL','http://127.0.0.1:3000')+'\nSCIENCE_PROJECT_ID='+project+'\n')
     existing=api('/v1/alien-project-context/'+project)
     if not existing.get('current'):api('/v1/alien-project-context/'+project,'POST',{'goal':brief['outcome'],'rules':'Separate app. Preserve original predictions, locked protocols, organization scope and explicit evidence limitations. Never present synthetic fixtures as real agent experiments. Bump versions and verify deployment for delivered batches.','architecture':'Next.js separate app port3600, Go typed/scoped science API, PostgreSQL migration31 with forced RLS, immutable versions and trials. Existing Rori identity; no provider key on the client.','setup':'Run scripts/provision-scientist-lab.py after dedicated migrations; start web/scientist-lab with npm run dev.','current_state':'Research workspace and bounded reference fixtures implemented. Starter records are drafts. External agent execution, publication submission and live opportunity feed are not connected.','next_steps':'Critically review sources; refine A001; run bounded fixtures to inspect recording; design a separate actual-agent experiment with scoped authority and measured evidence.','references':['http://127.0.0.1:3600','http://127.0.0.1:3000/docs/citizen-scientist-lab'],'base_version':0,'operation_key':'science-context-v1'})
     manifest={'project_id':project,'project_ref':api('/v1/projects/'+project)['ref'],'version':'0.1.0','application_url':'http://127.0.0.1:3600','starter_records':len(records),'refs':refs}

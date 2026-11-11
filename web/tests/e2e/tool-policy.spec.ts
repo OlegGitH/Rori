@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures/paced";
 test("tool policy re-enables with the backend contract and preserves mandatory command approval", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
   await page.goto("/login");
-  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.JARVIS_E2E_TOKEN ?? "");
+  await page.getByLabel(/Personal access token|Temporary local password/).fill(process.env.RORI_E2E_TOKEN ?? "");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   let mode = "disabled";

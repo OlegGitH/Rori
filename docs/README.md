@@ -7,10 +7,13 @@ installation name, current agent labels and instructions for new runs.
 Your existing projects, credentials and sessions continue to work. Historical
 messages and audit records keep their original content.
 
-Deployment settings still use `JARVIS_*`; CLI commands and binaries still use
-`jarvis` and `jarvisd`. Device signature headers, cookies, documentation URLs,
-and Temporal workflow names keep their established identifiers. Use these
-documented names when configuring or upgrading an existing installation.
+Deployment settings are named `RORI_*` and the commands are `rori`, `rorid`
+and `rori-device`. A setting still supplied under its former `JARVIS_*` name
+keeps working and is listed in the service log. The database role and
+functions, device signature headers, the installed device service, cookies,
+documentation URLs and Temporal workflow names keep their established
+identifiers; see the
+[upgrade note](operator-guide.md#upgrading-from-jarvis-names).
 
 Use [Mobile Mission Control](/docs/mobile-control) to manage saved projects, tasks, approvals and computers from your phone. The mobile workspace is `/mobile`; actual phone access needs a reachable HTTPS deployment.
 
@@ -21,6 +24,7 @@ between operational features, derived views, demonstrations, and planned work.
 
 | Document | Purpose |
 | --- | --- |
+| [Operator guide](operator-guide.md) | Setup, console, user access, remote access, computer agents, vault, CLI, backups and development checks |
 | [Completion plan](completion-plan.md) | The ordered program to finish everything: release candidate, hosted pilot, beta, v1.0 and all nine projects |
 | [P0 release hardening](p0-release-hardening.md) | Current release-blocker corrections, test evidence and the certification still required |
 | [Portfolio production campaign](portfolio-production-readiness.md) | Current nine-project completion tasks, actual worker, verification queue and production gates |

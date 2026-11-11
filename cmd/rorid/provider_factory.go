@@ -103,7 +103,7 @@ func providerModelFactory(store *state.Store, secretVault vault.Service, lookup 
 			if err = store.CheckEgress(ctx, modelcatalog.Host(providerName, endpoint)); err != nil {
 				return nil, err
 			}
-			transport = &egress.Transport{Checker: store, Options: egress.Options{LocalEndpoints: references(lookup("JARVIS_EGRESS_LOCAL_ENDPOINTS"))}}
+			transport = &egress.Transport{Checker: store, Options: egress.Options{LocalEndpoints: references(lookup("RORI_EGRESS_LOCAL_ENDPOINTS"))}}
 		}
 		client, err := newProviderClient(providerName, modelName, apiKey, endpoint, workspace, credentialID, transport)
 		if err == nil && isAPINex {

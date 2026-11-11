@@ -1,7 +1,7 @@
 import {expect,test} from "./fixtures/paced";
 import type {SessionWorker} from "@/types/session-workers";
 test.use({serviceWorkers:"block"});
-test.beforeEach(async({page})=>{test.setTimeout(120000);page.setDefaultTimeout(15000);await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));const response=await page.request.post("/api/auth/login",{headers:{Origin:process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}});expect(response.ok()).toBeTruthy();});
+test.beforeEach(async({page})=>{test.setTimeout(120000);page.setDefaultTimeout(15000);await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));const response=await page.request.post("/api/auth/login",{headers:{Origin:process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000"},data:{token:process.env.RORI_E2E_TOKEN??"1234"}});expect(response.ok()).toBeTruthy();});
 test("local worker controls distinguish mode grants, pauses and shared quota waits",async({page})=>{
  const worker:SessionWorker={id:"a".repeat(32),agent_id:"b".repeat(32),name:"Codex browser fixture",runtime:"codex",version:"fixture",account_ref:"personal-account",workspace_ref:"c".repeat(64),requested_mode:"workspace-write",allowed_mode:"read-only",hours:1,max_tasks:3,max_chunks:3,chunk_minutes:15,tasks_started:0,desired_state:"paused",observed_state:"ready",waiting_reason:"",policy_version:1,retry_version:0,last_seen:new Date().toISOString(),started_at:null,deadline_at:null,current_task_id:null,current_attempt_id:null,quota_until:null,quota_blocked:false};
  const actions:string[]=[];

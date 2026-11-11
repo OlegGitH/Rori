@@ -10,8 +10,8 @@ async function start(page: Page, snapshot = emptyControlPlaneSnapshot()) {
   await page.route("**/api/control-plane/snapshot", route => route.fulfill(json(snapshot)));
   await page.route("**/api/control-plane/readiness", route => route.fulfill(json({ status: "ready", generated_at: now, checks: [{ key: "providers", label: "Providers", status: "ok", detail: "Test fixture only; no provider call" }] })));
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
-  const origin = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
-  expect((await page.request.post("/api/auth/login", { headers: { Origin: origin }, data: { token: process.env.JARVIS_E2E_TOKEN } })).ok()).toBe(true);
+  const origin = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  expect((await page.request.post("/api/auth/login", { headers: { Origin: origin }, data: { token: process.env.RORI_E2E_TOKEN } })).ok()).toBe(true);
 }
 function proposalSnapshot(): ControlPlaneSnapshot {
   const snapshot = emptyControlPlaneSnapshot();

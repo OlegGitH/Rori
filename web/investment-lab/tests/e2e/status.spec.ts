@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 async function login(page: Page) {
-  if (!process.env.JARVIS_E2E_TOKEN) throw new Error("Isolated test token required");
+  if (!process.env.RORI_E2E_TOKEN) throw new Error("Isolated test token required");
   await page.goto("/login");
-  await page.getByLabel("Personal access token").fill(process.env.JARVIS_E2E_TOKEN);
+  await page.getByLabel("Personal access token").fill(process.env.RORI_E2E_TOKEN);
   await page.getByRole("button", { name: "Open workspace" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/research");

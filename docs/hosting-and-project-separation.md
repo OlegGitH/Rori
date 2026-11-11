@@ -237,7 +237,7 @@ Use the opaque project ID from its Rori board (not the readable reference or tit
 ```dotenv
 # All app servers use this backend origin. Use the private API service hostname
 # in Compose; use the actual private backend URL in another deployment.
-JARVIS_API_URL=http://api:8080
+RORI_API_URL=http://api:8080
 RADAR_PROJECT_ID=<saved World Future Radar project ID>
 FLY_BRAIN_PROJECT_ID=<saved Fly-Brain project ID>
 INVESTMENT_PROJECT_ID=<saved Investment Idea Lab project ID>

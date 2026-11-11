@@ -130,8 +130,8 @@ func TestPendingReceiptLifecycleAndHelpers(t *testing.T) {
 	if got := split("  "); got != nil {
 		t.Fatalf("empty split = %v", got)
 	}
-	t.Setenv("JARVIS_TEST_VALUE", "configured")
-	if value("JARVIS_TEST_VALUE", "fallback") != "configured" || value("JARVIS_MISSING_VALUE", "fallback") != "fallback" {
+	t.Setenv("RORI_TEST_VALUE", "configured")
+	if value("RORI_TEST_VALUE", "fallback") != "configured" || value("RORI_MISSING_VALUE", "fallback") != "fallback" {
 		t.Fatal("environment fallback failed")
 	}
 	canceled, cancel := context.WithCancel(context.Background())

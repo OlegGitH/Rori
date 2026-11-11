@@ -38,8 +38,11 @@ type API struct {
 	Store       *postgres.Store
 	Credentials []Credential
 	Providers   map[string]bool
-	Metrics     http.Handler
-	Log         *slog.Logger
+	// Types lists the operation types each provider accepts. A provider with no
+	// entry accepts ticket.create only.
+	Types   map[string][]string
+	Metrics http.Handler
+	Log     *slog.Logger
 }
 
 func Credentials(raw string) ([]Credential, error) {
@@ -137,6 +140,18 @@ func (a *API) protect(scope string, next func(http.ResponseWriter, *http.Request
 		next(w, r, c)
 	}
 }
+func (a *API) accepts(provider, kind string) bool {
+	types, ok := a.Types[provider]
+	if !ok {
+		return kind == domain.TicketCreate
+	}
+	for _, t := range types {
+		if t == kind {
+			return true
+		}
+	}
+	return false
+}
 func (a *API) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { write(w, 200, map[string]string{"status": "alive"}) })
@@ -164,7 +179,7 @@ func (a *API) Handler() http.Handler {
 			failure(w, domain.ErrNotFound)
 			return
 		}
-		if !a.Providers[in.Provider] {
+		if !a.Providers[in.Provider] || !a.accepts(in.Provider, in.Type) {
 			failure(w, domain.ErrInvalid)
 			return
 		}

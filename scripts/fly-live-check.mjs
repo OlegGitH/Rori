@@ -1,7 +1,7 @@
 import {chromium} from '../web/node_modules/playwright/index.mjs';
 import {createProjectApp} from '../web/fly-brain/server.mjs';
 import {writeFile} from 'node:fs/promises';
-const token=process.env.JARVIS_E2E_TOKEN,project=process.env.FLY_E2E_PROJECT_ID;
+const token=process.env.RORI_E2E_TOKEN,project=process.env.FLY_E2E_PROJECT_ID;
 if(!token||!project)throw Error('Configure an isolated saved project and test token privately.');
 const server=createProjectApp({projectID:project,apiOrigin:'http://127.0.0.1:8080',publicURL:'http://127.0.0.1:3201'});
 await new Promise(r=>server.listen(3201,'127.0.0.1',r));

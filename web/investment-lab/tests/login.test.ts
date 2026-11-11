@@ -47,7 +47,7 @@ describe("project-scoped Investment sign-in", () => {
     expect(result.status).toBe(503); expect(await result.text()).not.toMatch(/private/);
   });
   it("uses secure cookies in production", async () => {
-    vi.stubEnv("JARVIS_ENV", "production");
+    vi.stubEnv("RORI_ENV", "production");
     expect((await POST(request('{"token":"local-test-token"}'))).headers.get("set-cookie")).toContain("Secure");
   });
 });

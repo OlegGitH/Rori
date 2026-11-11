@@ -17,7 +17,7 @@ export async function POST(request: Request) {
       return Response.json({ error: "Authentication unavailable. Retry later." }, { status: 503 });
     }
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(LAB_COOKIE, token, { httpOnly: true, secure: new URL(request.url).protocol === "https:" || process.env.JARVIS_ENV === "production", sameSite: "strict", path: "/", maxAge: 8 * 3600 });
+    response.cookies.set(LAB_COOKIE, token, { httpOnly: true, secure: new URL(request.url).protocol === "https:" || process.env.RORI_ENV === "production", sameSite: "strict", path: "/", maxAge: 8 * 3600 });
     return response;
   } catch (error) {
     if (error instanceof RangeError) return Response.json({ error: "Input too large" }, { status: 413 });

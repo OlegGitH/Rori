@@ -25,7 +25,7 @@ class AlienClientTests(unittest.TestCase):
             self.assertEqual(alien.execute(SimpleNamespace(command="tasks")), [])
             request.assert_called_once_with("/tasks")
     def test_claim_is_saved_privately_without_leaking_lease_in_output(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"JARVIS_ALIEN_STATE_DIR": directory}), patch.object(alien, "request", return_value={"task": {"id": "task1"}, "entries": [], "lease": "fencing-secret"}):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"RORI_ALIEN_STATE_DIR": directory}), patch.object(alien, "request", return_value={"task": {"id": "task1"}, "entries": [], "lease": "fencing-secret"}):
             output = alien.execute(SimpleNamespace(command="claim", task="task1"))
             self.assertNotIn("lease", output)
             self.assertEqual(alien.lease("task1"), "fencing-secret")
@@ -35,10 +35,10 @@ class AlienClientTests(unittest.TestCase):
         with self.assertRaises(ValueError): alien.claim_path("../../outside")
     def test_remote_http_and_embedded_credentials_rejected(self):
         for url in ("http://jarvis.example", "https://user:password@example.com", "https://example.com?token=secret"):
-            with patch.dict(os.environ, {"JARVIS_API_URL": url, "JARVIS_ALIEN_TOKEN": "jv_alien_dummy"}), self.assertRaises(ValueError):
+            with patch.dict(os.environ, {"RORI_API_URL": url, "RORI_ALIEN_TOKEN": "jv_alien_dummy"}), self.assertRaises(ValueError):
                 alien.request("/me")
     def test_progress_reuses_key_and_private_lease(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"JARVIS_ALIEN_STATE_DIR": directory}):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"RORI_ALIEN_STATE_DIR": directory}):
             alien.save_claim("task1", {"lease": "saved"})
             file = Path(directory) / "progress.json"
             file.write_text(json.dumps({"summary": "Done", "tokens": 5}))
@@ -47,7 +47,7 @@ class AlienClientTests(unittest.TestCase):
                 self.assertEqual(request.call_args[0][2]["operation_key"], "stable")
                 self.assertEqual(request.call_args[0][2]["lease"], "saved")
     def test_release_only_removes_local_claim_after_acknowledgement(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"JARVIS_ALIEN_STATE_DIR": directory}):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"RORI_ALIEN_STATE_DIR": directory}):
             alien.save_claim("task1", {"lease": "saved"})
             with patch.object(alien, "request", side_effect=ValueError("unreachable")), self.assertRaises(ValueError):
                 alien.execute(SimpleNamespace(command="release", task="task1"))

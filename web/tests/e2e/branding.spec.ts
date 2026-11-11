@@ -12,7 +12,7 @@ test("sign-in and install metadata present Rori", async ({ page, request }) => {
 });
 
 test("authenticated desktop and mobile navigation use Rori without losing legacy sessions", async ({ page }) => {
-  const origin = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  const origin = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
   // UI fixture only: live token validation is exercised separately.
   await page.context().addCookies([{ name: AUTH_COOKIE, value: "branding-ui-fixture", url: origin, httpOnly: true }]);
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));

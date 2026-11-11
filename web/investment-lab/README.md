@@ -3,7 +3,7 @@
 Separate private investment research application. JARVIS project **PRJ-006** tracks implementation and Alien Agent review.
 
 ```sh
-export JARVIS_API_URL=http://127.0.0.1:8080
+export RORI_API_URL=http://127.0.0.1:8080
 export INVESTMENT_PROJECT_ID=<project-id-from-artifacts/investment-lab/manifest.json>
 npm run dev
 ```
@@ -16,7 +16,7 @@ Cards persist as organization-scoped PostgreSQL work inputs through typed Go API
 
 Official Alpaca MCP preparation is at `../../scripts/investment-mcp.sh`. Credentials are needed for a real connection. A stdio MCP client connection is separate from a future governed web/worker adapter.
 
-Run `npm test`, `npm run typecheck`, `npm run build` and `npm run test:e2e`. Browser tests should use a separate database/API/app instance; configure `INVESTMENT_E2E_URL` and `JARVIS_E2E_TOKEN` accordingly.
+Run `npm test`, `npm run typecheck`, `npm run build` and `npm run test:e2e`. Browser tests should use a separate database/API/app instance; configure `INVESTMENT_E2E_URL` and `RORI_E2E_TOKEN` accordingly.
 
 ## 0.2.5 — 19 October 2026
 

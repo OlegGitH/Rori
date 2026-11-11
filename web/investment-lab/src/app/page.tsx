@@ -26,5 +26,5 @@ export default async function Home() {
   } catch { status=503; }
   if(status===401)redirect("/login");
   if(!data)return <main className="login-shell"><h1>Investment workspace unavailable</h1><p>Check the Rori backend and project access. Saved research remains in PostgreSQL.</p><Link href="/research">Open saved idea board</Link><Link href="/login">Sign in again</Link></main>;
-  return <MarketWorkspace initial={data.workspace} project={data.project} canMutate={data.canMutate} controlURL={process.env.JARVIS_CONTROL_URL??"http://127.0.0.1:3000"}/>;
+  return <MarketWorkspace initial={data.workspace} project={data.project} canMutate={data.canMutate} controlURL={process.env.RORI_CONTROL_URL??"http://127.0.0.1:3000"}/>;
 }

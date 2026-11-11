@@ -27,12 +27,12 @@ class ProjectSetupTest(unittest.TestCase):
 
     def test_merge_preserves_unrelated_settings_without_copying_owner_credentials(self):
         original = "# Local options\nPORT=3400\nINVESTMENT_PROJECT_ID=old\nINVESTMENT_PROJECT_ID=duplicate\n"
-        values = {"INVESTMENT_PROJECT_ID": "new", "JARVIS_API_URL": "http://127.0.0.1:8080"}
+        values = {"INVESTMENT_PROJECT_ID": "new", "RORI_API_URL": "http://127.0.0.1:8080"}
         merged = setup.merge_settings(original, values)
         self.assertIn("# Local options\nPORT=3400", merged)
         self.assertEqual(merged.count("INVESTMENT_PROJECT_ID="), 1)
         self.assertEqual(setup.merge_settings(merged, values), merged)
-        self.assertNotIn("JARVIS_API_TOKEN", merged)
+        self.assertNotIn("RORI_API_TOKEN", merged)
         with self.assertRaises(ValueError):
             setup.merge_settings("", {"PROJECT_ID": "one\nEVIL=two"})
 

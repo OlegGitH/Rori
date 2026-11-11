@@ -4,11 +4,10 @@ Ordered by how much each item reduces unresolved business operations and
 investigation effort. Nothing here is committed to a date.
 
 ## Next (open-source core)
-- Run the GitHub connector against a sandbox repository and publish the
-  results; add a second real connector whose provider has native idempotency
-  keys (for example a payments sandbox), to show the other side of ADR 0009.
-- Generic operation types: adapter-defined payload schemas instead of the fixed
-  `ticket.create` shape.
+- Run the GitHub connector against a sandbox repository and the Stripe
+  connector against the Stripe sandbox, and publish the results.
+- Generic operation types: adapter-defined payload schemas instead of the two
+  fixed shapes (`ticket.create`, `refund.create`).
 - Provider-side attempt fencing for connectors that support it: revoke an
   attempt ID so a late delivery is rejected. This turns "crash before dispatch"
   from manual review into proven non-application.

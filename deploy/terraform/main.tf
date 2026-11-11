@@ -25,37 +25,37 @@ locals {
   secret_ids = toset(["redis-url", "redis-url-dr", "database-url", "migration-database-url", "database-url-dr", "migration-database-url-dr", "workos-api-key", "workos-cookie-password", "workos-webhook-secret", "temporal-api-key", "vault-kms-bootstrap"])
   service_env = {
     api = {
-      JARVIS_ENV                     = "production"
-      JARVIS_LISTEN                  = "0.0.0.0:8080"
+      RORI_ENV                     = "production"
+      RORI_LISTEN                  = "0.0.0.0:8080"
       REDIS_CA_CERT_FILE             = "/var/run/rori/redis-ca/ca.pem"
-      JARVIS_DISABLE_BOOTSTRAP_TOKEN = "true"
-      JARVIS_PROJECT_APPS            = var.include_project_apps ? "radar,fly-brain" : "none"
+      RORI_DISABLE_BOOTSTRAP_TOKEN = "true"
+      RORI_PROJECT_APPS            = var.include_project_apps ? "radar,fly-brain" : "none"
       TEMPORAL_ADDRESS               = var.temporal_address
       TEMPORAL_NAMESPACE             = var.temporal_namespace
       TEMPORAL_SERVER_NAME           = var.temporal_server_name
       WORKOS_ISSUER                  = var.workos_issuer
       WORKOS_AUDIENCE                = var.workos_audience
       WORKOS_JWKS_URL                = var.workos_jwks_url
-      JARVIS_KMS_KEY                 = google_kms_crypto_key.vault.id
+      RORI_KMS_KEY                 = google_kms_crypto_key.vault.id
       MISSION_CONTROL_PUBLIC_URL     = "https://${var.domains.console}"
     }
     console = {
-      JARVIS_API_URL             = "https://${var.domains.api}"
+      RORI_API_URL             = "https://${var.domains.api}"
       WORKOS_CLIENT_ID           = var.workos_client_id
-      JARVIS_ENV                 = "production"
+      RORI_ENV                 = "production"
       MISSION_CONTROL_PUBLIC_URL = "https://${var.domains.console}"
       WORKOS_REDIRECT_URI        = "https://${var.domains.console}/auth/callback"
       RADAR_APP_PUBLIC_URL       = "https://${var.domains.radar}"
       FLY_BRAIN_PUBLIC_URL       = "https://${var.domains.fly_brain}"
     }
     radar = {
-      JARVIS_API_URL             = "https://${var.domains.api}"
+      RORI_API_URL             = "https://${var.domains.api}"
       RADAR_PROJECT_ID           = var.radar_project_id
       RADAR_PUBLIC_URL           = "https://${var.domains.radar}"
       MISSION_CONTROL_PUBLIC_URL = "https://${var.domains.console}"
     }
     fly-brain = {
-      JARVIS_API_URL       = "https://${var.domains.api}"
+      RORI_API_URL       = "https://${var.domains.api}"
       FLY_BRAIN_PROJECT_ID = var.fly_brain_project_id
       FLY_BRAIN_PUBLIC_URL = "https://${var.domains.fly_brain}"
     }
@@ -353,7 +353,7 @@ resource "google_cloud_run_v2_service" "services" {
     }
     containers {
       image   = each.value.image
-      command = each.key == "api" ? ["/app/jarvisd"] : null
+      command = each.key == "api" ? ["/app/rorid"] : null
       args    = each.key == "api" ? ["api"] : null
       ports {
         container_port = each.value.port
@@ -469,7 +469,7 @@ resource "google_cloud_run_v2_service" "dr" {
     }
     containers {
       image   = each.value.image
-      command = each.key == "api" ? ["/app/jarvisd"] : null
+      command = each.key == "api" ? ["/app/rorid"] : null
       args    = each.key == "api" ? ["api"] : null
       ports {
         container_port = each.value.port
@@ -579,7 +579,7 @@ resource "google_cloud_run_v2_worker_pool" "workers" {
     }
     containers {
       image   = var.images.worker
-      command = ["/app/jarvisd"]
+      command = ["/app/rorid"]
       args    = ["worker"]
       resources {
         limits = {
@@ -600,7 +600,7 @@ resource "google_cloud_run_v2_worker_pool" "workers" {
         value = "/var/run/rori/redis-ca/ca.pem"
       }
       env {
-        name  = "JARVIS_ENV"
+        name  = "RORI_ENV"
         value = "production"
       }
       env {
@@ -625,7 +625,7 @@ resource "google_cloud_run_v2_worker_pool" "workers" {
         }
       }
       env {
-        name  = "JARVIS_KMS_KEY"
+        name  = "RORI_KMS_KEY"
         value = google_kms_crypto_key.vault.id
       }
       env {

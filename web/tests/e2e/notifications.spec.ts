@@ -1,6 +1,6 @@
 import {test,expect,type Page} from "./fixtures/paced";
-const origin=process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000";
-async function login(page:Page){await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}})).ok()).toBe(true)}
+const origin=process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000";
+async function login(page:Page){await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.RORI_E2E_TOKEN??"1234"}})).ok()).toBe(true)}
 test("live events, personal preferences and read receipts persist",async({page})=>{
  test.setTimeout(120000);await login(page);const initialResponse=await page.request.get("/api/control-plane/event-feed?limit=1");expect(initialResponse.ok()).toBe(true);const initial=await initialResponse.json();const categories=initial.preferences.categories as string[];
  try{

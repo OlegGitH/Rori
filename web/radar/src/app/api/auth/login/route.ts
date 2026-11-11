@@ -12,11 +12,11 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid login request" }, { status: 400 });
   }
-  const minimumLength = process.env.JARVIS_ALLOW_SHORT_BOOTSTRAP_TOKEN === "true" ? 4 : 32;
+  const minimumLength = process.env.RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN === "true" ? 4 : 32;
   if (token.length < minimumLength || token.length > 256) return NextResponse.json({ error: "Invalid access token" }, { status: 401 });
   try {
     const user = await radarAPIWithToken<RadarAuthUser>(token, "/v1/auth/me");
-    if(!await authenticatedWebsiteAccess(process.env.JARVIS_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"",token))return NextResponse.json({error:"No access to this project"},{status:403});
+    if(!await authenticatedWebsiteAccess(process.env.RORI_API_URL??"http://127.0.0.1:8080",process.env.RADAR_PROJECT_ID??"",token))return NextResponse.json({error:"No access to this project"},{status:403});
     const response = NextResponse.json({ user });
     const secure = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() === "https" || request.nextUrl.protocol === "https:";
     response.cookies.set(RADAR_AUTH_COOKIE, token, { httpOnly: true, sameSite: "strict", secure, path: "/", maxAge: 60 * 60 * 12, priority: "high" });

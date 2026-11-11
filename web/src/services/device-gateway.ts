@@ -1,6 +1,6 @@
 import "server-only";
 
-const baseURL = () => (process.env.JARVIS_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
+const baseURL = () => (process.env.RORI_API_URL ?? "http://127.0.0.1:8080").replace(/\/$/, "");
 
 const forwardedHeaders = [
   "content-type", "x-jarvis-device", "x-jarvis-timestamp", "x-jarvis-nonce", "x-jarvis-signature",

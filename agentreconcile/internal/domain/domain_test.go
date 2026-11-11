@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -205,6 +206,27 @@ func TestNormalizeAndIdentity(t *testing.T) {
 		if _, e = Normalize(b); e == nil {
 			t.Fatal("invalid input accepted")
 		}
+	}
+}
+func TestRefundPayloadAndStableTicketFingerprint(t *testing.T) {
+	// Adding the refund fields must not change the fingerprint of stored tickets.
+	if b, _ := json.Marshal(Payload{Customer: "104", Title: "Ticket"}); string(b) != `{"customer_reference":"104","title":"Ticket","body":""}` {
+		t.Fatal(string(b))
+	}
+	valid := Input{WorkflowID: "agent", Key: "logical", Provider: "stripe", Type: RefundCreate, Payload: Payload{PaymentIntent: "pi_3Synthetic104", Amount: 2500, Reason: "duplicate"}}
+	if _, e := Normalize(valid); e != nil {
+		t.Fatal(e)
+	}
+	for _, edit := range []func(*Input){func(i *Input) { i.Payload.Amount = 0 }, func(i *Input) { i.Payload.Amount = -5 }, func(i *Input) { i.Payload.PaymentIntent = "ch_123" }, func(i *Input) { i.Payload.PaymentIntent = "pi_1&amount=1" }, func(i *Input) { i.Payload.Reason = "because" }, func(i *Input) { i.Payload.Title = "ticket field" }, func(i *Input) { i.Type = TicketCreate }} {
+		b := valid
+		edit(&b)
+		if _, e := Normalize(b); e == nil {
+			t.Fatal("invalid refund accepted", b.Payload)
+		}
+	}
+	ticket := Input{WorkflowID: "agent", Key: "logical", Provider: "plain", Type: TicketCreate, Payload: Payload{Customer: "104", Title: "Ticket", Amount: 1}}
+	if _, e := Normalize(ticket); e == nil {
+		t.Fatal("ticket with refund fields accepted")
 	}
 }
 func TestTerminalAndTransitions(t *testing.T) {

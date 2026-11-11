@@ -69,9 +69,10 @@ Content-Type: application/json
 |---|---|
 | `tenant_id` | optional; if present it must equal the credential's tenant (otherwise `404`) |
 | `workflow_id`, `idempotency_key`, `provider`, `correlation_id` | `^[A-Za-z0-9_.:-]{1,128}$` (`correlation_id` optional) |
-| `provider` | one of the configured providers (`native`, `plain`, `opaque`, `github`) |
-| `operation_type` | `ticket.create` |
-| `payload.title` | 1–512 bytes; `payload.body` ≤ 16000 bytes; `payload.customer_reference` 1–128 bytes |
+| `provider` | one of the configured providers (`native`, `plain`, `opaque`, `github`, `stripe`) |
+| `operation_type` | `ticket.create`, or `refund.create` (provider `stripe` only). A type the provider does not accept is rejected with `400` |
+| `payload` for `ticket.create` | `title` 1–512 bytes; `body` ≤ 16000 bytes; `customer_reference` 1–128 bytes; no refund fields |
+| `payload` for `refund.create` | `payment_intent` matching `^pi_[A-Za-z0-9]{1,120}$`; `amount` 1–99999999 in the currency's smallest unit; optional `reason` of `duplicate`, `fraudulent` or `requested_by_customer`; no ticket fields |
 | `deadline` | RFC 3339, in the future, at most 24h ahead; default 30 minutes |
 | `verification_policy.max_attempts` | 1–3, default 3 |
 | `verification_policy.max_checks` | 1–20, default 6 |

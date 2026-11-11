@@ -11,6 +11,6 @@ npm run typecheck --prefix web/mobile-studio
 cd web/mobile-studio && ../node_modules/.bin/playwright test
 ```
 
-Local port: 3700. Configure `STUDIO_PROJECT_ID`, `JARVIS_API_URL` and `JARVIS_CONTROL_URL` in `.env.local`. Uses the parent web dependency installation. Never add a provider key here.
+Local port: 3700. Configure `STUDIO_PROJECT_ID`, `RORI_API_URL` and `RORI_CONTROL_URL` in `.env.local`. Uses the parent web dependency installation. Never add a provider key here.
 
 Actual PostgreSQL isolation/idempotency/recovery tests live in `internal/state/mobile_studio_integration_test.go`. Browser fixtures are explicitly simulated; they do not establish actual native builds, market research or store releases.

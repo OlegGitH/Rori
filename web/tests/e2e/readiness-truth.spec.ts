@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "./fixtures/paced";
 
 async function signIn(page: Page) {
-  const token = process.env.JARVIS_E2E_TOKEN;
-  if (!token) throw new Error("JARVIS_E2E_TOKEN is required");
+  const token = process.env.RORI_E2E_TOKEN;
+  if (!token) throw new Error("RORI_E2E_TOKEN is required");
   await page.goto("/login");
   await page.getByLabel(/Personal access token|Temporary local password/).fill(token);
   await page.getByRole("button", { name: "Sign in" }).click();

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  if (!process.env.JARVIS_E2E_TOKEN) throw new Error("JARVIS_E2E_TOKEN required");
+  if (!process.env.RORI_E2E_TOKEN) throw new Error("RORI_E2E_TOKEN required");
   await page.goto("/login");
-  await page.getByLabel("Personal access token").fill(process.env.JARVIS_E2E_TOKEN);
+  await page.getByLabel("Personal access token").fill(process.env.RORI_E2E_TOKEN);
   await page.getByRole("button", { name: "Open workspace" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/research");

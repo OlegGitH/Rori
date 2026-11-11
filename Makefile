@@ -11,16 +11,16 @@ inbox-check:
 	node --test web/inbox/server.test.mjs
 
 build:
-	go build -o bin/jarvis ./cmd/jarvis
-	go build -o bin/jarvisd ./cmd/jarvisd
-	go build -o bin/jarvis-device ./cmd/jarvis-device
+	go build -o bin/rori ./cmd/rori
+	go build -o bin/rorid ./cmd/rorid
+	go build -o bin/rori-device ./cmd/rori-device
 	mkdir -p bin/device
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/device/jarvis-device-linux-amd64 ./cmd/jarvis-device
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o bin/device/jarvis-device-linux-arm64 ./cmd/jarvis-device
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -o bin/device/jarvis-device-darwin-amd64 ./cmd/jarvis-device
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -o bin/device/jarvis-device-darwin-arm64 ./cmd/jarvis-device
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o bin/device/jarvis-device-windows-amd64.exe ./cmd/jarvis-device
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -o bin/device/jarvis-device-windows-arm64.exe ./cmd/jarvis-device
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/device/rori-device-linux-amd64 ./cmd/rori-device
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o bin/device/rori-device-linux-arm64 ./cmd/rori-device
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -trimpath -o bin/device/rori-device-darwin-amd64 ./cmd/rori-device
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -o bin/device/rori-device-darwin-arm64 ./cmd/rori-device
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o bin/device/rori-device-windows-amd64.exe ./cmd/rori-device
+	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -o bin/device/rori-device-windows-arm64.exe ./cmd/rori-device
 
 test:
 	go test -race -timeout 60s $(GO_PACKAGES)
@@ -107,7 +107,7 @@ logs:
 	docker compose logs -f api worker
 
 run:
-	@set -a; . ./.env; set +a; go run ./cmd/jarvis
+	@set -a; . ./.env; set +a; go run ./cmd/rori
 
 backup:
 	./scripts/backup.sh

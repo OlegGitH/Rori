@@ -25,7 +25,7 @@ digests are not built application images or successful vulnerability admission.
 
 Start with the **private core**: API, Mission Control and Temporal workers.
 Terraform defaults `include_project_apps=false`, giving the API
-`JARVIS_PROJECT_APPS=none`. Radar and Fly-Brain require explicit enablement,
+`RORI_PROJECT_APPS=none`. Radar and Fly-Brain require explicit enablement,
 project bindings, deployed entitlement tests and their own release evidence.
 Telegram, investment and the other apps remain separate release decisions.
 

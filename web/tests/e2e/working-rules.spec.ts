@@ -7,7 +7,7 @@ import type { WorkingRules, WorkingRulesInput } from "../../src/types/platform";
 // permission checks and persistence are covered by Go API/RLS tests.
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 async function setup(page: Page, role = "admin") {
-  const origin = process.env.JARVIS_E2E_BASE_URL ?? "http://127.0.0.1:3000";
+  const origin = process.env.RORI_E2E_BASE_URL ?? "http://127.0.0.1:3000";
   await page.context().addCookies([{ name: AUTH_COOKIE, value: "working-rules-ui-fixture", url: origin, httpOnly: true }]);
   await page.addInitScript(() => localStorage.setItem("jarvis:onboarding:v1", "complete"));
   const snapshot = emptyControlPlaneSnapshot(); snapshot.backendStatus = "healthy";

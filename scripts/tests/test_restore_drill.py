@@ -57,7 +57,7 @@ class RestoreDrillTests(unittest.TestCase):
     def test_verify_only_runs_read_only_checker_once(self):
         result, calls = self.run_drill(
             RESTORE_DRILL_PHASE="verify", RESTORE_SOURCE_DATABASE="original_db",
-            RESTORE_EXPECT_DATABASE="rori_restore_test", JARVIS_IMAGE_DIGEST="registry/backend@sha256:" + "a"*64,
+            RESTORE_EXPECT_DATABASE="rori_restore_test", RORI_IMAGE_DIGEST="registry/backend@sha256:" + "a"*64,
             DRILL_DATABASE_URL_SECRET="private-drill-db", DRILL_DATABASE_SECRET_VERSION="1",
             DRILL_DATABASE_CA_SECRET="private-drill-ca", DRILL_DATABASE_CA_VERSION="1",
             DRILL_BASELINE_SECRET="frozen-baseline", DRILL_BASELINE_VERSION="2",

@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => {
   class APIError extends Error { constructor(public readonly status: number, message: string) { super(message); } }
   return { api: vi.fn(), APIError };
 });
-vi.mock("@/services/server-api", () => ({ jarvisAPI: mocks.api, JarvisAPIError: mocks.APIError }));
+vi.mock("@/services/server-api", () => ({ roriAPI: mocks.api, RoriAPIError: mocks.APIError }));
 import { GET, POST } from "@/app/api/control-plane/work/route";
 import { POST as launch } from "@/app/api/control-plane/work/[id]/launch/route";
 import { workService } from "@/services/work";

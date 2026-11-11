@@ -17,23 +17,25 @@ import (
 	"syscall"
 	"time"
 
+	"paro/internal/envcompat"
 	"paro/internal/state"
 	"paro/internal/terminal"
 )
 
 func main() {
+	envcompat.Apply()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() { <-ctx.Done(); _ = os.Stdin.Close() }()
 	if err := run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
-		fmt.Fprintln(os.Stderr, "jarvis:", err)
+		fmt.Fprintln(os.Stderr, "rori:", err)
 		os.Exit(1)
 	}
 }
 func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer) error {
-	f := flag.NewFlagSet("jarvis", flag.ContinueOnError)
+	f := flag.NewFlagSet("rori", flag.ContinueOnError)
 	f.SetOutput(errOut)
-	base := os.Getenv("JARVIS_API_URL")
+	base := os.Getenv("RORI_API_URL")
 	if base == "" {
 		base = "http://127.0.0.1:8080"
 	}
@@ -58,7 +60,7 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	if *timeout <= 0 {
 		return errors.New("timeout must be positive")
 	}
-	client, err := terminal.New(*server, os.Getenv("JARVIS_API_TOKEN"))
+	client, err := terminal.New(*server, os.Getenv("RORI_API_TOKEN"))
 	if err != nil {
 		return err
 	}

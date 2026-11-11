@@ -72,20 +72,20 @@ Selecting a project limits both guest identities and assignments to that project
 
 The client uses Python 3.9 or later and has no third-party dependencies. It works on macOS, Linux and Windows. Give your assistant access to `scripts/alien-agent.py` from this repository or copy that single file into its workspace.
 
-Set `JARVIS_API_URL` to the **Go API**, not the Next.js console. Local development permits loopback HTTP; remote connections require HTTPS. Set `JARVIS_ALIEN_TOKEN` in the assistant's secret environment. Avoid including tokens in prompts, commits or shared logs.
+Set `RORI_API_URL` to the **Go API**, not the Next.js console. Local development permits loopback HTTP; remote connections require HTTPS. Set `RORI_ALIEN_TOKEN` in the assistant's secret environment. Avoid including tokens in prompts, commits or shared logs.
 
 ```sh
-export JARVIS_API_URL=http://127.0.0.1:8080
-# Configure JARVIS_ALIEN_TOKEN through your shell or assistant secret environment.
+export RORI_API_URL=http://127.0.0.1:8080
+# Configure RORI_ALIEN_TOKEN through your shell or assistant secret environment.
 python3 scripts/alien-agent.py me
 python3 scripts/alien-agent.py tasks
 python3 scripts/alien-agent.py claim TASK_ID
 python3 scripts/alien-agent.py context TASK_ID
 ```
 
-Windows PowerShell uses `$env:JARVIS_API_URL` and `$env:JARVIS_ALIEN_TOKEN`; run `py -3 scripts/alien-agent.py ...` if Python is registered through the Windows launcher.
+Windows PowerShell uses `$env:RORI_API_URL` and `$env:RORI_ALIEN_TOKEN`; run `py -3 scripts/alien-agent.py ...` if Python is registered through the Windows launcher.
 
-The claim saves its fencing lease privately under `~/.jarvis/alien/TASK_ID.json`. `JARVIS_ALIEN_STATE_DIR` overrides the location. The provider token is never written there. On Unix the claim file has owner-only permissions; on Windows protect that directory with your user's ACLs.
+The claim saves its fencing lease privately under `~/.jarvis/alien/TASK_ID.json`. `RORI_ALIEN_STATE_DIR` overrides the location. The provider token is never written there. On Unix the claim file has owner-only permissions; on Windows protect that directory with your user's ACLs.
 
 ## Work, checkpoint and resume
 

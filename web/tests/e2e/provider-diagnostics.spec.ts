@@ -3,8 +3,8 @@ import {test,expect} from "./fixtures/paced";
 test("coding credential failures show billing guidance without inventing a workspace requirement",async({page})=>{
  test.setTimeout(90000);
  await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const origin=process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000";
- expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}})).ok()).toBe(true);
+ const origin=process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000";
+ expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.RORI_E2E_TOKEN??"1234"}})).ok()).toBe(true);
  const credential={id:"coding-fixture",provider:"anthropic",label:"Coding test fixture",base_url:"",workspace_id:"",last_four:"test",status:"active",key_version:1,created_at:"2026-10-18T10:00:00Z",updated_at:"2026-10-18T10:00:00Z",last_used_at:null,last_tested_at:null,last_test_status:null,last_test_model:"",last_test_latency_ms:null};
  await page.route("**/api/control-plane/vault/credentials",route=>route.fulfill({contentType:"application/json",body:JSON.stringify([credential])}));
  let requested:Record<string,string>|undefined;

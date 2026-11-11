@@ -1,7 +1,7 @@
 import {test,expect} from "./fixtures/paced";
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const response=await page.request.post("/api/auth/login",{data:{token:process.env.JARVIS_E2E_TOKEN}});expect(response.ok()).toBe(true);
+ const response=await page.request.post("/api/auth/login",{data:{token:process.env.RORI_E2E_TOKEN}});expect(response.ok()).toBe(true);
 });
 test("real audit history traverses beyond100 and preserves its boundary when returning",async({page})=>{
  await page.goto("/records?resource=events");await page.getByLabel("Page size").selectOption("100");

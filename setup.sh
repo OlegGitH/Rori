@@ -11,7 +11,7 @@ usage() {
 	cat <<'EOF'
 Usage: ./setup.sh [--remote] [--no-open]
 
-  ./setup.sh             Start JARVIS for this computer.
+  ./setup.sh             Start Rori for this computer.
   ./setup.sh --remote    Also enable private access for other Tailscale computers.
 
 The setup is safe to run again. Existing credentials and database volumes are
@@ -74,7 +74,7 @@ EOF
 	echo "Remote agents will use the private HTTPS console connection."
 fi
 
-echo "Starting JARVIS. The first build can take several minutes..."
+echo "Starting Rori. The first build can take several minutes..."
 docker compose up -d --build
 
 ./scripts/doctor.sh
@@ -83,13 +83,13 @@ if [ "$remote" = true ]; then
 	./scripts/remote-access.sh on
 fi
 
-token=$(awk 'index($0, "JARVIS_API_TOKEN=") == 1 { sub(/^[^=]*=/, ""); print; exit }' .env)
+token=$(awk 'index($0, "RORI_API_TOKEN=") == 1 { sub(/^[^=]*=/, ""); print; exit }' .env)
 if [ -z "$token" ]; then
-	echo "JARVIS_API_TOKEN is missing from .env." >&2
+	echo "RORI_API_TOKEN is missing from .env." >&2
 	exit 1
 fi
 
-bootstrap_disabled=$(awk 'index($0, "JARVIS_DISABLE_BOOTSTRAP_TOKEN=") == 1 { sub(/^[^=]*=/, ""); print; exit }' .env)
+bootstrap_disabled=$(awk 'index($0, "RORI_DISABLE_BOOTSTRAP_TOKEN=") == 1 { sub(/^[^=]*=/, ""); print; exit }' .env)
 
 copied=false
 if [ "$bootstrap_disabled" != true ]; then
@@ -104,7 +104,7 @@ fi
 
 cat <<'EOF'
 
-JARVIS is ready.
+Rori is ready.
 
   Open:        http://127.0.0.1:3000/login
   Radar:       http://127.0.0.1:3100/login
@@ -128,7 +128,7 @@ Useful commands:
   make start     start an existing installation
   make status    check every service
   make logs      follow API and worker logs
-  make down      stop JARVIS without deleting data
+  make down      stop Rori without deleting data
 EOF
 
 if [ "$open_browser" = true ] && [ -t 1 ]; then

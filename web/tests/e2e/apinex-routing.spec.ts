@@ -3,8 +3,8 @@ import {test,expect} from "./fixtures/paced";
 test("APINex routing editor saves role preferences and reports a conflicting edit",async({page})=>{
  test.setTimeout(120000);
  await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const origin=process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000";
- expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}})).ok()).toBe(true);
+ const origin=process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000";
+ expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.RORI_E2E_TOKEN??"1234"}})).ok()).toBe(true);
  const rule={enabled:false,version:0,slots:{"research/quick":["apinex::free/gemini-3.8-flash","apinex::free/gpt-6-luna"],"critic/quick":["apinex::free/gpt-6-luna","apinex::free/gemini-3.8-flash"]},catalog_checked_at:null,updated_at:null,updated_by:""};
  let posted:typeof rule|undefined,conflict=false;
  await page.route("**/api/control-plane/platform/integrations/apinex/routing",async route=>{
@@ -31,8 +31,8 @@ test("APINex routing editor saves role preferences and reports a conflicting edi
 
 test("saved APINex routing is served by the live backend and rendered on Models",async({page})=>{
  test.setTimeout(120000);await page.addInitScript(()=>localStorage.setItem("jarvis:onboarding:v1","complete"));
- const origin=process.env.JARVIS_E2E_BASE_URL??"http://127.0.0.1:3000";
- expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.JARVIS_E2E_TOKEN??"1234"}})).ok()).toBe(true);
+ const origin=process.env.RORI_E2E_BASE_URL??"http://127.0.0.1:3000";
+ expect((await page.request.post("/api/auth/login",{headers:{Origin:origin},data:{token:process.env.RORI_E2E_TOKEN??"1234"}})).ok()).toBe(true);
  const response=await page.request.get("/api/control-plane/platform/integrations/apinex/routing");expect(response.ok()).toBe(true);
  const rule=await response.json();test.skip(rule.version===0,"No persisted rule configured in this environment");
  await page.goto("/models#apinex-routing");const panel=page.getByTestId("apinex-routing");await expect(panel.getByText(`Saved rule v${rule.version}`)).toBeVisible({timeout:45000});

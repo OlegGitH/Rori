@@ -76,7 +76,7 @@ func TestCommandFailureReturnsBoundedDiagnosticOutput(t *testing.T) {
 }
 
 func TestEnvironmentAndOutputBounds(t *testing.T) {
-	t.Setenv("JARVIS_API_TOKEN", "must-not-leak")
+	t.Setenv("RORI_API_TOKEN", "must-not-leak")
 	t.Setenv("LANG", "C")
 	joined := string(bytes.Join(func() [][]byte {
 		values := safeEnvironment()
@@ -86,7 +86,7 @@ func TestEnvironmentAndOutputBounds(t *testing.T) {
 		}
 		return out
 	}(), []byte{'\n'}))
-	if strings.Contains(joined, "JARVIS_API_TOKEN") || !strings.Contains(joined, "LANG=C") {
+	if strings.Contains(joined, "RORI_API_TOKEN") || !strings.Contains(joined, "LANG=C") {
 		t.Fatalf("safe environment = %q", joined)
 	}
 	var buffer limitedBuffer

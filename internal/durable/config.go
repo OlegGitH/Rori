@@ -119,8 +119,11 @@ func WithResumableSpecialists(c state.Config, fallbacks map[string][]string) sta
 		}
 		grants = append(grants, name+": "+strings.Join(names, ", "))
 		for i := range c.Tools {
+			if role == domain.Research && c.Tools[i].Name == "delegate_research" {
+				c.Tools[i].Description = "Investigate a bounded research question; the specialist can read saved records, GitHub repositories and public web pages on hosts the organization allows. Returns a report and an automatic independent critic review. Prefer findings that cite a retrieved page over unverified model knowledge."
+			}
 			if role == domain.Engineering && c.Tools[i].Name == "delegate_engineering" {
-				c.Tools[i].Description = "Investigate a bounded engineering task using registered-device reads and allowlisted commands requiring exact human approval; returns a report and automatic critic review. Cite saved observations and do not claim unexecuted changes."
+				c.Tools[i].Description = "Investigate or carry out a bounded engineering task using registered-device reads, allowlisted commands requiring exact human approval, GitHub reads, and approved external actions (pinned MCP tools, verified tickets and refunds); returns a report and automatic critic review. Cite saved observations and do not claim unexecuted changes."
 			}
 		}
 
@@ -144,9 +147,17 @@ func WithResumableSpecialists(c state.Config, fallbacks map[string][]string) sta
 	if len(grants) > 0 {
 		c.Executive += "\nSpecialist tool grants for this run override earlier capability statements:\n- " + strings.Join(grants, "\n- ") + `
 Device reads run on registered computers; command execution waits for an exact
-human approval. A specialist report may cite tool_observed evidence, which is a
-real device observation, unlike unverified model knowledge. Claim only actions
-a report shows as completed.`
+human approval. web_fetch reads public pages only on hosts the organization
+allows; a refused read means the host is not allowed, not that the claim is
+false. A specialist report may cite tool_observed evidence, which is a real
+device or web page observation, unlike unverified model knowledge. Claim only actions
+a report shows as completed.
+github_read reads repository facts. mcp_call, create_ticket and refund_payment
+change outside systems and may wait for human approval. Their results carry a
+status: only "verified" (provider evidence confirms the effect) or "completed"
+(the provider answered the call) may be reported as done. Report "unknown" as
+unverified with its action reference and never ask for it to be repeated;
+report denied, failed and not_applied as not done.`
 	}
 	c.Executive += `
 If a delegated job fails, its saved progress remains. Use resume_job with the

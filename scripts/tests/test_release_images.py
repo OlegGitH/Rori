@@ -22,7 +22,7 @@ class RuntimeImageTests(unittest.TestCase):
         self.assertIn('COPY --from=mock-build /out/mockopenai /app/mockopenai', dockerfile)
         self.assertIn('FROM runtime-base AS integration-test', dockerfile)
         compose = (ROOT / 'compose.test.yaml').read_text()
-        self.assertIn('image: rori-integration-mock:${JARVIS_TEST_IMAGE_TAG:-local}', compose)
+        self.assertIn('image: rori-integration-mock:${RORI_TEST_IMAGE_TAG:-local}', compose)
         self.assertIn('target: integration-test', compose)
         self.assertIn('entrypoint: [/app/mockopenai]', compose)
 

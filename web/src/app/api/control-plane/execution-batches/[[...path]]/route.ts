@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jarvisAPI } from "@/services/server-api";
+import { roriAPI } from "@/services/server-api";
 import { workFailure } from "@/services/work-errors";
 import { sameOrigin } from "@/lib/same-origin";
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ async function forward(request: Request, {params}: {params: Promise<{path?: stri
   if (body && new TextEncoder().encode(body).length > 16000) return NextResponse.json({error:"Queue request is too large"},{status:413});
   const key = request.headers.get("Idempotency-Key") ?? "";
   if (create && (!key || key.length > 200)) return NextResponse.json({error:"Idempotency key is required"},{status:400});
-  const data = await jarvisAPI(`/v1/execution-batches${path.length ? "/"+path.join("/") : ""}`, {method:request.method,body,headers:create?{"Idempotency-Key":key}:undefined});
+  const data = await roriAPI(`/v1/execution-batches${path.length ? "/"+path.join("/") : ""}`, {method:request.method,body,headers:create?{"Idempotency-Key":key}:undefined});
   return NextResponse.json(data,{status:create?201:200,headers:{"Cache-Control":"private, no-store"}});
  } catch (error) {return workFailure(error);}
 }
