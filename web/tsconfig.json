@@ -33,7 +33,15 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next-rebuild-20261112/types/**/*.ts",
+    ".next-rebuild-20261112/dev/types/**/*.ts",
+    ".next-rebuild-20261112b/types/**/*.ts",
+    ".next-rebuild-20261112b/dev/types/**/*.ts",
+    ".next-cyberguard-20261114-cg/types/**/*.ts",
+    ".next-cyberguard-20261114-cg/dev/types/**/*.ts",
+    ".next-cyberguard-20261114-cg2/types/**/*.ts",
+    ".next-cyberguard-20261114-cg2/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
