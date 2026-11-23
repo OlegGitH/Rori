@@ -3,7 +3,6 @@ package integration
 import (
 	"agentreconcile/internal/domain"
 	"agentreconcile/internal/lab"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -12,24 +11,9 @@ import (
 	"net"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"syscall"
 	"testing"
 	"time"
 )
-
-// buildBinary compiles the real CLI once per test run.
-func buildBinary(t *testing.T) string {
-	t.Helper()
-	bin := filepath.Join(t.TempDir(), "agentreconcile")
-	cmd := exec.Command("go", "build", "-o", bin, "./cmd/agentreconcile")
-	cmd.Dir = "../.."
-	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
-	if out, e := cmd.CombinedOutput(); e != nil {
-		t.Fatalf("build: %v\n%s", e, out)
-	}
-	return bin
-}
 
 func workerEnv(h *lab.Harness) []string {
 	return append(os.Environ(),
@@ -69,7 +53,7 @@ func TestWorkerProcessCrashRecovery(t *testing.T) {
 	if os.Getenv("AR_TEST_DATABASE_URL") == "" {
 		t.Skip("AR_TEST_DATABASE_URL required")
 	}
-	bin := buildBinary(t)
+	bin := testBinary(t)
 	for _, tc := range []struct {
 		name, provider, crashAt string
 		want                    domain.State
@@ -96,27 +80,21 @@ func TestWorkerProcessCrashRecovery(t *testing.T) {
 			}
 			crashed := exec.Command(bin, "worker", "--crash-at="+tc.crashAt)
 			crashed.Env = workerEnv(h)
-			var stderr bytes.Buffer
-			crashed.Stderr = &stderr
-			e = crashed.Run()
+			crashOutput, e := runBounded(crashed, crashWindow)
 			var exit *exec.ExitError
 			if !errors.As(e, &exit) || exit.ExitCode() != 86 {
-				t.Fatalf("worker did not crash at %s: %v\n%s", tc.crashAt, e, stderr.String())
+				t.Fatalf("worker did not crash at %s: %v\n%s", tc.crashAt, e, crashOutput)
 			}
 			mid, _ := h.Get(ctx, o.ID)
 			if domain.Settled(mid.State) {
 				t.Fatalf("crash left a settled state %s", mid.State)
 			}
-			recovered := exec.Command(bin, "worker")
-			recovered.Env = workerEnv(h)
-			recovered.Stderr = &stderr
-			if e = recovered.Start(); e != nil {
-				t.Fatal(e)
-			}
+			// The managed process is killed on any failure below, so a failed
+			// assertion cannot leave a worker running.
+			recovered := startProcess(t, bin, workerEnv(h), "worker")
 			final := waitFor(t, h, o.ID, func(o domain.Operation) bool { return domain.Settled(o.State) })
-			_ = recovered.Process.Signal(syscall.SIGTERM)
-			if e = recovered.Wait(); e != nil {
-				t.Fatalf("graceful shutdown failed: %v\n%s", e, stderr.String())
+			if e = recovered.stop(10 * time.Second); e != nil {
+				t.Fatalf("graceful shutdown failed: %v\n%s", e, recovered.out.String())
 			}
 			effects, e := h.Count(ctx, o.ID)
 			if e != nil || final.State != tc.want || effects != tc.effects || final.Attempts != tc.attempts {
@@ -138,7 +116,7 @@ func TestAPIProcessRestartPreservesHistory(t *testing.T) {
 	if os.Getenv("AR_TEST_DATABASE_URL") == "" {
 		t.Skip("AR_TEST_DATABASE_URL required")
 	}
-	bin := buildBinary(t)
+	bin := testBinary(t)
 	h := setup(t)
 	ctx := context.Background()
 	o, e := h.Register(ctx, lab.Input("plain"))
@@ -178,14 +156,9 @@ func TestAPIProcessRestartPreservesHistory(t *testing.T) {
 	}
 	var before []domain.Audit
 	for round := 0; round < 2; round++ {
-		api := exec.Command(bin, "serve")
-		api.Env = env
-		if e = api.Start(); e != nil {
-			t.Fatal(e)
-		}
+		api := startProcess(t, bin, env, "serve")
 		saved, events := read()
-		_ = api.Process.Kill()
-		_ = api.Wait()
+		api.kill()
 		if saved.State != domain.Completed || saved.Version != o.Version {
 			t.Fatalf("round %d: %+v", round, saved)
 		}
