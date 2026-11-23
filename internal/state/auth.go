@@ -135,6 +135,9 @@ func (s *Store) CreateUser(ctx context.Context, name, email, role string) (User,
 	}
 	user.ID = ID()
 	err = s.tx(ctx, func(tx pgx.Tx) error {
+		if err := enforceOrganizationLimit(ctx, tx, "users"); err != nil {
+			return err
+		}
 		if err := tx.QueryRow(ctx, `INSERT INTO users(id,name,email,role) VALUES($1,$2,$3,$4)
 		 RETURNING id,name,email,role,status,created_at`, user.ID, name, email, role).
 			Scan(&user.ID, &user.Name, &user.Email, &user.Role, &user.Status, &user.CreatedAt); err != nil {

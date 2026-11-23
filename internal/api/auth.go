@@ -20,6 +20,9 @@ type principal struct {
 	AuthMethod     string
 	AlienAgentID   string
 	CredentialID   string
+	// Platform marks a person who runs the whole installation. It is looked up
+	// only for platform routes and never follows from an organization role.
+	Platform bool
 }
 
 func principalFrom(ctx context.Context) (principal, bool) {
@@ -120,6 +123,11 @@ func authorized(p principal, r *http.Request) bool {
 	// Guest protocol is not accessible through administrator/user credentials.
 	if strings.HasPrefix(path, "/v1/alien/") {
 		return false
+	}
+	// Tenant management belongs to platform administrators alone. This check
+	// comes before the organization-admin shortcut below, which must not open it.
+	if strings.HasPrefix(path, "/v1/platform/") {
+		return p.Platform && hasPermission(p, "admin")
 	}
 	if !hasPermission(p, "read") {
 		return false
@@ -304,6 +312,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		"status": p.User.Status, "created_at": p.User.CreatedAt,
 		"active_organization_id": p.OrganizationID, "organization_id": p.OrganizationID,
 		"role": p.Role, "permissions": p.Permissions, "auth_method": p.AuthMethod,
+		"platform":    p.Platform,
 		"memberships": memberships,
 	})
 }
@@ -370,4 +379,29 @@ func (s *Server) issueUserToken(w http.ResponseWriter, r *http.Request) {
 func (s *Server) revokeUserToken(w http.ResponseWriter, r *http.Request) {
 	err := s.Store.RevokeUserToken(r.Context(), r.PathValue("id"))
 	s.respond(w, r, nil, err, http.StatusNoContent)
+}
+
+// platformAccess reports whether the authenticated person is a platform
+// administrator. The lookup runs only for the platform routes and /v1/auth/me, so
+// ordinary requests pay nothing. Service tokens, guest agents and non-admin
+// roles never qualify.
+func (s *Server) platformAccess(r *http.Request, p principal) bool {
+	if r.URL.Path != "/v1/auth/me" && !strings.HasPrefix(r.URL.Path, "/v1/platform/") {
+		return false
+	}
+	switch p.AuthMethod {
+	case "bootstrap_token":
+		return true
+	case "personal_token", "workos_session":
+	default:
+		return false
+	}
+	if p.Role != "admin" || !hasPermission(p, "admin") {
+		return false
+	}
+	found, err := s.Store.IsPlatformAdmin(r.Context(), p.User.ID)
+	if err != nil && s.Log != nil {
+		s.Log.Error("platform administrator lookup failed", "error", err)
+	}
+	return err == nil && found
 }

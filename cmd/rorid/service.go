@@ -31,7 +31,7 @@ const databaseGrants = `GRANT USAGE ON SCHEMA public TO jarvis;
  -- typed administrator operations and signed WorkOS ingestion synchronize it.
  -- These are not SELECT-only grants and are not claimed as forced tenant RLS.
  GRANT SELECT,INSERT,UPDATE ON organizations,organization_memberships TO jarvis;
- GRANT EXECUTE ON FUNCTION jarvis_authenticate_alien(bytea),jarvis_authenticate_token(bytea),jarvis_device_identity(text),jarvis_enrollment_identity(text),jarvis_has_run_capacity(text,text) TO jarvis;
+ GRANT EXECUTE ON FUNCTION jarvis_authenticate_alien(bytea),jarvis_authenticate_token(bytea),jarvis_device_identity(text),jarvis_enrollment_identity(text),jarvis_has_run_capacity(text,text),jarvis_platform_counts(),jarvis_platform_project_grants(),jarvis_shared_projects(text) TO jarvis;
  GRANT DELETE ON device_auth_nonces TO jarvis;
  GRANT DELETE ON egress_rules TO jarvis;
  GRANT DELETE ON project_notification_channels TO jarvis;
@@ -294,6 +294,18 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	mail, err := loadMailConfig(lookup, startup.Environment == "production")
 	if err != nil {
 		return err
+	}
+	// Platform administrators run every tenant, so they come only from this
+	// explicit list; an organization role never grants the platform level.
+	if emails := references(lookup("RORI_PLATFORM_ADMIN_EMAILS")); len(emails) > 0 {
+		granted, missing, seedErr := store.SeedPlatformAdmins(ctx, emails)
+		if seedErr != nil {
+			return fmt.Errorf("seed platform administrators: %w", seedErr)
+		}
+		log.Info("platform.admins_seeded", "granted", granted, "no_account_yet", len(missing))
+		for _, address := range missing {
+			log.Warn("platform.admin_has_no_account", "email", address)
+		}
 	}
 	notifier := &notify.Sender{HTTP: &http.Client{Timeout: 20 * time.Second}, Checker: store, EgressOptions: config.EgressOptions, Mail: mail, ConsoleURL: config.PublicURL}
 	controlServer := &api.Server{Notifier: notifier, Store: store, Token: startup.BootstrapToken, Model: provider.Reference("openai", config.OpenAIModel), Models: api.ModelPolicy{

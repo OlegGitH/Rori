@@ -11,6 +11,8 @@ export type AuthUser = {
   active_organization_id: string;
   auth_method: string;
   permissions: string[];
+  /** True only for a platform administrator, who may manage every tenant. */
+  platform?: boolean;
   // Older bootstrap-token API responses predate organization switching and omit this field.
   memberships?: Array<{
     organization_id: string;

@@ -77,7 +77,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
     return () => { active = false; };
   }, [router]);
 
-  const permitted = useMemo(() => navigation.map((group) => ({ ...group, items: group.items.filter((item) => authUser?.role === "admin" || (item.href !== "/users" && item.href !== "/settings/vault")) })), [authUser]);
+  const permitted = useMemo(() => navigation.map((group) => ({ ...group, items: group.items.filter((item) => item.href === "/platform-admin" ? authUser?.platform === true : authUser?.role === "admin" || (item.href !== "/users" && item.href !== "/settings/vault")) })), [authUser]);
   const activeNavItem = useMemo(() => permitted.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label }))).filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0], [pathname, permitted]);
   // Live and derived modules are the product; demonstration and planned
   // modules are the roadmap and appear only on request (or while open).

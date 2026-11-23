@@ -349,3 +349,12 @@ at most $20, and judges it from the records it leaves.
 ## Interpret security scores
 
 Risk and trust are heuristic indices, not calibrated attack probabilities. Model critic opinions are not independent verification. Registration is not runtime attestation. See [Understand signals, scores and limits](understanding-signals.md) for the current audit, replay and evidence boundaries.
+
+## Platform administrators and shared projects
+
+Managing tenants is a separate authority from administering one organization. Only a
+platform administrator (listed in `RORI_PLATFORM_ADMIN_EMAILS` or added by another) can
+reach `/v1/platform/*`; an organization `admin` role never opens it, and service tokens
+and external agents are refused. A project is shown to another tenant only as a read-only
+projection computed in the database, never by widening row-level security. See
+[tenants, roles and shared projects](tenancy.md).

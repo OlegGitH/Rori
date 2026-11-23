@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { userAccessService } from "@/services/users";
+import { RolesPanel } from "./roles-panel";
 import type { AuthUser, IssuedUserToken, UserToken } from "@/types/auth";
 
 const field = "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
@@ -76,6 +77,7 @@ export function UsersPage() {
 
   return <>
     <PageHeader eyebrow="System" title="Users & Access" description="Create individual identities, assign control-plane roles, and issue revocable personal access tokens." status={`${users.length} identities`} />
+    <RolesPanel />
     {error && <div className="mb-4 rounded-md border border-bad-line bg-bad-soft px-4 py-3 text-xs text-bad">{error}</div>}
     {issued && <Card className="mb-4 border-warn-line bg-warn-soft"><CardHeader><CardTitle className="flex items-center gap-2 text-warn"><KeyRound size={15} />Copy this token now</CardTitle><Badge severity="warning">Shown once</Badge></CardHeader><CardContent><p className="mb-3 text-xs text-warn">Rori stores only its SHA-256 hash. This secret cannot be recovered after you leave this page.</p><div className="flex gap-2"><code className="min-w-0 flex-1 overflow-x-auto rounded border border-warn-line bg-surface p-3 text-xs">{issued.token}</code><Button variant="outline" onClick={() => void navigator.clipboard.writeText(issued.token).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? "Copied" : "Copy"}</Button></div></CardContent></Card>}
     <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">

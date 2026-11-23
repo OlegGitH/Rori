@@ -92,6 +92,9 @@ func (s *Store) CreateProject(ctx context.Context, in ProjectInput) (json.RawMes
 	}
 	id := ID()
 	err := s.tx(ctx, func(tx pgx.Tx) error {
+		if err := enforceOrganizationLimit(ctx, tx, "projects"); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO projects(id,title,description,status,owner_id,project_type,development_status,deployment_status,version,repository_url,application_url,logs_url)
 			VALUES($1,$2,COALESCE($3,''),COALESCE($4,'active'),$5,COALESCE($6,'general'),COALESCE($7,'planning'),COALESCE($8,'not_deployed'),COALESCE($9,''),COALESCE($10,''),COALESCE($11,''),COALESCE($12,''))`,
 			id, in.Title, in.Description, in.Status, actorUserID(ctx), in.ProjectType, in.DevelopmentStatus, in.DeploymentStatus, in.Version, in.RepositoryURL, in.ApplicationURL, in.LogsURL); err != nil {

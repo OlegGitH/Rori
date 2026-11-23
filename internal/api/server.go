@@ -208,6 +208,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/control-plane/snapshot", s.controlPlaneSnapshot)
 	mux.HandleFunc("POST /v1/webhooks/workos", s.workOSWebhook)
 	mux.HandleFunc("GET /v1/organizations", s.organizations)
+	s.platformRoutes(mux)
 	mux.HandleFunc("GET /v1/organizations/{id}/tokens", s.organizationTokens)
 	mux.HandleFunc("POST /v1/organizations/{id}/tokens", s.issueOrganizationToken)
 	mux.HandleFunc("DELETE /v1/organizations/{id}/tokens/{token_id}", s.revokeOrganizationToken)
@@ -379,6 +380,7 @@ func (s *Server) Handler() http.Handler {
 				}
 				return
 			}
+			identity.Platform = s.platformAccess(r, identity)
 			if !authorized(identity, r) {
 				write(w, 403, map[string]string{"error": "forbidden"})
 				return

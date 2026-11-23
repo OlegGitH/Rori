@@ -116,6 +116,8 @@ export const moduleStatusRegistry: Record<string, ModuleStatusRecord> = Object.f
   operational("docs/[slug]", "Versioned repository documentation", "Read-only documentation"),
   derived("architecture", "Versioned diagrams and live backend health", "Read-only architecture view"),
   operational("integrations", "Provider, identity, Temporal, Redis, MCP, and webhook connections", "Signed webhook delivery with retries"),
+  operational("platform-admin", "Organizations, platform administrators and project grants", "Platform-administrator-only APIs; tenant isolation unchanged; limits enforced on user and project creation; sharing is a read-only projection"),
+  operational("shared-projects", "Projects other organizations shared with this one", "Read-only projection of title, status and links; no tasks, repository, logs or customer data"),
   operational("users", "Organization memberships and tokens", "Organization-local membership and token APIs; last active local admin protection; separate authoritative IdP revocation"),
   operational("settings/vault", "Encrypted provider credential metadata, saved test observations and advisory API guidance", "Explicit credential create, test, rotate and revoke APIs; rotation clears cached connection results"),
   operational("settings", "Organization settings and versioned working rules", "Administrator settings API; rules are frozen agent guidance, not an automatic deployment executor"),

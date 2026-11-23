@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Layers, Bell,Activity, BadgeCheck, BookOpen, Bot, Boxes, BrainCircuit, Bug, CircleDollarSign, ClipboardCheck, CloudCog, CodeXml, Database, FileClock, Fingerprint, FlaskConical, FolderKanban, Gavel, GitBranch, Globe2, KeyRound, Laptop, LayoutDashboard, LockKeyhole, MemoryStick, Network, Orbit, PackageSearch, RadioTower, Scale, ScrollText, Settings, Shield, ShieldAlert, ShieldCheck, Siren, Smartphone, Split, TestTubeDiagonal, Users, Waypoints, Wrench } from "lucide-react";
+import { Building2, Share2, Layers, Bell,Activity, BadgeCheck, BookOpen, Bot, Boxes, BrainCircuit, Bug, CircleDollarSign, ClipboardCheck, CloudCog, CodeXml, Database, FileClock, Fingerprint, FlaskConical, FolderKanban, Gavel, GitBranch, Globe2, KeyRound, Laptop, LayoutDashboard, LockKeyhole, MemoryStick, Network, Orbit, PackageSearch, RadioTower, Scale, ScrollText, Settings, Shield, ShieldAlert, ShieldCheck, Siren, Smartphone, Split, TestTubeDiagonal, Users, Waypoints, Wrench } from "lucide-react";
 
 export interface NavItem { href: string; label: string; icon: LucideIcon; section: string }
 export interface NavGroup { label: string; icon: LucideIcon; items: NavItem[] }
@@ -9,6 +9,7 @@ export const navigation: NavGroup[] = [
     { href: "/mobile", label: "Mobile Control", icon: Smartphone, section: "Overview" },
     { href: "/project-overview", label: "Project Overview", icon: Boxes, section: "Overview" },
     { href: "/dashboard", label: "Command Center", icon: LayoutDashboard, section: "Overview" }, { href: "/portfolio", label: "Project Portfolio", icon: FolderKanban, section: "Overview" },
+    { href: "/shared-projects", label: "Shared Projects", icon: Share2, section: "Overview" },
     { href: "/projects", label: "Manage Projects", icon: FolderKanban, section: "Projects & work" }, { href: "/work", label: "Work inbox", icon: ClipboardCheck, section: "Projects & work" }, { href: "/missions", label: "Missions", icon: Orbit, section: "Projects & work" },
     { href: "/execution-queues", label: "Execution Queues", icon: Layers, section: "Projects & work" },
     { href: "/project-scans", label: "Project Scans", icon: ShieldCheck, section: "Projects & work" },
@@ -55,6 +56,7 @@ export const navigation: NavGroup[] = [
     { href: "/docs", label: "Documentation", icon: BookOpen, section: "Guidance" },
     { href: "/architecture", label: "Architecture Atlas", icon: Boxes, section: "Guidance" },
     { href: "/integrations", label: "Integrations", icon: CloudCog, section: "Administration" }, { href: "/users", label: "Users", icon: Users, section: "Administration" },
+    { href: "/platform-admin", label: "Tenants", icon: Building2, section: "Administration" },
     { href: "/settings/vault", label: "Credential Vault", icon: KeyRound, section: "Administration" }, { href: "/settings", label: "Settings", icon: Settings, section: "Administration" },
   ]},
 ];
