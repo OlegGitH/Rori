@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useResource } from "@/features/platform/shared";
+import { CreateWorkButton } from "@/features/work/create-work-dialog";
 import { projectService } from "@/services/projects";
 import type { BackendObjective, BackendProject } from "@/services/backend-types";
 import { objectiveProgress, projectIllustration, projectWebsiteLabel, safeProjectURL } from "./project-overview-model";
@@ -25,7 +26,7 @@ export function ProjectOverviewPage() {
   async function refresh() { setRefreshing(true); try { await portfolio.reload(); } finally { setRefreshing(false); } }
 
   return <div className="mx-auto max-w-[1500px]">
-    <PageHeader title="Project Overview" description="Your projects, at a glance. Explore a card to see its purpose, website and delivery state." actions={<div className="flex gap-2"><Link href="/portfolio"><Button variant="outline"><FolderKanban size={14} />Manage portfolio</Button></Link><Button variant="outline" disabled={refreshing} onClick={() => void refresh()}><RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />Refresh projects</Button></div>} />
+    <PageHeader title="Project Overview" description="Your projects, at a glance. Explore a card to see its purpose, website and delivery state." actions={<div className="flex flex-wrap gap-2"><CreateWorkButton kind="project" label="New project" onSaved={() => void refresh()} /><Link href="/portfolio"><Button variant="outline"><FolderKanban size={14} />Manage portfolio</Button></Link><Button variant="outline" disabled={refreshing} onClick={() => void refresh()}><RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />Refresh projects</Button></div>} />
     <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{[
       { label: "Projects", value: projects.length, icon: Layers },
       { label: "Website links", value: projects.filter((project) => safeProjectURL(project.application_url)).length, icon: Globe2 },
