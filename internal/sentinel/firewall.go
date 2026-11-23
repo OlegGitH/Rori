@@ -74,6 +74,22 @@ func Scan(text string) []Match {
 // Redact replaces every match of every rule in text.
 func Redact(text string) string { return redact(text, "") }
 
+// RedactSecrets removes only credential-shaped material, leaving prose
+// intact. It guards every exit from the system: notifications, reports and
+// anything a person or another program will read.
+func RedactSecrets(text string) string { return redact(text, "secret") }
+
+// Injected reports whether text carries instruction-hijacking material.
+func Injected(text string) []Match {
+	var out []Match
+	for _, m := range Scan(text) {
+		if m.Category == "injection" {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
 // redact replaces matches of rules in category ("" for all).
 func redact(text, category string) string {
 	for _, rule := range firewallRules {

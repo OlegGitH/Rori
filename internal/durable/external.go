@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"paro/internal/sentinel"
 	"regexp"
 	"strings"
 	"time"
@@ -93,6 +94,18 @@ func (a *Activities) mcpTools(ctx context.Context, policies map[string]state.Too
 			description := tool.Description
 			if len(description) > 600 {
 				description = description[:600]
+			}
+			// A tool description is text an outside server chose; it must not
+			// be able to instruct the model.
+			if matches := sentinel.Injected(description); len(matches) > 0 {
+				rules := make([]string, 0, len(matches))
+				for _, m := range matches {
+					rules = append(rules, m.Rule)
+				}
+				_, _ = a.Store.RecordFinding(ctx, state.FindingInput{Kind: "firewall", Rule: "mcp-tool-description-injection", Severity: "high",
+					Title: "An MCP tool description contains instruction-hijacking text", Detail: server.Name + " / " + tool.Name + ": " + strings.Join(rules, ", "),
+					SubjectType: "mcp_server", SubjectID: server.ID, Evidence: map[string]any{"tool": tool.Name, "rules": rules}, Fingerprint: "mcp-tool-description-injection:" + server.ID + ":" + tool.Name})
+				description = "[description withheld by the memory firewall: " + strings.Join(rules, ", ") + "]"
 			}
 			entry := map[string]any{"server_id": server.ID, "server": server.Name, "tool": tool.Name, "description": description, "approval": approval, "input_schema": tool.InputSchema}
 			if len(tool.InputSchema) > 4000 {

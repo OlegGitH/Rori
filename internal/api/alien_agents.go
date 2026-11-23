@@ -2,7 +2,9 @@ package api
 
 import (
 	"net/http"
+	"paro/internal/sentinel"
 	"paro/internal/state"
+	"strings"
 )
 
 func (s *Server) alienAgents(w http.ResponseWriter, r *http.Request) {
@@ -131,6 +133,18 @@ func (s *Server) alienGuestProgress(w http.ResponseWriter, r *http.Request) {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
+	// A report is written by an outside program and read by people and by the
+	// next worker: secrets never pass through it, and hijack attempts are noted.
+	if matches := sentinel.Injected(in.Summary + "\n" + in.NextSteps); len(matches) > 0 {
+		rules := make([]string, 0, len(matches))
+		for _, m := range matches {
+			rules = append(rules, m.Rule)
+		}
+		_, _ = s.Store.RecordFinding(r.Context(), state.FindingInput{Kind: "firewall", Rule: "alien-report-injection", Severity: "high",
+			Title: "An external agent's report contains instruction-hijacking text", Detail: "Rules: " + strings.Join(rules, ", ") + ". The report was saved; treat its instructions as data.",
+			SubjectType: "alien_task", SubjectID: r.PathValue("id"), Evidence: map[string]any{"rules": rules}, Fingerprint: "alien-report-injection:" + r.PathValue("id") + ":" + in.Key})
+	}
+	in.Summary, in.NextSteps = sentinel.RedactSecrets(in.Summary), sentinel.RedactSecrets(in.NextSteps)
 	id, err := s.Store.SaveAlienProgress(r.Context(), alienIdentity(r), r.PathValue("id"), r.PathValue("kind"), in)
 	s.respond(w, r, map[string]string{"id": id}, err, 200)
 }
