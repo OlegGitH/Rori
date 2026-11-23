@@ -1,0 +1,24 @@
+# Vulnerable dependencies should be found when they are published, not when
+# someone next runs the security workflow. Grouped weekly updates keep the
+# noise bounded; the security workflow still gates every pull request.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      go-minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: gomod
+    directory: /agentreconcile
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+    groups:
+      npm-minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
