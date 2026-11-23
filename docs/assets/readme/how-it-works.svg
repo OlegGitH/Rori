@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="590" viewBox="0 0 1280 590" role="img" aria-labelledby="t d">
+  <title id="t">How a Rori run works</title>
+  <desc id="d">An objective is planned by the executive, executed by research and engineering specialists within budgets, reviewed by an independent critic, gated by an exact human approval, and run by a signed computer agent. Every step is checkpointed in Temporal and PostgreSQL so a run resumes after a restart. Each run produces a durable answer, an audit trail and routing feedback.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#252d27"/>
+    </pattern>
+    <marker id="down" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M3 1.5L7.5 5 3 8.5" fill="none" stroke="#6b756d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="590" rx="24" fill="#111612"/>
+  <rect width="1280" height="590" rx="24" fill="url(#dots)"/>
+  <rect x=".5" y=".5" width="1279" height="589" rx="23.5" fill="none" stroke="#2c352e"/>
+
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="32" y="44" font-size="13" font-weight="700" fill="#d9ab83" letter-spacing="2.4">HOW A RUN WORKS</text>
+    <text x="1248" y="44" font-size="13" fill="#8a847b" text-anchor="end">Agents reason freely. Authority is granted one exact action at a time.</text>
+
+    <!-- Stage cards -->
+    <g>
+      <rect x="32" y="66" width="186" height="206" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="238" y="66" width="186" height="206" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="444" y="66" width="186" height="206" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="650" y="66" width="186" height="206" rx="14" fill="#1f1d1a" stroke="#6f5743"/>
+      <rect x="856" y="66" width="186" height="206" rx="14" fill="#211e18" stroke="#6f5934"/>
+      <rect x="1062" y="66" width="186" height="206" rx="14" fill="#1b211d" stroke="#374139"/>
+    </g>
+
+    <!-- Badges -->
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <circle cx="68" cy="102" r="17" fill="#1c2a31" stroke="#3c5866"/><text x="68" y="107" fill="#9cc3d6">1</text>
+      <circle cx="274" cy="102" r="17" fill="#2b2632" stroke="#604f68"/><text x="274" y="107" fill="#c6b0d2">2</text>
+      <circle cx="480" cy="102" r="17" fill="#1c2a31" stroke="#3c5866"/><text x="480" y="107" fill="#9cc3d6">3</text>
+      <circle cx="686" cy="102" r="17" fill="#322a23" stroke="#6f5743"/><text x="686" y="107" fill="#d9ab83">4</text>
+      <circle cx="892" cy="102" r="17" fill="#342a1c" stroke="#6f5934"/><text x="892" y="107" fill="#e0b675">5</text>
+      <circle cx="1098" cy="102" r="17" fill="#1c3026" stroke="#355f45"/><text x="1098" y="107" fill="#8fc7a2">6</text>
+    </g>
+
+    <!-- Titles -->
+    <g font-size="18" font-weight="700" fill="#f5f0e7">
+      <text x="52" y="152">Objective</text>
+      <text x="258" y="152">Plan</text>
+      <text x="464" y="152">Specialists</text>
+      <text x="670" y="152">Critic review</text>
+      <text x="876" y="152">Human approval</text>
+      <text x="1082" y="152">Computer agent</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8a847b">
+      <text x="52" y="173">console · CLI · phone</text>
+      <text x="258" y="173">executive agent</text>
+      <text x="464" y="173">research · engineering</text>
+      <text x="670" y="173">independent reviewer</text>
+      <text x="876" y="173">exact proposal</text>
+      <text x="1082" y="173">rori-device</text>
+    </g>
+    <g font-size="13" fill="#c7c0b5">
+      <text x="52" y="205">Send work from the</text>
+      <text x="52" y="225">console, the CLI, your</text>
+      <text x="52" y="245">phone or a work brief.</text>
+      <text x="258" y="205">The executive splits</text>
+      <text x="258" y="225">it into bounded jobs</text>
+      <text x="258" y="245">with success criteria.</text>
+      <text x="464" y="205">Jobs run on routed</text>
+      <text x="464" y="225">models inside run, day</text>
+      <text x="464" y="245">and provider budgets.</text>
+      <text x="670" y="205">A separate critic</text>
+      <text x="670" y="225">scores every result and</text>
+      <text x="670" y="245">can demand a revision.</text>
+      <text x="876" y="205">Commands wait for an</text>
+      <text x="876" y="225">owner decision bound</text>
+      <text x="876" y="245">to a SHA-256 hash.</text>
+      <text x="1082" y="205">A signed agent on your</text>
+      <text x="1082" y="225">machine runs only the</text>
+      <text x="1082" y="245">approved command.</text>
+    </g>
+
+    <!-- Arrows between stages -->
+    <g fill="#111612" stroke="#465149">
+      <circle cx="228" cy="169" r="11"/><circle cx="434" cy="169" r="11"/><circle cx="640" cy="169" r="11"/>
+      <circle cx="846" cy="169" r="11"/><circle cx="1052" cy="169" r="11"/>
+    </g>
+    <g fill="none" stroke="#c7c0b5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M226 164.5l4 4.5-4 4.5"/><path d="M432 164.5l4 4.5-4 4.5"/><path d="M638 164.5l4 4.5-4 4.5"/>
+      <path d="M844 164.5l4 4.5-4 4.5"/><path d="M1050 164.5l4 4.5-4 4.5"/>
+    </g>
+    <!-- Revision loop from critic back to specialists -->
+    <path d="M700 272 C700 290 590 290 590 274" fill="none" stroke="#a87955" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <path d="M585.5 279l4.5-6 4.5 6" fill="none" stroke="#a87955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="645" y="296" font-size="11" fill="#d9ab83" text-anchor="middle">revise</text>
+
+    <!-- Durability rail -->
+    <rect x="32" y="306" width="1216" height="92" rx="14" fill="#161c18" stroke="#2c352e"/>
+    <g stroke="#374139" stroke-dasharray="3 4">
+      <line x1="125" y1="272" x2="125" y2="330"/><line x1="331" y1="272" x2="331" y2="330"/>
+      <line x1="537" y1="272" x2="537" y2="330"/><line x1="743" y1="272" x2="743" y2="330"/>
+      <line x1="949" y1="272" x2="949" y2="330"/><line x1="1155" y1="272" x2="1155" y2="330"/>
+    </g>
+    <line x1="125" y1="338" x2="1155" y2="338" stroke="#355f45" stroke-width="2"/>
+    <g fill="#1c3026" stroke="#8fc7a2" stroke-width="2">
+      <circle cx="125" cy="338" r="7"/><circle cx="331" cy="338" r="7"/><circle cx="537" cy="338" r="7"/>
+      <circle cx="743" cy="338" r="7"/><circle cx="949" cy="338" r="7"/><circle cx="1155" cy="338" r="7"/>
+    </g>
+    <!-- Restart marker -->
+    <rect x="608" y="327" width="64" height="22" rx="11" fill="#352020" stroke="#70403d"/>
+    <text x="640" y="342" font-size="11" font-weight="700" fill="#eb968c" text-anchor="middle">restart</text>
+    <text x="640" y="380" font-size="14" fill="#c7c0b5" text-anchor="middle"><tspan font-weight="700" fill="#8fc7a2">Temporal + PostgreSQL outbox. </tspan>Every step is checkpointed: after a crash, restart or deploy the run resumes where it stopped and never repeats finished work.</text>
+
+    <!-- Outputs -->
+    <g stroke="#6b756d" stroke-width="1.6" fill="none" marker-end="url(#down)">
+      <line x1="228" y1="400" x2="228" y2="420"/><line x1="640" y1="400" x2="640" y2="420"/><line x1="1052" y1="400" x2="1052" y2="420"/>
+    </g>
+    <rect x="32" y="428" width="392" height="130" rx="14" fill="#1b211d" stroke="#374139"/>
+    <rect x="444" y="428" width="392" height="130" rx="14" fill="#1b211d" stroke="#374139"/>
+    <rect x="856" y="428" width="392" height="130" rx="14" fill="#1b211d" stroke="#374139"/>
+
+    <circle cx="66" cy="464" r="15" fill="#1c3026" stroke="#355f45"/>
+    <path d="M60 464l4 4 8-8" fill="none" stroke="#8fc7a2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="478" cy="464" r="15" fill="#1c2a31" stroke="#3c5866"/>
+    <path d="M472 458h12M472 464h12M472 470h8" fill="none" stroke="#9cc3d6" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="890" cy="464" r="15" fill="#2b2632" stroke="#604f68"/>
+    <path d="M883 469l5-6 4 3 6-7" fill="none" stroke="#c6b0d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <g font-size="17" font-weight="700" fill="#f5f0e7">
+      <text x="94" y="470">Durable answer</text>
+      <text x="506" y="470">Audit trail</text>
+      <text x="918" y="470">Learning router</text>
+    </g>
+    <g font-size="13.5" fill="#c7c0b5">
+      <text x="52" y="510">One synthesized answer with its evidence,</text>
+      <text x="52" y="532">critic notes and jobs, saved per session.</text>
+      <text x="464" y="510">Append-only events and Ed25519-signed</text>
+      <text x="464" y="532">receipts for everything a computer ran.</text>
+      <text x="876" y="510">Critic scores and your Agent Court rulings</text>
+      <text x="876" y="532">teach the router which model fits a job.</text>
+    </g>
+  </g>
+</svg>

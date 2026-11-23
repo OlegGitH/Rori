@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="744" viewBox="0 0 1280 744" role="img" aria-labelledby="t d">
+  <title id="t">Rori architecture</title>
+  <desc id="d">Clients (CLI, Alien agents, browser, phone) reach a private control plane made of a Next.js console, a Go API, PostgreSQL, Redis, Temporal and a Go worker. Registered computers connect outbound over signed HTTPS. Only the worker calls model providers, through an egress allowlist.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#252d27"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5 1 8.5" fill="none" stroke="#8a948c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1.5L8.5 5 1 8.5" fill="none" stroke="#d9ab83" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="744" rx="24" fill="#111612"/>
+  <rect width="1280" height="744" rx="24" fill="url(#dots)"/>
+  <rect x=".5" y=".5" width="1279" height="743" rx="23.5" fill="none" stroke="#2c352e"/>
+
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="32" y="40" font-size="13" font-weight="700" fill="#d9ab83" letter-spacing="2.4">ARCHITECTURE</text>
+    <line x1="1128" y1="36" x2="1156" y2="36" stroke="#6b756d" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="1248" y="40" font-size="12.5" fill="#8a847b" text-anchor="end">trust boundary</text>
+
+    <!-- Control-plane trust boundary -->
+    <rect x="300" y="60" width="650" height="612" rx="18" fill="#141a16" stroke="#56615a" stroke-width="1.5" stroke-dasharray="7 6"/>
+    <text x="324" y="656" font-size="11.5" font-weight="700" fill="#8a847b" letter-spacing="1.8">RORI CONTROL PLANE · PRIVATE NETWORK</text>
+
+    <!-- Client wiring -->
+    <g fill="none" stroke="#8a948c" stroke-width="1.6">
+      <path d="M260 132H280V100H780V114" marker-end="url(#arrow)"/>
+      <path d="M260 251H280V132"/>
+      <path d="M260 418H290V200H326" marker-end="url(#arrow)"/>
+      <path d="M260 530H290V418"/>
+    </g>
+    <text x="540" y="93" font-size="11.5" fill="#8a847b" text-anchor="middle">bearer token · scoped guest token</text>
+
+    <!-- Clients -->
+    <g>
+      <rect x="32" y="84" width="228" height="96" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="32" y="196" width="228" height="110" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="32" y="370" width="228" height="96" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="32" y="482" width="228" height="96" rx="14" fill="#1b211d" stroke="#374139"/>
+    </g>
+    <g font-size="16" font-weight="700" fill="#f5f0e7">
+      <text x="52" y="120">rori CLI</text>
+      <text x="52" y="232">Alien agents</text>
+      <text x="52" y="406">Browser</text>
+      <text x="52" y="518">Phone</text>
+    </g>
+    <g font-size="12.5" fill="#c7c0b5">
+      <text x="52" y="144">Interactive terminal client</text>
+      <text x="52" y="163">Personal access token</text>
+      <text x="52" y="256">Codex · Claude Code · Gemini CLI</text>
+      <text x="52" y="275">Scoped project tasks, checkpoints</text>
+      <text x="52" y="294">and reviewed handoffs</text>
+      <text x="52" y="430">Mission Control console</text>
+      <text x="52" y="449">HTTP-only session cookie</text>
+      <text x="52" y="542">Mobile Mission Control</text>
+      <text x="52" y="561">Projects, approvals, computers</text>
+    </g>
+
+    <!-- Control-plane services -->
+    <g>
+      <rect x="330" y="118" width="280" height="124" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="640" y="118" width="280" height="124" rx="14" fill="#1f1d1a" stroke="#6f5743"/>
+      <rect x="330" y="318" width="280" height="124" rx="14" fill="#1b211d" stroke="#3c5866"/>
+      <rect x="640" y="318" width="280" height="124" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="330" y="518" width="280" height="124" rx="14" fill="#1b211d" stroke="#374139"/>
+      <rect x="640" y="518" width="280" height="124" rx="14" fill="#1f1d1a" stroke="#6f5743"/>
+    </g>
+    <g font-size="17" font-weight="700" fill="#f5f0e7">
+      <text x="350" y="154">Next.js console</text>
+      <text x="660" y="154">Go API</text>
+      <text x="350" y="354">PostgreSQL</text>
+      <text x="660" y="354">Redis</text>
+      <text x="350" y="554">Temporal</text>
+      <text x="660" y="554">Go worker</text>
+    </g>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8a847b" text-anchor="end">
+      <text x="590" y="153">:3000</text>
+      <text x="900" y="153">rorid api · :8080</text>
+      <text x="590" y="353">source of truth</text>
+      <text x="900" y="353">limits</text>
+      <text x="590" y="553">execution</text>
+      <text x="900" y="553">rorid worker</text>
+    </g>
+    <g font-size="12.5" fill="#c7c0b5">
+      <text x="350" y="182">Operator UI and server-side proxy</text>
+      <text x="350" y="202">Short-lived tokens, never in JS</text>
+      <text x="350" y="222">Device proxy for computer agents</text>
+      <text x="660" y="182">Roles, strict JSON, idempotency</text>
+      <text x="660" y="202">Tenant-scoped, row-level security</text>
+      <text x="660" y="222">Outbox dispatcher to Temporal</text>
+      <text x="350" y="382">Runs, jobs, approvals, evidence</text>
+      <text x="350" y="402">Append-only audit events</text>
+      <text x="350" y="422">Encrypted credential vault</text>
+      <text x="660" y="382">Distributed request limits</text>
+      <text x="660" y="402">Provider concurrency leases</text>
+      <text x="660" y="422">Circuit-breaker state</text>
+      <text x="350" y="582">Workflow history and schedules</text>
+      <text x="350" y="602">Retries, cancellation, recovery</text>
+      <text x="350" y="622">Stable workflow IDs, no duplicates</text>
+      <text x="660" y="582">Executive, specialists, critic</text>
+      <text x="660" y="602">Budget admission before each call</text>
+      <text x="660" y="622">Only process that decrypts keys</text>
+    </g>
+
+    <!-- Internal wiring -->
+    <g fill="none" stroke="#8a948c" stroke-width="1.6" marker-end="url(#arrow)">
+      <line x1="610" y1="180" x2="636" y2="180"/>
+      <line x1="700" y1="242" x2="566" y2="314"/>
+      <line x1="780" y1="242" x2="780" y2="314"/>
+      <line x1="610" y1="580" x2="636" y2="580"/>
+      <line x1="700" y1="518" x2="566" y2="446"/>
+      <line x1="780" y1="518" x2="780" y2="446"/>
+    </g>
+    <line x1="470" y1="442" x2="470" y2="514" stroke="#d9ab83" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+    <text x="482" y="476" font-size="11.5" font-weight="700" fill="#d9ab83">outbox</text>
+    <text x="482" y="492" font-size="11.5" fill="#8a847b">same transaction</text>
+
+    <!-- Right column -->
+    <rect x="1000" y="118" width="248" height="208" rx="14" fill="#1b211d" stroke="#355f45"/>
+    <text x="1020" y="154" font-size="17" font-weight="700" fill="#f5f0e7">Your computers</text>
+    <text x="1020" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8fc7a2">rori-device</text>
+    <g font-size="12.5" fill="#c7c0b5">
+      <text x="1020" y="204">macOS · Linux · Windows</text>
+      <text x="1020" y="226">Ed25519 key made on the machine</text>
+      <text x="1020" y="248">Outbound only, no open port</text>
+      <text x="1020" y="270">Confined to one workspace</text>
+      <text x="1020" y="292">Granted capabilities only</text>
+    </g>
+
+    <rect x="1000" y="440" width="248" height="202" rx="14" fill="#1b211d" stroke="#604f68"/>
+    <text x="1020" y="476" font-size="17" font-weight="700" fill="#f5f0e7">Model providers</text>
+    <text x="1020" y="496" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#c6b0d2">routed per role and budget</text>
+    <g font-size="12.5" fill="#c7c0b5">
+      <text x="1020" y="526">OpenAI · Anthropic</text>
+      <text x="1020" y="548">Google Gemini · Perplexity</text>
+      <text x="1020" y="570">OpenRouter · Groq · Mistral</text>
+      <text x="1020" y="592">Hugging Face · APINex</text>
+      <text x="1020" y="614">Any OpenAI-compatible API</text>
+    </g>
+
+    <g fill="none" stroke="#8a948c" stroke-width="1.6" marker-end="url(#arrow)">
+      <line x1="1000" y1="180" x2="924" y2="180"/>
+      <line x1="920" y1="580" x2="996" y2="580"/>
+    </g>
+    <g font-size="11" fill="#8a847b" text-anchor="middle">
+      <text x="960" y="170">signed</text>
+      <text x="960" y="198">HTTPS</text>
+      <text x="960" y="570">egress</text>
+      <text x="960" y="598">allowlist</text>
+    </g>
+
+    <text x="640" y="712" font-size="13" fill="#8a847b" text-anchor="middle">Loopback by default: console on 127.0.0.1:3000, API on 127.0.0.1:8080. PostgreSQL, Redis and Temporal stay private; remote access uses one HTTPS control domain.</text>
+  </g>
+</svg>
