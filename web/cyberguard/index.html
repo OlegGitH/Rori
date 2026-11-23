@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css">
+<title>Rori CyberGuard</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><div><p class="eyebrow">Rori</p><h1>CyberGuard</h1></div></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#overview" data-tab="overview">Overview</a>
+    <a href="#investigations" data-tab="investigations">Investigations</a>
+    <a href="#events" data-tab="events">Events</a>
+    <a href="#cases" data-tab="cases">Cases & evidence</a>
+    <a href="#patterns" data-tab="patterns">Patterns</a>
+    <a href="#protection" data-tab="protection">Protection</a>
+    <a href="#connections" data-tab="connections">Connections</a>
+    <a href="#exchange" data-tab="exchange">Intelligence</a>
+    <a href="#guide" data-tab="guide">Guide</a>
+    <a href="#assets" data-tab="assets">Assets</a>
+    <a href="#hypotheses" data-tab="hypotheses">Hypotheses</a>
+    <a href="#signins" data-tab="signins">Refused sign-ins</a>
+    <a href="#honeytokens" data-tab="honeytokens">Honeytokens</a>
+  </nav>
+  <div class="session" id="session"></div>
+</header>
+<main id="main">
+  <p id="notice" class="notice" hidden></p>
+  <div class="toolbar"><span id="refresh-status" class="muted" role="status">Loading saved records…</span><button id="refresh" type="button" class="quiet">Refresh</button></div>
+  <section id="overview" class="panel"></section>
+  <section id="investigations" class="panel" hidden></section>
+  <section id="events" class="panel" hidden></section>
+  <section id="cases" class="panel" hidden></section>
+  <section id="patterns" class="panel" hidden></section>
+  <section id="protection" class="panel" hidden></section>
+  <section id="connections" class="panel" hidden></section>
+  <section id="exchange" class="panel" hidden></section>
+  <section id="guide" class="panel" hidden></section>
+  <section id="assets" class="panel" hidden></section>
+  <section id="hypotheses" class="panel" hidden></section>
+  <section id="signins" class="panel" hidden></section>
+  <section id="honeytokens" class="panel" hidden></section>
+</main>
+<footer class="foot">Collection is asset-bound. Every restriction needs human approval. Disconnected integrations provide no live coverage. No alerts is not evidence of no attacks. A hypothesis is never a prediction.</footer>
+<script src="/operations.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -39,6 +39,24 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+  cyberguard:
+    build: ./web/cyberguard
+    image: paro-cyberguard:0.2.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:3900:3900"]
+    environment:
+      RORI_API_URL: http://api:8080
+      CYBERGUARD_ALLOW_INTERNAL_HTTP: "true" # Docker service network only; public origins require TLS
+      CYBERGUARD_PROJECT_ID: ${CYBERGUARD_PROJECT_ID:-}
+      CYBERGUARD_PUBLIC_URL: ${CYBERGUARD_PUBLIC_URL:-http://127.0.0.1:3900}
+      MISSION_CONTROL_PUBLIC_URL: ${MISSION_CONTROL_PUBLIC_URL:-http://127.0.0.1:3000}
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:3900/health]
+      interval: 10s
+      timeout: 3s
+      retries: 5
   fly-brain:
     build: ./web/fly-brain
     image: paro-fly-brain:0.1

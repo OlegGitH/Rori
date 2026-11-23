@@ -23,6 +23,7 @@ import { ProjectBoardPage } from "@/features/projects/project-board-page";
 import { DevicesPage } from "@/features/devices/devices-page";
 import { UsersPage } from "@/features/system/users-page";
 import { TenantsPage } from "@/features/platform/tenants-page";
+import { CyberGuardPage } from "@/features/cyberguard/cyberguard-page";
 import { SharedProjectsPage } from "@/features/projects/shared-projects-page";
 import { DocumentationPage } from "@/features/documentation/documentation-page";
 import { ArchitectureGalleryPage } from "@/features/documentation/architecture-gallery-page";
@@ -58,6 +59,7 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "portfolio") content = <ProjectPortfolioPage />;
   else if (path === "shared-projects") content = <SharedProjectsPage />;
   else if (path === "platform-admin") content = <TenantsPage />;
+  else if (path === "cyberguard") content = <CyberGuardPage />;
   else if (path === "project-overview") content = <ProjectOverviewPage />;
   else if (slug[0] === "projects" && slug[1]) content = <ProjectBoardPage id={slug[1]} />;
   else if (path === "execution-queues") content = <ExecutionBatchesPage />;

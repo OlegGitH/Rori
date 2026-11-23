@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css">
+<title>CyberGuard sign-in</title>
+</head>
+<body class="plain">
+<main class="narrow">
+  <p class="eyebrow">Rori CyberGuard</p>
+  <h1>Sign in</h1>
+  <p>Use a Rori personal access token. CyberGuard keeps a session cookie only; the token never reaches the browser page.</p>
+  <form method="post" action="/login" class="stack">
+    <label>Personal access token<input name="token" type="password" autocomplete="off" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="muted">Tokens are issued in Rori under Users &amp; Access. Protective actions require explicit human approval and a connected gateway. Inventory alone does not establish protection.</p>
+</main>
+</body>
+</html>

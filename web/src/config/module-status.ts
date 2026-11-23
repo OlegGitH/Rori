@@ -36,6 +36,7 @@ const limitations: Record<string, string> = {
   decisions: "Acceptance records human adoption, not factual verification. These records are not signed decision certificates.",
   provenance: "Links reconstruct saved record relationships, not the authenticity or independence of original sources.",
   security: "Rule-based findings cover saved records. No finding does not mean no threat; this is not a penetration test or complete security assessment.",
+  cyberguard: "Native sign-in observations and enrolled exported-alert collectors are available. Coverage requires actual fresh deliveries. Shield restrictions require a separate gateway, human approval and independent verification; no OS isolation is claimed.",
   "security/memory": "Rule-based screening can miss attacks. A clean interception is not proof that context is safe.",
   "security/supply-chain": "Advisory matching is limited to known inventory and reported versions; it does not establish exploitability or a clean supply chain.",
   activity: "Risk numbers are display heuristics from event outcomes, not measured attack likelihood. Only recorded activity is visible.",
@@ -81,6 +82,7 @@ export const moduleStatusRegistry: Record<string, ModuleStatusRecord> = Object.f
   operational("agent-court", "Critic reviews and human rulings", "Ruling API; overturned scores feed the model steward"),
 
   operational("security", "Sentinel findings, incidents, and quarantines", "Scan API; sentinel runs every five minutes"),
+  operational("cyberguard", "Refused authentications, token origins, honeytokens, enrolled assets, ATT&CK coverage and threat hypotheses", "Asset-bound collection, frozen Investigator evidence, reviewed patterns and hypotheses, scoped human approvals and signed gateway receipts; optional integrations require operator setup"),
   operational("security/threats", "Sentinel findings from saved records", "Finding triage and incident APIs"),
   operational("security/incidents", "Incidents, linked findings, quarantines, and audit timeline", "Incident and quarantine APIs"),
   operational("security/quarantine", "Quarantine records with saved prior state", "Enforced on devices, models, tools, MCP servers, runs, and tokens"),

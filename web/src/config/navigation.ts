@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Building2, Share2, Layers, Bell,Activity, BadgeCheck, BookOpen, Bot, Boxes, BrainCircuit, Bug, CircleDollarSign, ClipboardCheck, CloudCog, CodeXml, Database, FileClock, Fingerprint, FlaskConical, FolderKanban, Gavel, GitBranch, Globe2, KeyRound, Laptop, LayoutDashboard, LockKeyhole, MemoryStick, Network, Orbit, PackageSearch, RadioTower, Scale, ScrollText, Settings, Shield, ShieldAlert, ShieldCheck, Siren, Smartphone, Split, TestTubeDiagonal, Users, Waypoints, Wrench } from "lucide-react";
+import { Building2, Share2, Crosshair, Layers, Bell,Activity, BadgeCheck, BookOpen, Bot, Boxes, BrainCircuit, Bug, CircleDollarSign, ClipboardCheck, CloudCog, CodeXml, Database, FileClock, Fingerprint, FlaskConical, FolderKanban, Gavel, GitBranch, Globe2, KeyRound, Laptop, LayoutDashboard, LockKeyhole, MemoryStick, Network, Orbit, PackageSearch, RadioTower, Scale, ScrollText, Settings, Shield, ShieldAlert, ShieldCheck, Siren, Smartphone, Split, TestTubeDiagonal, Users, Waypoints, Wrench } from "lucide-react";
 
 export interface NavItem { href: string; label: string; icon: LucideIcon; section: string }
 export interface NavGroup { label: string; icon: LucideIcon; items: NavItem[] }
@@ -27,7 +27,7 @@ export const navigation: NavGroup[] = [
     { href: "/agent-court", label: "Agent Court", icon: Gavel, section: "Decisions" },
   ]},
   { label: "Security", icon: ShieldAlert, items: [
-    { href: "/security", label: "Security Center", icon: Shield, section: "Detection & response" }, { href: "/security/threats", label: "Threats", icon: ShieldAlert, section: "Detection & response" },
+    { href: "/security", label: "Security Center", icon: Shield, section: "Detection & response" }, { href: "/cyberguard", label: "CyberGuard", icon: Crosshair, section: "Detection & response" }, { href: "/security/threats", label: "Threats", icon: ShieldAlert, section: "Detection & response" },
     { href: "/security/incidents", label: "Incidents", icon: Siren, section: "Detection & response" }, { href: "/security/quarantine", label: "Quarantine", icon: LockKeyhole, section: "Detection & response" },
     { href: "/security/memory", label: "Memory Firewall", icon: MemoryStick, section: "Protection" }, { href: "/security/tools", label: "Tool Security", icon: PackageSearch, section: "Protection" },
     { href: "/security/supply-chain", label: "Supply Chain", icon: Boxes, section: "Protection" },

@@ -22,6 +22,7 @@ This guide prepares the hosting decision. It does not deploy infrastructure, reg
 | `futureradar.example.com` | World Future Radar | Private first; optional invited or public read-only edition | News, impact analysis, references and published reports |
 | `flybrain.example.com` | Fly-Brain NeuroAI | Private or invited | Idea map and project workspace; initially browser-local data |
 | `inbox.example.com` | Telegram Organizer | Private | Forwarded posts, tags, folders and latest-feed history |
+| `cyberguard.example.com` | Rori CyberGuard | Private; optional public coverage summary per project policy | Protected assets, detection coverage, refused sign-ins, honeytokens, threat hypotheses and investigation assignments; no private evidence without sign-in |
 | `agents.example.com` | Scoped agent gateway | Authenticated devices and approved external agents | Device/Alien Agent protocol endpoints, not the entire administration API |
 | `example.com` | Optional landing page | Public | Product descriptions and links; no control-plane records |
 
