@@ -1,4 +1,4 @@
-.PHONY: local-backend local-backend-stop build test unit web-unit coverage smoke integration e2e test-all test-report test-report-quick vet check web-install web-dev radar-dev web-check radar-check setup setup-remote configure start status doctor up down logs run backup restore remote-on remote-off remote-status
+.PHONY: local-backend local-backend-stop build test unit web-unit coverage smoke integration e2e e2e-clean test-all test-report test-report-quick vet check web-install web-dev radar-dev web-check radar-check setup setup-remote configure start status doctor up down logs run backup restore remote-on remote-off remote-status
 
 GO_PACKAGES := $(shell go list ./... | grep -v '/web/node_modules/')
 
@@ -43,6 +43,9 @@ integration:
 
 e2e:
 	./scripts/e2e.sh
+
+e2e-clean:
+	./scripts/purge-e2e-projects.sh
 
 test-all: test-report
 

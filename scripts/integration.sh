@@ -10,6 +10,12 @@ minimum_free_gib=20
 if [ "${RORI_TEST_SKIP_BUILD:-false}" = "true" ]; then minimum_free_gib=2; fi
 python3 scripts/check_test_capacity.py --min-free-gib "$minimum_free_gib"
 test_project="${RORI_TEST_PROJECT:-paro-integration}"
+# Cleanup runs "down --volumes" on this project. Refuse any name that could be
+# the developer stack (project "paro" owns the paro_postgres-data volume).
+case "$test_project" in
+  paro-integration|paro-integration-*|rori-integration|rori-integration-*) ;;
+  *) echo "RORI_TEST_PROJECT must start with paro-integration or rori-integration; refusing to delete volumes of '$test_project'." >&2; exit 2 ;;
+esac
 postgres_port="${TEST_POSTGRES_PORT:-15432}"
 api_port="${TEST_API_PORT:-18080}"
 cleanup() { docker compose -p "$test_project" -f compose.yaml -f compose.test.yaml down --volumes --remove-orphans >/dev/null 2>&1 || true; }

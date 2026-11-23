@@ -37,6 +37,9 @@ run_suite "Mission Control browser suite" "$RORI_E2E_BASE_URL/login" sh -c 'cd w
 run_suite "World Future Radar browser suite" "$RADAR_E2E_BASE_URL/api/health" sh -c 'cd web && npx playwright test --config=playwright.radar.config.ts'
 run_suite "Fly-Brain browser suite" "$FLY_BRAIN_E2E_BASE_URL/health" sh -c 'cd web && npx playwright test --config=playwright.fly.config.ts'
 
+# The tests can only archive the projects they create; delete those leftovers.
+./scripts/purge-e2e-projects.sh || echo 'note: end-to-end test projects were not cleaned up' >&2
+
 if [ "$failures" -ne 0 ]; then
   echo "$failures browser suite(s) failed." >&2
   exit 1
