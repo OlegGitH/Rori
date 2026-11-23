@@ -26,4 +26,7 @@ regexes = [
   '''^sk-rotated-integration-9876$''',
   '''^(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY|RORI_ALIEN_TOKEN|CLAUDE_CODE_OAUTH_TOKEN|CODEX_ACCESS_TOKEN)=secret$''',
   '''^Temporal/application$''',
+  # CyberGuard tests: the decoy a planted honeytoken returns, and a token hint.
+  '''^jv_pat_fixture_not_a_real_credential$''',
+  '''^abc123def456$''',
 ]
