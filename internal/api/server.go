@@ -22,6 +22,7 @@ import (
 	"paro/internal/egress"
 	"paro/internal/identity"
 	"paro/internal/modelcatalog"
+	"paro/internal/notify"
 	"paro/internal/provider"
 	"paro/internal/providercheck"
 	"paro/internal/ratelimit"
@@ -47,6 +48,9 @@ type Server struct {
 	Temporal client.Client
 	// TaskQueue is the worker queue whose pollers are reported.
 	TaskQueue string
+	// Notifier delivers project notifications and the test messages of the
+	// notification channel API. Nil leaves email unavailable.
+	Notifier *notify.Sender
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
 	HTTPClient          *http.Client
 	EgressOptions       egress.Options
@@ -96,6 +100,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/execution-batches", s.executionBatches)
 	mux.HandleFunc("POST /v1/execution-batches/{id}/{action}", s.controlExecutionBatch)
 	mux.HandleFunc("GET /v1/project-sites/{id}/policy", s.publicProjectSiteAccess)
+	mux.HandleFunc("GET /v1/projects/{id}/notification-channels", s.notificationChannels)
+	mux.HandleFunc("POST /v1/projects/{id}/notification-channels", s.createNotificationChannel)
+	mux.HandleFunc("PATCH /v1/projects/{id}/notification-channels/{channel}", s.updateNotificationChannel)
+	mux.HandleFunc("DELETE /v1/projects/{id}/notification-channels/{channel}", s.deleteNotificationChannel)
+	mux.HandleFunc("POST /v1/projects/{id}/notification-channels/{channel}/test", s.testNotificationChannel)
 	mux.HandleFunc("GET /v1/projects/{id}/site-access", s.projectSiteAccess)
 	mux.HandleFunc("PUT /v1/projects/{id}/site-access", s.updateProjectSiteAccess)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {

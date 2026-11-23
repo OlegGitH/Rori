@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"paro/internal/egress"
+	"paro/internal/notify"
 	"paro/internal/projectscan"
 	"paro/internal/sentinel"
 	"paro/internal/state"
@@ -31,6 +32,23 @@ type Repository interface {
 	RecordWebhookDelivery(context.Context, string, int64, bool, string) error
 }
 
+// NotificationRepository stores the project notification channels.
+type NotificationRepository interface {
+	DueNotificationChannels(context.Context) ([]state.NotificationChannel, error)
+	ClaimNotificationChannel(context.Context, string) (int64, bool, error)
+	PendingChannelEvents(context.Context, state.NotificationChannel, int) ([]state.ChannelEvent, int64, error)
+	RecordChannelScan(context.Context, string, int64) error
+	RecordChannelDelivery(context.Context, string, int64, bool, string) error
+}
+
+// Notifier sends one delivery to one channel.
+type Notifier interface {
+	Send(context.Context, notify.Delivery) (string, error)
+}
+
+// channelBatch is how many events one message carries.
+const channelBatch = 20
+
 // Maintainer scans each organization at most every ScanEvery and delivers
 // webhook batches whose back-off has elapsed.
 type Maintainer struct {
@@ -44,6 +62,10 @@ type Maintainer struct {
 	ProjectScans     projectscan.Repository
 	RuntimeFallbacks interface{ TickRuntimeFallbacks(context.Context) error }
 	MobileStudio     interface{ TickMobileStudio(context.Context) error }
+	// Notifications and Notifier deliver project notifications; both nil
+	// leaves project channels idle.
+	Notifications NotificationRepository
+	Notifier      Notifier
 }
 
 func (m *Maintainer) now() time.Time {
@@ -100,6 +122,9 @@ func (m *Maintainer) Tick(ctx context.Context) error {
 		}
 		if err = m.deliver(orgCtx); err != nil {
 			failures = append(failures, fmt.Errorf("webhooks %s: %w", organizationID, err))
+		}
+		if err = m.notifyChannels(orgCtx); err != nil {
+			failures = append(failures, fmt.Errorf("notifications %s: %w", organizationID, err))
 		}
 	}
 	return errors.Join(failures...)
@@ -175,6 +200,65 @@ func (m *Maintainer) deliver(ctx context.Context) error {
 		}
 	}
 	return errors.Join(failures...)
+}
+
+// notifyChannels delivers new events to every due project channel. A channel
+// is leased before it is read, so concurrent service instances cannot send the
+// same batch twice; a failed batch keeps its cursor and is retried with
+// back-off, one channel never delaying another.
+func (m *Maintainer) notifyChannels(ctx context.Context) error {
+	if m.Notifications == nil || m.Notifier == nil {
+		return nil
+	}
+	channels, err := m.Notifications.DueNotificationChannels(ctx)
+	if err != nil {
+		return err
+	}
+	var failures []error
+	for _, channel := range channels {
+		cursor, claimed, err := m.Notifications.ClaimNotificationChannel(ctx, channel.ID)
+		if err != nil {
+			failures = append(failures, err)
+			continue
+		}
+		if !claimed {
+			continue
+		}
+		channel.CursorEventID = cursor
+		events, scannedTo, err := m.Notifications.PendingChannelEvents(ctx, channel, channelBatch)
+		if err != nil {
+			failures = append(failures, err)
+			continue
+		}
+		if len(events) == 0 {
+			if err = m.Notifications.RecordChannelScan(ctx, channel.ID, scannedTo); err != nil {
+				failures = append(failures, err)
+			}
+			continue
+		}
+		status, sendErr := m.sendChannel(ctx, channel, events)
+		if sendErr != nil {
+			m.Log.Warn("notification.failed", "channel_id", channel.ID, "kind", channel.Kind, "status", status)
+		}
+		if err = m.Notifications.RecordChannelDelivery(ctx, channel.ID, events[len(events)-1].ID, sendErr == nil, firstNonEmpty(status, errorText(sendErr))); err != nil {
+			failures = append(failures, err)
+		}
+	}
+	return errors.Join(failures...)
+}
+
+func (m *Maintainer) sendChannel(ctx context.Context, channel state.NotificationChannel, events []state.ChannelEvent) (string, error) {
+	secret := ""
+	if len(channel.Ciphertext) > 0 {
+		if m.Vault == nil {
+			return "secret unavailable", errors.New("no vault is configured")
+		}
+		var err error
+		if secret, err = m.Vault.Open(channel.ID, "notification", channel.Ciphertext, channel.Nonce); err != nil {
+			return "secret unavailable", err
+		}
+	}
+	return m.Notifier.Send(ctx, notify.Delivery{Channel: channel, Secret: secret, OrganizationID: state.OrganizationID(ctx), Events: events})
 }
 
 func (m *Maintainer) send(ctx context.Context, client *http.Client, hook state.Webhook, enforced bool, rules []state.EgressRule, events []state.Event) (string, error) {

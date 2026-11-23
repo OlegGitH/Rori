@@ -11,6 +11,7 @@ vi.mock("@/hooks/use-control-plane", () => ({ useControlPlane: () => control }))
 vi.mock("@/services/projects", () => ({ projectService: projects }));
 // Boundaries with their own tests.
 vi.mock("@/features/projects/project-access-control", () => ({ ProjectAccessControl: () => null }));
+vi.mock("@/features/projects/project-notifications", () => ({ ProjectNotifications: () => null }));
 vi.mock("@/features/work/create-work-dialog", () => ({ CreateWorkButton: ({ label }: { label?: string }) => <button type="button">{label ?? "Create work"}</button> }));
 
 const now = "2026-10-25T12:00:00Z";

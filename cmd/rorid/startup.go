@@ -60,6 +60,9 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 	if _, err := webReadMode(lookup); err != nil {
 		return startupConfig{}, err
 	}
+	if _, err := loadMailConfig(lookup, config.Environment == "production"); err != nil {
+		return startupConfig{}, err
+	}
 	if _, err := mcpCallsEnabled(lookup); err != nil {
 		return startupConfig{}, err
 	}

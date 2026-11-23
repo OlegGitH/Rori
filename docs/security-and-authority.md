@@ -291,7 +291,7 @@ private network) can be used.
 
 When enforced, every outbound request an organization workload makes must
 match an allowed host (`*.example.com` matches subdomains). This covers model
-providers, credential tests, APINex, MCP discovery and tool calls, OSV.dev,
+providers, credential tests, APINex, MCP discovery and tool calls, project notification channels, OSV.dev,
 broker and market data, Radar feeds, webhooks, GitHub reads, and pages a
 specialist reads with `web_fetch`.
 Web reading is stricter by default: it is limited to the allowed hosts even

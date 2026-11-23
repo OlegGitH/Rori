@@ -65,10 +65,11 @@ type EventFeed struct {
 // Arbitrary payloads, prompts and provider errors never enter the projection.
 const eventCategorySQL = `CASE
  WHEN e.outcome='failed' OR e.type IN ('provider.exhausted','provider.waiting','model.failover','budget.threshold','rate_limit.rejected') THEN 'attention'
+ WHEN e.type='external_action.unknown' THEN 'attention'
  WHEN e.type LIKE 'approval.%' THEN 'approvals'
  WHEN e.type LIKE 'incident.%' OR e.type LIKE 'quarantine.%' OR e.type LIKE 'security.%' OR e.type IN ('credential.created','credential.rotated','credential.revoked','device_receipt.rejected','alien.token_issued','alien.token_revoked') THEN 'security'
  WHEN e.type IN ('model.started','model.completed','model.routing.selected','model.routing_rule.updated') THEN 'providers'
- WHEN e.type IN ('work.created','work.launched','run.created','run.started','run.completed','run.canceled','run.cancel_requested','job.started','job.completed','alien.task_assigned','alien.task_claimed','alien.task_handed_over','alien.handoff_saved','alien.report_saved','alien.handoff_reviewed','alien.task_canceled','device_job.created','device_job.started','device_job.completed','device_job.canceled') THEN 'tasks'
+ WHEN e.type IN ('work.created','work.launched','run.created','run.started','run.completed','run.canceled','run.cancel_requested','job.started','job.completed','alien.task_assigned','alien.task_claimed','alien.task_handed_over','alien.handoff_saved','alien.report_saved','alien.handoff_reviewed','alien.task_canceled','device_job.created','device_job.started','device_job.completed','device_job.canceled','external_action.verified','external_action.completed','external_action.not_applied','external_action.denied') THEN 'tasks'
  ELSE '' END`
 const eventFeedJoins = ` FROM events e
  LEFT JOIN runs r ON r.id=e.run_id AND r.organization_id=e.organization_id

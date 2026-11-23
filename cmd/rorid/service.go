@@ -17,6 +17,7 @@ import (
 	"paro/internal/egress"
 	"paro/internal/identity"
 	"paro/internal/maintenance"
+	"paro/internal/notify"
 	"paro/internal/provider"
 	"paro/internal/state"
 	"paro/internal/steward"
@@ -33,6 +34,7 @@ const databaseGrants = `GRANT USAGE ON SCHEMA public TO jarvis;
  GRANT EXECUTE ON FUNCTION jarvis_authenticate_alien(bytea),jarvis_authenticate_token(bytea),jarvis_device_identity(text),jarvis_enrollment_identity(text),jarvis_has_run_capacity(text,text) TO jarvis;
  GRANT DELETE ON device_auth_nonces TO jarvis;
  GRANT DELETE ON egress_rules TO jarvis;
+ GRANT DELETE ON project_notification_channels TO jarvis;
  GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO jarvis;
  REVOKE UPDATE,DELETE,TRUNCATE ON events FROM jarvis;
  REVOKE UPDATE,DELETE,TRUNCATE ON alien_entries,alien_project_context FROM jarvis;
@@ -289,7 +291,12 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 		return err
 	}
 	defer temporalClient.Close()
-	controlServer := &api.Server{Store: store, Token: startup.BootstrapToken, Model: provider.Reference("openai", config.OpenAIModel), Models: api.ModelPolicy{
+	mail, err := loadMailConfig(lookup, startup.Environment == "production")
+	if err != nil {
+		return err
+	}
+	notifier := &notify.Sender{HTTP: &http.Client{Timeout: 20 * time.Second}, Checker: store, EgressOptions: config.EgressOptions, Mail: mail, ConsoleURL: config.PublicURL}
+	controlServer := &api.Server{Notifier: notifier, Store: store, Token: startup.BootstrapToken, Model: provider.Reference("openai", config.OpenAIModel), Models: api.ModelPolicy{
 		Quick: config.QuickModel, Standard: config.StandardModel, Hard: config.HardModel,
 	}, RoleModels: config.RoleModels, FallbackModels: config.FallbackModels, LegacySpecialists: config.LegacySpecialists, Log: log, Vault: secretVault, InstallerDir: config.InstallerDir, Identity: identityVerifier, Limiter: limiter,
 		WorkOSWebhookSecret: config.WebhookSecret, WorkOSPortal: portal, PublicURL: config.PublicURL,
@@ -301,7 +308,7 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue), Log: log,
 		Steward: lookup("RORI_MODEL_STEWARD") != "false"}
 	log.Info("api.started", "address", config.Listen)
-	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
+	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Notifications: store, Notifier: notifier, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
 	background := func(ctx context.Context) {
 		go maintainer.Serve(ctx)
 		go controlServer.ServeExecutionBatches(ctx)

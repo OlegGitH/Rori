@@ -149,6 +149,11 @@ func authorized(p principal, r *http.Request) bool {
 	if strings.HasPrefix(path, "/v1/projects/") && strings.HasSuffix(path, "/site-access") && r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
 	}
+	// A notification channel sends project events out of the organization, so
+	// only an administrator may add, change, test or remove one.
+	if strings.HasPrefix(path, "/v1/projects/") && strings.Contains(path, "/notification-channels") && r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return role == "admin" || role == "operator" || role == "viewer"
 	}

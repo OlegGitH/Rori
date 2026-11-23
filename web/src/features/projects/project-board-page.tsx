@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProjectAccessControl } from "./project-access-control";
+import { ProjectNotifications } from "./project-notifications";
 import { AlienWorkSummary } from "@/features/alien-agents/alien-work-summary";
 import {
   ArrowLeft, ArrowUpRight, CheckCircle2, CircleDollarSign, ClipboardCheck, ClipboardList,
@@ -41,6 +42,7 @@ export function ProjectBoardPage({ id }: { id: string }) {
     </div>
 
     <ProjectAccessControl key={board.project.id} projectID={board.project.id} />
+    <ProjectNotifications key={`notifications-${board.project.id}`} projectID={board.project.id} />
     <AlienWorkSummary projectID={board.project.id} />
     <Card className="mb-4 overflow-hidden">
       <CardHeader><div><CardTitle>Execution provenance</CardTitle><p className="mt-1 text-[10px] text-muted">Shows what actually coordinates this project and what is merely available elsewhere.</p></div><Badge severity="safe">Backend-derived</Badge></CardHeader>

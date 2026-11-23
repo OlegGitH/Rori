@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProjectAccessControl } from "./project-access-control";
+import { ProjectNotifications } from "./project-notifications";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Boxes, Clock3, Code2, ExternalLink, FolderKanban, Gauge, GitBranch, Globe2, ListTodo, Pencil, RadioTower, RefreshCw, Rocket, Search, Server, ShieldCheck, Target, TerminalSquare, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -112,6 +113,7 @@ export function ProjectPortfolioPage() {
           </div>
         </section>
         <ProjectAccessControl key={selected.id} projectID={selected.id} />
+        <ProjectNotifications key={`notifications-${selected.id}`} projectID={selected.id} />
         <nav aria-label="Project sections" className="flex flex-wrap gap-1 rounded-xl border border-line-strong bg-surface p-1.5"><ProjectPanelButton active={panel === "overview"} onClick={() => setPanel("overview")} icon={Gauge} label="Overview" detail={`${completion}% complete`} /><ProjectPanelButton active={panel === "resources"} onClick={() => setPanel("resources")} icon={ExternalLink} label="Resources" detail={`${[selected.application_url, selected.repository_url, selected.logs_url].filter(Boolean).length}/3 configured`} /><ProjectPanelButton active={panel === "activity"} onClick={() => setPanel("activity")} icon={Activity} label="Activity" detail={`${runs.length} missions`} /></nav>
 
         {panel === "resources" && <section className="space-y-3" aria-label="Project resources"><div className="flex items-end justify-between gap-3"><div><h3 className="text-sm font-semibold text-ink">Project resources</h3><p className="mt-1 text-xs text-muted">Deployment, source, and operational observability links.</p></div><Button variant="outline" onClick={() => setEditing({ ...selected })}><Pencil size={12} />Configure</Button></div><div className="grid gap-3 md:grid-cols-3"><ProjectLink title="Website" description="Open the deployed product" url={selected.application_url} icon={Globe2} /><ProjectLink title="Repository" description="Inspect source and changes" url={selected.repository_url} icon={GitBranch} /><ProjectLink title="Logs" description="Inspect runtime activity" url={selected.logs_url} icon={TerminalSquare} /></div></section>}
