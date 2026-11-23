@@ -25,6 +25,9 @@ between operational features, derived views, demonstrations, and planned work.
 | Document | Purpose |
 | --- | --- |
 | [Operator guide](operator-guide.md) | Setup, console, user access, remote access, computer agents, vault, CLI, backups and development checks |
+| [Project notifications](notifications.md) | Send a project's events to email, Telegram, a signed webhook or an API call: setup, categories, delivery guarantees and security |
+| [Tenants, roles and shared projects](tenancy.md) | Create and limit organizations, suspend them, choose which projects each tenant sees, role table and go-live checklist |
+| [Production roadmap](production-roadmap.md) | Four-week plan to a private production launch on 11 December 2026: decisions, weekly goals, go/no-go checklist and risks |
 | [Completion plan](completion-plan.md) | The ordered program to finish everything: release candidate, hosted pilot, beta, v1.0 and all nine projects |
 | [P0 release hardening](p0-release-hardening.md) | Current release-blocker corrections, test evidence and the certification still required |
 | [Portfolio production campaign](portfolio-production-readiness.md) | Current nine-project completion tasks, actual worker, verification queue and production gates |
@@ -38,6 +41,7 @@ between operational features, derived views, demonstrations, and planned work.
 | [Domain and data model](domain-model.md) | Durable records, identifiers, state machines, and invariants |
 | [Execution and recovery](execution-and-recovery.md) | Temporal workflows, model checkpoints, outbox delivery, cancellation, and retries |
 | [Model providers and token efficiency](model-providers-and-token-efficiency.md) | Provider routing, governed Perplexity search, caching, and compression guidance |
+| [CyberGuard](cyberguard.md) | Separate cyber-defense project: evidence-backed investigation, threat anticipation, approved protection and implementation plan |
 | [Security and authority](security-and-authority.md) | Users, roles, credentials, device identity, approvals, and current limitations |
 | [API and clients](api-and-clients.md) | HTTP resources, authentication, idempotency, CLI, and browser adapters |
 | [Web console](web-console.md) | Route inventory and the source of truth behind every major screen |
@@ -86,3 +90,5 @@ tenancy, recovery and SaaS certification remain release gates. See the
 - [Execution queues: task chunks and time windows](execution-queues.md)
 
 - [Mobile App Studio: ideas, assessment and release gates](mobile-app-studio.md)
+
+- [Telegram Inbox: bot setup, interviews and income pilot](telegram-inbox-pilot.md)
