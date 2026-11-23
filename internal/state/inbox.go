@@ -26,35 +26,40 @@ type InboxConnectionInput struct {
 var ErrInboxDenied = errors.New("Telegram source not permitted")
 
 type InboxConnection struct {
-	ID              string       `json:"id"`
-	ProjectID       string       `json:"project_id"`
-	Name            string       `json:"name"`
-	Policy          inbox.Policy `json:"policy"`
-	Status          string       `json:"status"`
-	TransportStatus string       `json:"transport_status"`
-	CreatedAt       time.Time    `json:"created_at"`
-	LastReceivedAt  *time.Time   `json:"last_received_at"`
-	ReceivedCount   int64        `json:"received_count"`
+	ID              string            `json:"id"`
+	ProjectID       string            `json:"project_id"`
+	Name            string            `json:"name"`
+	Policy          inbox.Policy      `json:"policy"`
+	Status          string            `json:"status"`
+	TransportStatus string            `json:"transport_status"`
+	CreatedAt       time.Time         `json:"created_at"`
+	LastReceivedAt  *time.Time        `json:"last_received_at"`
+	ReceivedCount   int64             `json:"received_count"`
+	Bot             *InboxBotMetadata `json:"bot,omitempty"`
 }
 type InboxConnectionCreated struct {
 	Connection    InboxConnection `json:"connection"`
 	WebhookSecret string          `json:"webhook_secret,omitempty"`
 }
 type InboxItem struct {
-	ID              string    `json:"id"`
-	ConnectionID    string    `json:"connection_id"`
-	ChatID          string    `json:"chat_id"`
-	MessageID       string    `json:"message_id"`
-	Text            string    `json:"text"`
-	SourceChatID    string    `json:"source_chat_id"`
-	SourceURL       string    `json:"source_url"`
-	Kind            string    `json:"kind"`
-	Origin          string    `json:"origin"`
-	Status          string    `json:"status"`
-	LatestVersionID string    `json:"latest_version_id"`
-	VersionCount    int       `json:"version_count"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	ID                 string    `json:"id"`
+	ConnectionID       string    `json:"connection_id"`
+	ChatID             string    `json:"chat_id"`
+	MessageID          string    `json:"message_id"`
+	Text               string    `json:"text"`
+	SourceChatID       string    `json:"source_chat_id"`
+	SourceURL          string    `json:"source_url"`
+	Kind               string    `json:"kind"`
+	Origin             string    `json:"origin"`
+	Status             string    `json:"status"`
+	LatestVersionID    string    `json:"latest_version_id"`
+	VersionCount       int       `json:"version_count"`
+	Tags               []string  `json:"tags"`
+	AnnotationRevision int       `json:"annotation_revision"`
+	SenderID           string    `json:"sender_id"`
+	SourceTimestamp    time.Time `json:"source_timestamp"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
 }
 type InboxBoard struct {
 	Connections          []InboxConnection `json:"connections"`
@@ -71,12 +76,13 @@ type InboxReceipt struct {
 	Origin    string `json:"origin"`
 }
 type InboxVersion struct {
-	ID          string    `json:"id"`
-	Kind        string    `json:"kind"`
-	RawHash     string    `json:"raw_hash"`
-	ContentHash string    `json:"content_hash"`
-	Text        string    `json:"text"`
-	CreatedAt   time.Time `json:"created_at"`
+	ID          string          `json:"id"`
+	Kind        string          `json:"kind"`
+	RawHash     string          `json:"raw_hash"`
+	ContentHash string          `json:"content_hash"`
+	Text        string          `json:"text"`
+	Metadata    json.RawMessage `json:"metadata"`
+	CreatedAt   time.Time       `json:"created_at"`
 }
 type InboxEvent struct {
 	ID        string    `json:"id"`
@@ -91,16 +97,31 @@ type InboxDetail struct {
 	Events   []InboxEvent   `json:"events"`
 }
 
-const inboxConnectionSQL = `SELECT id,project_id,name,policy,status,created_at,last_received_at,received_count FROM inbox_connections`
+const inboxConnectionSQL = `SELECT id,project_id,name,policy,status,created_at,last_received_at,received_count,COALESCE((SELECT jsonb_build_object('bot_id',b.bot_id,'username',b.username,'enabled',b.enabled,'verified_at',b.verified_at,'last_poll_at',b.last_poll_at,'last_delivery_at',b.last_delivery_at,'last_error',b.last_error,'error_code',b.error_code,'revision',b.revision) FROM inbox_bot_transports b WHERE b.connection_id=inbox_connections.id),'null') FROM inbox_connections`
 
 func scanInboxConnection(row pgx.Row) (InboxConnection, error) {
 	var c InboxConnection
-	var raw []byte
-	err := row.Scan(&c.ID, &c.ProjectID, &c.Name, &raw, &c.Status, &c.CreatedAt, &c.LastReceivedAt, &c.ReceivedCount)
+	var raw, bot []byte
+	err := row.Scan(&c.ID, &c.ProjectID, &c.Name, &raw, &c.Status, &c.CreatedAt, &c.LastReceivedAt, &c.ReceivedCount, &bot)
 	if err == nil {
 		err = json.Unmarshal(raw, &c.Policy)
 	}
+	if err == nil {
+		err = json.Unmarshal(bot, &c.Bot)
+	}
 	c.TransportStatus = "unverified"
+	if c.Bot != nil {
+		c.TransportStatus = "verified_disabled"
+		if c.Bot.Enabled {
+			c.TransportStatus = "waiting_poll"
+			if c.Bot.LastPollAt != nil && time.Since(*c.Bot.LastPollAt) < time.Minute && c.Bot.LastError == "" {
+				c.TransportStatus = "polling"
+			}
+			if c.Bot.LastError != "" {
+				c.TransportStatus = "needs_attention"
+			}
+		}
+	}
 	return c, err
 }
 func (s *Store) CreateInboxConnection(ctx context.Context, project string, in InboxConnectionInput) (InboxConnectionCreated, error) {
@@ -155,6 +176,13 @@ func (s *Store) SetInboxConnectionStatus(ctx context.Context, project, id, statu
 		return ErrInvalid
 	}
 	return s.tx(ctx, func(tx pgx.Tx) error {
+		// Match polling's lock order: transport, then source connection.
+		var locked string
+		e := tx.QueryRow(ctx, "SELECT connection_id FROM inbox_bot_transports WHERE connection_id=$1 AND project_id=$2 FOR UPDATE", id, project).Scan(&locked)
+		if e != nil && e != pgx.ErrNoRows {
+			return e
+		}
+
 		tag, err := tx.Exec(ctx, "UPDATE inbox_connections SET status=$1 WHERE id=$2 AND project_id=$3 AND status<>$1", status, id, project)
 		if err != nil {
 			return err
@@ -168,6 +196,11 @@ func (s *Store) SetInboxConnectionStatus(ctx context.Context, project, id, statu
 				return ErrNotFound
 			}
 			return nil
+		}
+		if status == "disabled" {
+			if _, e := tx.Exec(ctx, "UPDATE inbox_bot_transports SET enabled=false,revision=revision+1,lease_key=NULL,lease_until=NULL WHERE connection_id=$1", id); e != nil {
+				return e
+			}
 		}
 		return event(ctx, tx, "", "user", "inbox.connection."+status, id, map[string]string{"project_id": project})
 	})
@@ -213,7 +246,7 @@ func canonicalInboxHash(raw []byte) (string, error) {
 // The command deliberately waits for the future classifier; no model result is invented.
 func (s *Store) ReceiveInboxUpdate(ctx context.Context, project, connection string, raw []byte, origin string) (InboxReceipt, error) {
 	out := InboxReceipt{Origin: origin}
-	if len(raw) > 1<<20 || len(raw) == 0 || (origin != "manual_import" && origin != "telegram_webhook") {
+	if len(raw) > 1<<20 || len(raw) == 0 || (origin != "manual_import" && origin != "telegram_webhook" && origin != "telegram_polling") {
 		return out, ErrInvalid
 	}
 	requestHash, err := canonicalInboxHash(raw)
@@ -221,88 +254,92 @@ func (s *Store) ReceiveInboxUpdate(ctx context.Context, project, connection stri
 		return out, err
 	}
 	err = s.tx(ctx, func(tx pgx.Tx) error {
-		c, err := scanInboxConnection(tx.QueryRow(ctx, inboxConnectionSQL+" WHERE id=$1 AND ($2='' OR project_id=$2) FOR UPDATE", connection, project))
-		if err != nil {
-			return err
-		}
-		if c.Status != "enabled" {
-			return ErrConflict
-		}
-		m, err := inbox.Normalize(raw, c.Policy)
-		if errors.Is(err, inbox.ErrDenied) {
-			return ErrInboxDenied
-		}
-		if err != nil {
-			return ErrInvalid
-		}
-		var oldHash string
-		err = tx.QueryRow(ctx, "SELECT id,item_id,request_hash,origin FROM inbox_deliveries WHERE connection_id=$1 AND update_id=$2", connection, m.UpdateID).Scan(&out.ReceiptID, &out.ItemID, &oldHash, &out.Origin)
-		if err == nil {
-			out.Duplicate = true
-			out.Conflict = oldHash != requestHash
-			if !out.Conflict {
-				return nil
-			}
-			// One durable conflict event per conflicting body; preserve the original source.
-			return appendInboxEvent(ctx, tx, out.ItemID, "delivery.conflict", "conflict/"+out.ReceiptID+"/"+requestHash, "conflict")
-		}
-		if err != pgx.ErrNoRows {
-			return err
-		}
-		id, version := ID(), ID()
-		timestamp := m.SentAt
-		if m.EditedAt != nil {
-			timestamp = *m.EditedAt
-		}
-		err = tx.QueryRow(ctx, "SELECT id FROM inbox_items WHERE connection_id=$1 AND chat_id=$2 AND message_id=$3", connection, m.ChatID, m.MessageID).Scan(&id)
-		if err == pgx.ErrNoRows {
-			id = ID()
-			_, err = tx.Exec(ctx, `INSERT INTO inbox_items(id,project_id,connection_id,chat_id,message_id,text,source_chat_id,source_url,kind,origin,latest_version_id,source_timestamp) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, id, c.ProjectID, connection, m.ChatID, m.MessageID, m.Text, m.SourceChatID, m.SourceURL, m.Kind, origin, version, timestamp)
-		}
-		if err != nil {
-			return err
-		}
-		rawDigest := sha256.Sum256(raw)
-		_, err = tx.Exec(ctx, `INSERT INTO inbox_versions(id,item_id,update_id,kind,text,raw_payload,raw_hash,content_hash,request_hash,source_timestamp) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, version, id, m.UpdateID, m.Kind, m.Text, raw, hex.EncodeToString(rawDigest[:]), m.ContentHash, requestHash, timestamp)
-		if err != nil {
-			return err
-		}
-		// A delayed old edit remains in history but cannot replace a newer source timestamp.
-		_, err = tx.Exec(ctx, `UPDATE inbox_items SET text=$2,source_chat_id=$3,source_url=$4,kind=$5,latest_version_id=$6,source_timestamp=$7,updated_at=now() WHERE id=$1 AND (source_timestamp<$7 OR (source_timestamp=$7 AND (SELECT update_id FROM inbox_versions v WHERE v.id=inbox_items.latest_version_id)<=$8))`, id, m.Text, m.SourceChatID, m.SourceURL, m.Kind, version, timestamp, m.UpdateID)
-		if err != nil {
-			return err
-		}
-		out.ItemID = id
-		out.ReceiptID = ID()
-		_, err = tx.Exec(ctx, `INSERT INTO inbox_deliveries(id,connection_id,update_id,item_id,version_id,request_hash,origin) VALUES($1,$2,$3,$4,$5,$6,$7)`, out.ReceiptID, connection, m.UpdateID, id, version, requestHash, origin)
-		if err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, `INSERT INTO inbox_commands(id,item_id,version_id,operation_key) VALUES($1,$2,$3,$4)`, ID(), id, version, "classify/"+version)
-		if err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, "UPDATE inbox_connections SET last_received_at=now(),received_count=received_count+1 WHERE id=$1", connection)
-		if err != nil {
-			return err
-		}
-		if err = appendInboxEvent(ctx, tx, id, "source.received", "received/"+out.ReceiptID, "pending_classification"); err != nil {
-			return err
-		}
-		return event(ctx, tx, "", "user", "inbox.source.received", id, map[string]string{"project_id": c.ProjectID, "connection_id": connection, "receipt_id": out.ReceiptID, "origin": origin, "status": "pending_classification"})
+		return receiveInboxUpdateTx(ctx, tx, project, connection, raw, origin, requestHash, &out)
 	})
 	return out, err
 }
+func receiveInboxUpdateTx(ctx context.Context, tx pgx.Tx, project, connection string, raw []byte, origin, requestHash string, out *InboxReceipt) error {
+	c, err := scanInboxConnection(tx.QueryRow(ctx, inboxConnectionSQL+" WHERE id=$1 AND ($2='' OR project_id=$2) FOR UPDATE", connection, project))
+	if err != nil {
+		return err
+	}
+	if c.Status != "enabled" {
+		return ErrConflict
+	}
+	m, err := inbox.Normalize(raw, c.Policy)
+	if errors.Is(err, inbox.ErrDenied) {
+		return ErrInboxDenied
+	}
+	if err != nil {
+		return ErrInvalid
+	}
+	var oldHash string
+	err = tx.QueryRow(ctx, "SELECT id,item_id,request_hash,origin FROM inbox_deliveries WHERE connection_id=$1 AND update_id=$2", connection, m.UpdateID).Scan(&out.ReceiptID, &out.ItemID, &oldHash, &out.Origin)
+	if err == nil {
+		out.Duplicate = true
+		out.Conflict = oldHash != requestHash
+		if !out.Conflict {
+			return nil
+		}
+		// One durable conflict event per conflicting body; preserve the original source.
+		return appendInboxEvent(ctx, tx, out.ItemID, "delivery.conflict", "conflict/"+out.ReceiptID+"/"+requestHash, "conflict")
+	}
+	if err != pgx.ErrNoRows {
+		return err
+	}
+	id, version := ID(), ID()
+	timestamp := m.SentAt
+	if m.EditedAt != nil {
+		timestamp = *m.EditedAt
+	}
+	err = tx.QueryRow(ctx, "SELECT id FROM inbox_items WHERE connection_id=$1 AND chat_id=$2 AND message_id=$3", connection, m.ChatID, m.MessageID).Scan(&id)
+	if err == pgx.ErrNoRows {
+		id = ID()
+		_, err = tx.Exec(ctx, `INSERT INTO inbox_items(id,project_id,connection_id,chat_id,message_id,text,source_chat_id,source_url,kind,origin,latest_version_id,source_timestamp) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, id, c.ProjectID, connection, m.ChatID, m.MessageID, m.Text, m.SourceChatID, m.SourceURL, m.Kind, origin, version, timestamp)
+	}
+	if err != nil {
+		return err
+	}
+	rawDigest := sha256.Sum256(raw)
+	_, err = tx.Exec(ctx, `INSERT INTO inbox_versions(id,item_id,update_id,kind,text,raw_payload,raw_hash,content_hash,request_hash,source_timestamp,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, version, id, m.UpdateID, m.Kind, m.Text, raw, hex.EncodeToString(rawDigest[:]), m.ContentHash, requestHash, timestamp, jsonBytes(map[string]any{"source_url": m.SourceURL, "source_chat_id": m.SourceChatID, "sender_id": m.SenderID, "sent_at": m.SentAt, "edited_at": m.EditedAt}))
+	if err != nil {
+		return err
+	}
+	// A delayed old edit remains in history but cannot replace a newer source timestamp.
+	_, err = tx.Exec(ctx, `UPDATE inbox_items SET text=$2,source_chat_id=$3,source_url=$4,kind=$5,latest_version_id=$6,source_timestamp=$7,updated_at=now(),sender_id=$9 WHERE id=$1 AND (source_timestamp<$7 OR (source_timestamp=$7 AND (SELECT update_id FROM inbox_versions v WHERE v.id=inbox_items.latest_version_id)<=$8))`, id, m.Text, m.SourceChatID, m.SourceURL, m.Kind, version, timestamp, m.UpdateID, m.SenderID)
+	if err != nil {
+		return err
+	}
+	out.ItemID = id
+	out.ReceiptID = ID()
+	_, err = tx.Exec(ctx, `INSERT INTO inbox_deliveries(id,connection_id,update_id,item_id,version_id,request_hash,origin) VALUES($1,$2,$3,$4,$5,$6,$7)`, out.ReceiptID, connection, m.UpdateID, id, version, requestHash, origin)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, "UPDATE inbox_connections SET last_received_at=now(),received_count=received_count+1 WHERE id=$1", connection)
+	if err != nil {
+		return err
+	}
+	if err = appendInboxEvent(ctx, tx, id, "source.received", "received/"+out.ReceiptID, "saved"); err != nil {
+		return err
+	}
+	return event(ctx, tx, "", "user", "inbox.source.received", id, map[string]string{"project_id": c.ProjectID, "connection_id": connection, "receipt_id": out.ReceiptID, "origin": origin, "status": "saved"})
+}
+
 func appendInboxEvent(ctx context.Context, tx pgx.Tx, item, operation, key, outcome string) error {
 	_, err := tx.Exec(ctx, `INSERT INTO inbox_events(id,item_id,operation,operation_key,actor,outcome) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(organization_id,operation_key) DO NOTHING`, ID(), item, operation, key, auditActor(ctx, "user"), outcome)
 	return err
 }
 
-const inboxItemSQL = `SELECT i.id,i.connection_id,i.chat_id,i.message_id::text,i.text,i.source_chat_id,i.source_url,i.kind,i.origin,i.status,i.latest_version_id,(SELECT count(*) FROM inbox_versions v WHERE v.item_id=i.id)::int,i.created_at,i.updated_at FROM inbox_items i`
+const inboxItemSQL = `SELECT i.id,i.connection_id,i.chat_id,i.message_id::text,i.text,i.source_chat_id,i.source_url,i.kind,i.origin,i.status,i.latest_version_id,(SELECT count(*) FROM inbox_versions v WHERE v.item_id=i.id)::int,i.created_at,i.updated_at,i.tags,i.annotation_revision,i.sender_id,i.source_timestamp FROM inbox_items i`
 
 func scanInboxItem(row pgx.Row) (InboxItem, error) {
 	var i InboxItem
-	err := row.Scan(&i.ID, &i.ConnectionID, &i.ChatID, &i.MessageID, &i.Text, &i.SourceChatID, &i.SourceURL, &i.Kind, &i.Origin, &i.Status, &i.LatestVersionID, &i.VersionCount, &i.CreatedAt, &i.UpdatedAt)
+	var tags []byte
+	err := row.Scan(&i.ID, &i.ConnectionID, &i.ChatID, &i.MessageID, &i.Text, &i.SourceChatID, &i.SourceURL, &i.Kind, &i.Origin, &i.Status, &i.LatestVersionID, &i.VersionCount, &i.CreatedAt, &i.UpdatedAt, &tags, &i.AnnotationRevision, &i.SenderID, &i.SourceTimestamp)
+	if err == nil {
+		err = json.Unmarshal(tags, &i.Tags)
+	}
 	return i, err
 }
 func (s *Store) Inbox(ctx context.Context, project string) (InboxBoard, error) {
@@ -323,6 +360,11 @@ func (s *Store) Inbox(ctx context.Context, project string) (InboxBoard, error) {
 				return e
 			}
 			out.Connections = append(out.Connections, c)
+			if c.TransportStatus == "polling" {
+				out.TransportStatus = "polling"
+			} else if out.TransportStatus == "unverified" && c.Bot != nil {
+				out.TransportStatus = c.TransportStatus
+			}
 		}
 		err = rows.Err()
 		rows.Close()
@@ -358,13 +400,13 @@ func (s *Store) InboxItem(ctx context.Context, project, id string) (InboxDetail,
 		if err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, "SELECT id,kind,raw_hash,content_hash,text,created_at FROM inbox_versions WHERE item_id=$1 ORDER BY created_at,id LIMIT 100", id)
+		rows, err := tx.Query(ctx, "SELECT id,kind,raw_hash,content_hash,text,created_at,metadata FROM inbox_versions WHERE item_id=$1 ORDER BY created_at,id LIMIT 100", id)
 		if err != nil {
 			return err
 		}
 		for rows.Next() {
 			var v InboxVersion
-			if err = rows.Scan(&v.ID, &v.Kind, &v.RawHash, &v.ContentHash, &v.Text, &v.CreatedAt); err != nil {
+			if err = rows.Scan(&v.ID, &v.Kind, &v.RawHash, &v.ContentHash, &v.Text, &v.CreatedAt, &v.Metadata); err != nil {
 				rows.Close()
 				return err
 			}
@@ -389,7 +431,10 @@ func (s *Store) InboxItem(ctx context.Context, project, id string) (InboxDetail,
 		}
 		err = rows.Err()
 		rows.Close()
-		return err
+		if err != nil {
+			return err
+		}
+		return inboxActivityTx(ctx, tx, project, "view", id, out.Item.Origin == "telegram_polling")
 	})
 	return out, err
 }

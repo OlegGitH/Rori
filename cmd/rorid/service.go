@@ -326,7 +326,7 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue), Log: log,
 		Steward: lookup("RORI_MODEL_STEWARD") != "false"}
 	log.Info("api.started", "address", config.Listen)
-	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Notifications: store, Notifier: notifier, CyberGuard: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
+	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Notifications: store, Notifier: notifier, CyberGuard: store, Inbox: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
 	background := func(ctx context.Context) {
 		go maintainer.Serve(ctx)
 		go controlServer.ServeExecutionBatches(ctx)

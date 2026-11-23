@@ -1,5 +1,7 @@
 # Telegram Intelligence Inbox — implementation plan
 
+> **Manual-first pilot:** real polling-bot intake, manual tags, full keyword search and Markdown export now have an implementation. See [the setup and validation guide](telegram-inbox-pilot.md). A user-owned bot, real interviews, tester retention and Stars payments are separate live gates. The older architecture below describes later AI/folder ambitions.
+
 **Status: first intake slice implemented locally (Inbox0.1.2 / Rori0.2.14). A separate authenticated Inbox website, durable source receipts, update/edit history, source allowlists and a secret-protected webhook receiver are implemented. No real bot is connected; AI classification and automatic folder routing remain unimplemented.** This is a separate project, PRJ-005, controlled from Rori. It turns posts that you forward to an authorized bot into searchable, explained, application-managed folders.
 
 This plan completes the planning deliverable of **WRK-000013**. Native continuation **WRK-000096** saved engineering report **JOB-060**, then paused on provider quota; critic **JOB-061** failed to return valid JSON. External continuation **ALT-000025** verifies and expands that draft. A saved report is a proposal; no architectural decision or deployment is automatically accepted.
@@ -143,7 +145,7 @@ Domain scope comes exclusively from the principal and parent relationships. Cros
 | --- | --- |
 | Forged/replayed input | TLS, secret header, scoped connection lookup, delivery uniqueness, bounded decoding and source policies |
 | Injection or unsafe output | Untrusted content separation, no classifier tools, strict validation, reference checks and human review |
-| Secret exposure | Vault/KMS envelopes; no bot tokens in URLs/logs, browser, prompts or artifacts; sanitized provider errors |
+| Secret exposure | Vault/KMS envelopes; tokens only in the fixed Telegram HTTPS API path; never in logs, read responses, prompts or artifacts; sanitized provider errors |
 | Duplicate/cross-tenant filing | Composite foreign keys, forced RLS, scoped unique slugs and atomic route/event commits |
 | Provider outage/quota | Durable waits, stable checkpoints, three actual attempts per generation and existing rate/budget controls |
 | Media and malicious links | Metadata-only MVP, size bounds, no automatic arbitrary downloads, plain text and safe link schemes |
@@ -158,19 +160,19 @@ Audit admission, rejection, filing, folder creation/merge, review, settings, cre
 | --- | --- | --- | --- |
 | WRK-000013 / WRK-000096 — architecture and backlog | Saved user brief | Plan prepared; native continuation paused; external handoff requires review | All planning criteria covered; owner reviews the design |
 | TGI-01 — schema + authenticated delivery receipt | Reviewed plan | Implemented locally; awaiting review | Accept one authorized fixture once; outbox/event/item recover after process restart; two-organization tests pass |
-| WRK-000014 — Telegram transport and ingestion | TGI-01, bot secret and permitted sources | Partial: receiver/import done; bot registration and polling pending | Signed-off configuration; webhook/polling contract, duplicate delivery and source-denial checks pass |
+| WRK-000014 — Telegram transport and ingestion | TGI-01, bot secret and permitted sources | Manual-first polling implemented; user-owned bot setup and real delivery verification pending | Signed-off configuration; webhook/polling contract, duplicate delivery and source-denial checks pass |
 | WRK-000015 — bounded AI classification | TGI-01, working provider | Not implemented | Strict schema, saved request/response, malformed/refused output and quota recovery verified |
 | WRK-000016 — folder routing | Classification + internal-folder policy | Not implemented | Concurrent creation, ambiguous matches, foreign IDs and stale approval denied correctly |
-| WRK-000017 — Latest and detail UI | Typed item/query APIs | Partial: separate local intake/history UI; classification/filing pending | Authenticated desktop/mobile E2E covers receive → classify → file/review |
+| WRK-000017 — Latest and detail UI | Typed item/query APIs | Manual-first collection, tags, full search, history and Markdown export implemented; AI filing outside pilot | Authenticated desktop/mobile E2E covers receive → classify → file/review |
 | WRK-000018 — review, source controls, retention | Routing + Latest | Not implemented | Role matrix, source revocation, deletion and historical provenance tested |
 | WRK-000019 — recovery, operations, deployment | All preceding gates | Not implemented | Restart/outbox/crash matrix, restore check, observability, separate app health/access and release evidence |
 
-**Implemented first slice:** TGI-01 ends at a durable receipt and pending command (`awaiting_implementation`). These dedicated commands are not dispatched to Temporal yet. It can be tested with credential-free fixtures before registering a real bot. It must not display an AI result, create a folder or mark an item filed. The next slice proves real authorized delivery; later slices add classification and filing.
+**Current manual-first pilot:** migration 50 retains durable receipts and edit history, upgrades legacy pending items to saved with migration events and stops scheduling unimplemented classification commands. Polling bot credentials are encrypted and require explicit activation. Manual tags, full keyword search, bounded Markdown exports and an IncomeManager-linked validation ledger are implemented. A real bot, real interview evidence and two weeks of real tester use still need setup and observation. AI results and automatic filing remain outside this pilot.
 
 Unit tests cover secret comparison, IDs/decoding, normalization, schema validation and routing ambiguity. PostgreSQL integration covers RLS, duplicates, conflicting deliveries, edits, folder races and atomic events. Workflow/replay tests cover worker death before/after saved output, outbox redelivery, retries, quota waits and cancellation. Browser E2E covers roles, filtering, review binding, safe rendering and mobile keyboard use. A real-bot smoke test uses an owner's permitted test chat; no messages are sent to others as a side effect.
 
 ## What is missing before use
 
-Migration37 and the standalone website implement intake and inspection. The classifier, Temporal ingestion dispatcher, folder engine, bot identity verification, bot-token vault integration, polling, secret rotation, retention and live connection workflow still need implementation. Bot credentials and a public HTTPS webhook are not configured. A planning document or a native report does not establish a connected integration. Keep this project separate from Radar, Fly-Brain, Investment and Rori's dashboard.
+The local manual-first implementation now includes encrypted bot setup, explicit polling controls, intake, tags, full search, history, export and the validation ledger. Before a real pilot, the owner must create the bot, verify an authorized delivery, conduct five interviews and enroll three consenting testers with a reachable authenticated HTTPS Inbox. Stars payments, automated classification/folders, consumer authentication, self-service retention/deletion and paid-release production certification remain additional work. A public webhook is not needed for local polling. This project remains separate from Radar, Fly-Brain, Investment and Rori’s dashboard.
 
 See [Alien Agents](alien-agents.md) for continuation and review, [API selection and usage](api-selection-and-usage.md) for providers, and [hosting separation](hosting-and-project-separation.md) for independent deployment.

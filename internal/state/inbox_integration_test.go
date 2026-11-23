@@ -74,7 +74,7 @@ func TestIntegrationInboxIsolationAtomicReceiptAndReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if detail.Item.Status != "pending_classification" || len(detail.Events) != 1 || len(detail.Versions) != 1 || detail.Item.Origin != "manual_import" {
+	if detail.Item.Status != "saved" || len(detail.Events) != 1 || len(detail.Versions) != 1 || detail.Item.Origin != "manual_import" {
 		t.Fatal("incomplete durable records", detail)
 	}
 	var counts [3]int
@@ -83,7 +83,7 @@ func TestIntegrationInboxIsolationAtomicReceiptAndReplay(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if counts != [3]int{1, 1, 1} {
+	if counts != [3]int{1, 0, 1} {
 		t.Fatal("duplicate records", counts)
 	}
 	var forced bool
@@ -153,7 +153,7 @@ func TestIntegrationInboxConcurrentDuplicatesConflictAndEdits(t *testing.T) {
 		t.Fatal(next, err)
 	}
 	var commands int
-	if err = admin.Pool.QueryRow(ctx, "SELECT count(*) FROM inbox_commands WHERE item_id=$1", item).Scan(&commands); err != nil || commands != 3 {
+	if err = admin.Pool.QueryRow(ctx, "SELECT count(*) FROM inbox_commands WHERE item_id=$1", item).Scan(&commands); err != nil || commands != 0 {
 		t.Fatal("command budget", commands, err)
 	}
 	if _, err = app.ReceiveInboxUpdate(ctx, p, c.Connection.ID, inboxTestRaw(6, 1, "Latest equal-second edit", 1700000300), "telegram_webhook"); err != nil {

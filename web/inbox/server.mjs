@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 
-export const VERSION='0.1.2';
+export const VERSION='0.2.0';
 const COOKIE='rori_inbox_session', MAX_BODY=1024*1024, MAX_RESPONSE=4*1024*1024;
 const files=new Map([['/','index.html'],['/app.js','app.js'],['/styles.css','styles.css']]);
 const types={html:'text/html; charset=utf-8',js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8'};
@@ -18,14 +18,15 @@ export function createServer({projectID=process.env.INBOX_PROJECT_ID??'',apiOrig
  const base=origin(apiOrigin), site=origin(publicURL), localShortTokens=[base,site].every(value=>['127.0.0.1','localhost','[::1]'].includes(new URL(value).hostname)), secure=new URL(site).protocol==='https:'?'; Secure':'', sessions=new Map(), attempts=new Map();
  const cookie=(value,age)=>`${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${secure}`;
  const sameOrigin=req=>req.headers.origin===site;
- async function backend(path,token,method='GET',body){
-  const response=await fetcher(base+path,{method,body,redirect:'error',signal:AbortSignal.timeout(7000),cache:'no-store',headers:{Authorization:`Bearer ${token}`,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})}});
+ async function backend(path,token,method='GET',body,download=false){
+  const response=await fetcher(base+path,{method,body,redirect:'error',signal:AbortSignal.timeout(20000),cache:'no-store',headers:{Authorization:`Bearer ${token}`,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})}});
   if(response.status>=300&&response.status<400)throw Error('Backend redirect rejected');
   let raw;try{raw=await bounded(response.body??[],MAX_RESPONSE);}catch{throw Error('Backend response exceeds limit');}let data;
+  if(download&&response.ok)return {status:response.status,data:raw,download:true,hash:response.headers.get('x-content-sha256')};
   try{data=raw?JSON.parse(raw):{};}catch{throw Error('Invalid backend response');}
   return {status:response.status,data};
  }
- async function identity(token){const r=await backend('/v1/auth/me',token);if(r.status===401||r.status===403)return null;if(r.status!==200||!r.data||typeof r.data!=='object')throw Error('Identity unavailable');return r.data;}
+ async function identity(token){const r=await backend('/v1/auth/me',token);if(r.status===401||r.status===403)return null;if(r.status!==200||!r.data||typeof r.data!=='object')throw Error('Identity unavailable');if(r.data.auth_method&& !['personal_token','bootstrap_token','workos_session'].includes(r.data.auth_method))return null;return r.data;}
  function session(req){const id=(req.headers.cookie??'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);const saved=sessions.get(id);if(saved&&saved.until>Date.now())return saved;if(id)sessions.delete(id);return null;}
  return http.createServer(async(req,res)=>{try{
   const rawPath=(req.url??'/').split('?')[0];if(/\\|%2e|%2f|%5c|\.\./i.test(rawPath)){reply(res,404,{error:'Not found'});return;}
@@ -48,9 +49,20 @@ export function createServer({projectID=process.env.INBOX_PROJECT_ID??'',apiOrig
   const who=await identity(s.token);if(!who){sessions.delete(s.id);res.setHeader('Set-Cookie',cookie('',0));reply(res,401,{error:'Your session has expired. Sign in again.'});return;}
   if(path==='/api/session'&&req.method==='GET'){reply(res,200,{id:who.id??who.user?.id,name:who.name??who.display_name??who.user?.name??'',role:who.role??'',version:VERSION});return;}
   const suffix=path.slice('/api/inbox'.length),id='[A-Za-z0-9_-]{1,128}';
-  const allowed=path.startsWith('/api/inbox')&&((req.method==='GET'&&(suffix===''||new RegExp(`^/items/${id}$`).test(suffix)))||(req.method==='POST'&&(suffix==='/connections'||new RegExp(`^/connections/${id}/import$`).test(suffix)))||(req.method==='PATCH'&&new RegExp(`^/connections/${id}$`).test(suffix)));
-  if(allowed){let body;if(!['GET','HEAD'].includes(req.method)){if(!(req.headers['content-type']??'').startsWith('application/json')){reply(res,415,{error:'JSON body required.'});return;}body=await bounded(req,MAX_BODY);try{JSON.parse(body);}catch{reply(res,400,{error:'Invalid JSON.'});return;}}
-   const upstream=await backend(`/v1/projects/${encodeURIComponent(projectID)}/inbox${suffix}`,s.token,req.method,body);reply(res,upstream.status,upstream.data);return;
+  const match=pattern=>new RegExp(pattern).test(suffix);
+  const download=req.method==='GET'&&match(`^/exports/${id}$`);
+  const allowed=path.startsWith('/api/inbox')&&(
+   (req.method==='GET'&&(suffix===''||suffix==='/items'||suffix==='/experiment'||match(`^/items/${id}(/history)?$`)||download))||
+   (req.method==='POST'&&(['/connections','/exports','/experiment','/experiment/records','/experiment/participants','/experiment/start'].includes(suffix)||match(`^/connections/${id}/(import|bot|bot/test)$`)))||
+   (req.method==='PATCH'&&(match(`^/connections/${id}$`)||match(`^/items/${id}/tags$`)))||
+   (req.method==='PUT'&&match(`^/connections/${id}/bot$`)));
+  if(allowed){
+   const query=new URL(req.url,'http://localhost').searchParams;
+   const queryKeys=new Set(['query','tag','source','kind','from','before','limit','version_cursor','event_cursor']);
+   if([...query.keys()].some(key=>!queryKeys.has(key))||[...query.values()].some(value=>value.length>300)){reply(res,400,{error:'Unsupported Inbox query.'});return;}
+   let body;if(!['GET','HEAD'].includes(req.method)){if(!(req.headers['content-type']??'').startsWith('application/json')){reply(res,415,{error:'JSON body required.'});return;}body=await bounded(req,MAX_BODY);try{JSON.parse(body);}catch{reply(res,400,{error:'Invalid JSON.'});return;}}
+   const upstream=await backend(`/v1/projects/${encodeURIComponent(projectID)}/inbox${suffix}${query.size?'?'+query.toString():''}`,s.token,req.method,body,download);
+   if(upstream.download){res.setHeader('Content-Disposition',`attachment; filename="telegram-inbox-${suffix.split('/').at(-1)}.md"`);if(/^[a-f0-9]{64}$/.test(upstream.hash??''))res.setHeader('X-Content-SHA256',upstream.hash);reply(res,upstream.status,upstream.data,'text/markdown; charset=utf-8');}else reply(res,upstream.status,upstream.data);return;
   }
   if(['GET','HEAD'].includes(req.method)&&files.has(path)){const file=files.get(path);reply(res,200,req.method==='HEAD'?null:await readFile(resolve(directory,file)),types[file.split('.').at(-1)]);return;}
   reply(res,404,{error:'Not found'});

@@ -23,6 +23,7 @@ import (
 	"paro/internal/durable"
 	"paro/internal/egress"
 	"paro/internal/identity"
+	"paro/internal/inbox"
 	"paro/internal/modelcatalog"
 	"paro/internal/notify"
 	"paro/internal/provider"
@@ -65,6 +66,7 @@ type Server struct {
 	Models              ModelPolicy
 	Log                 *slog.Logger
 	Vault               vault.Service
+	InboxBot            inbox.BotAPI
 	InstallerDir        string
 	RadarSearch         RadarSearchProvider
 	IncomeCheckout      func(context.Context, commerce.Keys, commerce.CheckoutInput) (commerce.Checkout, error)
@@ -77,6 +79,7 @@ type Server struct {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	s.inboxPilotRoutes(mux)
 	mux.HandleFunc("GET /v1/record-history/{resource}", s.recordHistory)
 	mux.HandleFunc("GET /v1/projects/{id}/mobile-studio", s.projectApplication("mobile-studio", s.mobileBoard))
 	mux.HandleFunc("POST /v1/projects/{id}/mobile-studio/ideas", s.projectApplication("mobile-studio", s.mobileIdea))
@@ -544,6 +547,9 @@ func requestPolicies(r *http.Request) []appliedLimit {
 	if r.Method == http.MethodPost && (r.URL.Path == "/v1/runs" || (strings.Contains(r.URL.Path, "/science/records/") && strings.HasSuffix(r.URL.Path, "/measure")) || strings.HasSuffix(r.URL.Path, "/mobile-studio/scans") || (strings.Contains(r.URL.Path, "/mobile-studio/ideas/") && strings.HasSuffix(r.URL.Path, "/implement")) || strings.HasSuffix(r.URL.Path, "/investment-workspace/research") || strings.HasSuffix(r.URL.Path, "/investment-workspace/impact") || strings.HasSuffix(r.URL.Path, "/income/research") || (strings.Contains(r.URL.Path, "/income/work/") && strings.HasSuffix(r.URL.Path, "/start")) || (strings.Contains(r.URL.Path, "/income/opportunities/") && strings.HasSuffix(r.URL.Path, "/implement"))) {
 		return []appliedLimit{{userKey, ratelimit.Policy{Name: "runs-user", Limit: 5, Window: minute}, true},
 			{orgKey, ratelimit.Policy{Name: "runs-org", Limit: 30, Window: minute}, true}}
+	}
+	if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/inbox/connections/") && (strings.HasSuffix(r.URL.Path, "/bot") || strings.HasSuffix(r.URL.Path, "/bot/test")) {
+		return []appliedLimit{{orgKey, ratelimit.Policy{Name: "inbox-bot-check", Limit: 5, Window: minute}, true}}
 	}
 	if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/test") && strings.HasPrefix(r.URL.Path, "/v1/vault/credentials/") {
 		return []appliedLimit{{orgKey, ratelimit.Policy{Name: "credential-test", Limit: 5, Window: minute}, true}}

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"paro/internal/egress"
+	"paro/internal/inbox"
 	"paro/internal/notify"
 	"paro/internal/projectscan"
 	"paro/internal/sentinel"
@@ -76,6 +77,8 @@ type Maintainer struct {
 	// CyberGuard expires stale operational findings and old hypotheses and
 	// prunes authentication failures after each scan. Optional.
 	CyberGuard CyberGuardRepository
+	Inbox      InboxRepository
+	InboxBot   inbox.BotAPI
 }
 
 func (m *Maintainer) now() time.Time {
@@ -131,6 +134,9 @@ func (m *Maintainer) Tick(ctx context.Context) error {
 			if e := operations.TickCyberOperations(orgCtx); e != nil {
 				failures = append(failures, fmt.Errorf("cyberguard %s: %w", organizationID, e))
 			}
+		}
+		if e := m.pollInbox(orgCtx); e != nil {
+			failures = append(failures, fmt.Errorf("inbox %s: %w", organizationID, e))
 		}
 		if err = m.scan(orgCtx); err != nil {
 			failures = append(failures, fmt.Errorf("sentinel %s: %w", organizationID, err))

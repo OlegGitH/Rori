@@ -69,11 +69,11 @@ func TestIntegrationInboxHTTPAdmissionSecretsAndStatus(t *testing.T) {
 		t.Fatal("duplicate", status, replay)
 	}
 	status, board := call(t, server.URL, owner, "GET", base, nil, nil)
-	if status != 200 || board["classification_status"] != "not_implemented" || board["pending_count"] != float64(1) {
+	if status != 200 || board["classification_status"] != "not_implemented" || board["pending_count"] != float64(0) {
 		t.Fatal(status, board)
 	}
 	status, detail := call(t, server.URL, owner, "GET", base+"/items/"+receipt["item_id"].(string), nil, nil)
-	if status != 200 || detail["item"].(map[string]any)["status"] != "pending_classification" {
+	if status != 200 || detail["item"].(map[string]any)["status"] != "saved" {
 		t.Fatal(status, detail)
 	}
 	// Bot contents cannot smuggle a caller-selected tenant into repository scope.
