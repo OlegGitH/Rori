@@ -20,7 +20,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def request(path, method="GET", payload=None):
+def request(path, method="GET", payload=None, headers=None):
     base = os.environ.get("RORI_API_URL", "http://127.0.0.1:8080").rstrip("/")
     url = urlsplit(base)
     if url.username or url.password or url.query or url.fragment or url.path not in ("", "/"):
@@ -31,7 +31,7 @@ def request(path, method="GET", payload=None):
     if not token.startswith("jv_alien_"):
         raise ValueError("Set RORI_ALIEN_TOKEN to your scoped guest token")
     req = Request(base + "/v1/alien" + path, data=None if payload is None else json.dumps(payload, allow_nan=False).encode(), method=method,
-                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", **(headers or {})})
     try:
         with build_opener(NoRedirect()).open(req, timeout=15) as response:
             raw = response.read(4 * 1024 * 1024 + 1)
@@ -91,6 +91,10 @@ def execute(args):
         save_claim(task, result)
         # Lease stays in a private local file, not assistant chat output.
         return {"task": result["task"], "entries": result["entries"], "lease_saved": True}
+    if args.command == "evidence":
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", args.task):
+            raise ValueError("Invalid task ID")
+        return request("/tasks/" + quote(args.task, safe="") + "/evidence", headers={"X-Alien-Lease": lease(args.task)})
     if args.command == "context":
         return request(path + "/context")
     if args.command in ("checkpoint", "report"):
@@ -129,7 +133,7 @@ def main():
             child.add_argument("--page", action="store_true", help="Return one cursor page of assigned-task metadata")
             child.add_argument("--limit", type=int, default=100, help="Records per page (1–100)")
             child.add_argument("--cursor", default="", help="next_cursor from the preceding page; use with --page")
-    for command in ("claim", "context", "release", "heartbeat", "checkpoint", "report"):
+    for command in ("claim", "context", "evidence", "release", "heartbeat", "checkpoint", "report"):
         child = sub.add_parser(command)
         child.add_argument("task", help="Opaque ALT task ID returned by JARVIS")
         if command == "heartbeat":

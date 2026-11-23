@@ -591,6 +591,12 @@ func (a *Activities) SpecialistTool(ctx context.Context, in CallSpec) (CallResul
 		return save(a.webFetch(ctx, call, policy.Mode))
 	case call.Name == agents.ToolGitHubRead:
 		return save(a.githubRead(ctx, call, policy.Mode))
+	case call.Name == agents.ToolSecurityEvidence:
+		evidence, err := a.Store.SecurityEvidence(ctx)
+		if err != nil {
+			return CallResult{}, classify(err)
+		}
+		return save(evidence)
 	case call.Name == agents.ToolMCPList:
 		tools, err := a.mcpTools(ctx, policies)
 		if err != nil {

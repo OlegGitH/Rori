@@ -10,19 +10,24 @@ import (
 // SentinelFacts are the raw signals the sentinel's rules evaluate. Each list
 // is bounded and limited to a recent window.
 type SentinelFacts struct {
-	DeniedApprovals []SignalRow
-	DevicePolicy    []SignalRow
-	RateLimited     []SignalRow
-	BudgetBreaches  []SignalRow
-	StaleDevices    []SignalRow
-	Exhaustions     []SignalRow
-	RunawayRuns     []SignalRow
-	RepeatedCalls   []SignalRow
-	RetryStorms     []SignalRow
-	CostSpikes      []SignalRow
-	RejectChains    []SignalRow
-	ActiveRuns      int
-	MaxJobs         int
+	DeniedApprovals  []SignalRow
+	DevicePolicy     []SignalRow
+	RateLimited      []SignalRow
+	AuthBursts       []SignalRow
+	TokenOrigins     []SignalRow
+	HoneytokenTrips  []SignalRow
+	AuthorityChanges []SignalRow
+	FirewallBursts   []SignalRow
+	BudgetBreaches   []SignalRow
+	StaleDevices     []SignalRow
+	Exhaustions      []SignalRow
+	RunawayRuns      []SignalRow
+	RepeatedCalls    []SignalRow
+	RetryStorms      []SignalRow
+	CostSpikes       []SignalRow
+	RejectChains     []SignalRow
+	ActiveRuns       int
+	MaxJobs          int
 }
 
 // SignalRow is one candidate observation: a stable key for the fingerprint,
@@ -104,6 +109,9 @@ func (s *Store) SentinelFacts(ctx context.Context) (SentinelFacts, error) {
 			if err = rows.Err(); err != nil {
 				return err
 			}
+		}
+		if err := s.cyberguardFacts(ctx, tx, &facts); err != nil {
+			return err
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO organization_settings(sentinel_scanned_at) VALUES(now())
 		 ON CONFLICT (organization_id) DO UPDATE SET sentinel_scanned_at=now()`)

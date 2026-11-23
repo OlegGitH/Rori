@@ -12,8 +12,10 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"paro/internal/commerce"
@@ -51,6 +53,11 @@ type Server struct {
 	// Notifier delivers project notifications and the test messages of the
 	// notification channel API. Nil leaves email unavailable.
 	Notifier *notify.Sender
+	// TrustProxy accepts X-Forwarded-For as the client address. Set it only
+	// behind a proxy that overwrites that header.
+	TrustProxy     bool // Deprecated: use explicit TrustedProxies; this flag alone grants no trust.
+	TrustedProxies []netip.Prefix
+	originSeen     sync.Map
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
 	HTTPClient          *http.Client
 	EgressOptions       egress.Options
@@ -209,6 +216,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/webhooks/workos", s.workOSWebhook)
 	mux.HandleFunc("GET /v1/organizations", s.organizations)
 	s.platformRoutes(mux)
+	s.cyberguardRoutes(mux)
 	mux.HandleFunc("GET /v1/organizations/{id}/tokens", s.organizationTokens)
 	mux.HandleFunc("POST /v1/organizations/{id}/tokens", s.issueOrganizationToken)
 	mux.HandleFunc("DELETE /v1/organizations/{id}/tokens/{token_id}", s.revokeOrganizationToken)
@@ -362,7 +370,7 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		deviceRoute := r.URL.Path == "/v1/device/heartbeat" || r.URL.Path == "/v1/device/enroll" || strings.HasPrefix(r.URL.Path, "/v1/device/binaries/") || strings.HasPrefix(r.URL.Path, "/v1/device/jobs/")
-		sitePolicyRoute := r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/project-sites/") && strings.HasSuffix(r.URL.Path, "/policy")
+		sitePolicyRoute := r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/v1/project-sites/") && (strings.HasSuffix(r.URL.Path, "/policy") || strings.HasSuffix(r.URL.Path, "/cyberguard-coverage"))
 		inboxWebhookRoute := r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/v1/telegram/inbox/") && strings.HasSuffix(r.URL.Path, "/webhook")
 		storefrontRoute := strings.HasPrefix(r.URL.Path, "/v1/storefront/")
 		publicRoute := storefrontRoute || inboxWebhookRoute || sitePolicyRoute || r.URL.Path == "/healthz" || r.URL.Path == "/v1/webhooks/workos" || deviceRoute
@@ -370,6 +378,9 @@ func (s *Server) Handler() http.Handler {
 			identity, err := s.authenticate(r)
 			if err != nil {
 				if errors.Is(err, state.ErrNotFound) {
+					if !errors.Is(err, errHoneytoken) {
+						s.noteAuthFailure(r, bearerToken(r), authMethodOf(r), "unauthorized")
+					}
 					write(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 				} else {
 					if s.Log != nil {
@@ -381,6 +392,7 @@ func (s *Server) Handler() http.Handler {
 				return
 			}
 			identity.Platform = s.platformAccess(r, identity)
+			s.noteTokenOrigin(r, identity)
 			if !authorized(identity, r) {
 				write(w, 403, map[string]string{"error": "forbidden"})
 				return
@@ -390,6 +402,9 @@ func (s *Server) Handler() http.Handler {
 			actor := "user:" + identity.User.ID
 			if identity.AuthMethod == "alien_token" {
 				actor = "alien:" + identity.AlienAgentID
+			}
+			if identity.AuthMethod == "collector_token" {
+				actor = "collector:" + identity.CredentialID
 			}
 			ctx = state.WithActor(ctx, actor)
 			r = r.WithContext(ctx)
@@ -519,6 +534,9 @@ func requestPolicies(r *http.Request) []appliedLimit {
 		return nil
 	}
 	userKey, orgKey := "user:"+p.User.ID, "org:"+p.OrganizationID
+	if p.AuthMethod == "collector_token" {
+		return []appliedLimit{{"cyber-collector:" + p.CredentialID, ratelimit.Policy{Name: "cyber-collector", Limit: 120, Window: minute}, true}, {"cyber-org:" + p.OrganizationID, ratelimit.Policy{Name: "cyber-collector-org", Limit: 1000, Window: minute}, true}}
+	}
 	if r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return []appliedLimit{{userKey, ratelimit.Policy{Name: "read-user", Limit: 120, Window: minute, FailOpenRead: true}, false},
 			{orgKey, ratelimit.Policy{Name: "read-org", Limit: 1200, Window: minute, FailOpenRead: true}, false}}
@@ -812,6 +830,27 @@ func (s *Server) decideApproval(w http.ResponseWriter, r *http.Request) {
 	if action != "approve" && action != "deny" {
 		write(w, http.StatusNotFound, map[string]string{"error": "unknown action"})
 		return
+	}
+	current, err := s.Store.Approval(r.Context(), r.PathValue("id"))
+	if err != nil {
+		s.respond(w, r, nil, err, 0)
+		return
+	}
+	if current.ResourceType == "cyberguard_response" {
+		if !cyberHuman(w, r) {
+			return
+		}
+		var in struct {
+			Hash string `json:"proposal_hash"`
+		}
+		if e := decode(w, r, &in); e != nil {
+			s.respond(w, r, nil, e, 0)
+			return
+		}
+		if in.Hash != current.ProposalHash {
+			s.respond(w, r, nil, state.ErrConflict, 0)
+			return
+		}
 	}
 	approval, err := s.Store.DecideApproval(r.Context(), r.PathValue("id"), action)
 	s.respond(w, r, approval, err, http.StatusOK)
@@ -1215,4 +1254,31 @@ func (s *Server) createWork(w http.ResponseWriter, r *http.Request) {
 	in.Key = r.Header.Get("Idempotency-Key")
 	data, err := s.Store.CreateWork(r.Context(), in)
 	s.respond(w, r, data, err, http.StatusCreated)
+}
+
+func contextWithTimeout(d time.Duration) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), d)
+}
+
+// bearerToken returns the presented bearer credential, or "" when the
+// request carried none or another scheme.
+func bearerToken(r *http.Request) string {
+	scheme, token, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") || strings.Contains(token, " ") {
+		return ""
+	}
+	return token
+}
+
+func authMethodOf(r *http.Request) string {
+	token := bearerToken(r)
+	switch {
+	case token == "":
+		return "none"
+	case strings.HasPrefix(token, "jv_alien_"):
+		return "alien"
+	case strings.HasPrefix(token, "jv_pat_") || strings.HasPrefix(token, "jv_svc_"):
+		return "bearer"
+	}
+	return "session"
 }

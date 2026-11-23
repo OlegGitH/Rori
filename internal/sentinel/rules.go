@@ -56,7 +56,7 @@ func Evaluate(facts state.SentinelFacts, now time.Time) []state.FindingInput {
 		findings = append(findings, state.FindingInput{Kind: "swarm", Rule: "concurrency-burst", Severity: "medium", Title: fmt.Sprintf("%d runs are active at once", facts.ActiveRuns),
 			Detail: "A burst of concurrent runs multiplies spend and provider load.", SubjectType: "organization", Evidence: map[string]any{"active_runs": facts.ActiveRuns}, Fingerprint: "concurrency-burst:" + hour})
 	}
-	return findings
+	return append(findings, EvaluateSecurity(facts)...)
 }
 
 // Repository is what a sentinel scan needs.

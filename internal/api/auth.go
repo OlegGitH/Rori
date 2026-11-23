@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"crypto/subtle"
+	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -41,6 +43,10 @@ func (s *Server) authenticate(r *http.Request) (principal, error) {
 		user, err := s.Store.User(ctx, "owner")
 		return principalFor(user, "bootstrap_token", "bootstrap"), err
 	}
+	if strings.HasPrefix(token, "jv_col_") {
+		org, id, err := s.Store.AuthenticateCyberCollector(r.Context(), token)
+		return principal{User: state.User{ID: "collector:" + id}, OrganizationID: org, Role: "collector", AuthMethod: "collector_token", CredentialID: id}, err
+	}
 	if strings.HasPrefix(token, "jv_alien_") {
 		guest, err := s.Store.AuthenticateAlien(r.Context(), token)
 		return principal{User: state.User{ID: "alien:" + guest.AgentID}, OrganizationID: guest.OrganizationID, Role: "alien", Permissions: []string{"alien:tasks"}, AuthMethod: "alien_token", CredentialID: guest.CredentialID, AlienAgentID: guest.AgentID}, err
@@ -66,8 +72,23 @@ func (s *Server) authenticate(r *http.Request) (principal, error) {
 		return p, nil
 	}
 	user, err := s.Store.AuthenticateUserToken(r.Context(), token)
+	if errors.Is(err, state.ErrNotFound) {
+		// A decoy credential is refused like any other, but its use is the
+		// strongest signal the system has that something was copied.
+		if trip, tripped, checkErr := s.Store.CheckHoneytoken(r.Context(), token); checkErr == nil && tripped {
+			if tripErr := s.Store.TripHoneytoken(r.Context(), trip, s.clientAddress(r), r.UserAgent(), r.URL.Path); tripErr != nil && s.Log != nil {
+				s.Log.Error("honeytoken.trip_not_recorded", "error", tripErr)
+			}
+			s.noteAuthFailure(r, token, "honeytoken", "honeytoken")
+			return principal{}, errHoneytoken
+		}
+	}
 	return principalFor(user, user.AuthMethod, user.CredentialID), err
 }
+
+// errHoneytoken is a refusal the middleware must not record a second time:
+// the honeytoken path already recorded it with its real method.
+var errHoneytoken = fmt.Errorf("%w: honeytoken", state.ErrNotFound)
 
 func principalFor(user state.User, method, credentialID string) principal {
 	permissions := []string{"read"}
@@ -117,6 +138,12 @@ func authorized(p principal, r *http.Request) bool {
 		role = p.User.Role
 	}
 	path := r.URL.Path
+	if p.AuthMethod == "collector_token" {
+		return (r.Method == "GET" && (path == "/v1/cyberguard/collector/identity" || path == "/v1/cyberguard/collector/enforcement")) || (r.Method == "POST" && (path == "/v1/cyberguard/collector/batches" || path == "/v1/cyberguard/collector/receipts"))
+	}
+	if strings.HasPrefix(path, "/v1/cyberguard/collector/") {
+		return false
+	}
 	if p.AuthMethod == "alien_token" {
 		return strings.HasPrefix(path, "/v1/alien/") && (r.Method == http.MethodGet || r.Method == http.MethodPost) && hasPermission(p, "alien:tasks")
 	}
@@ -155,6 +182,13 @@ func authorized(p principal, r *http.Request) bool {
 		return false
 	}
 	if strings.HasPrefix(path, "/v1/projects/") && strings.HasSuffix(path, "/site-access") && r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	if (strings.HasPrefix(path, "/v1/cyberguard/collectors") || strings.HasPrefix(path, "/v1/cyberguard/integrations") || strings.HasPrefix(path, "/v1/cyberguard/peers") || strings.HasPrefix(path, "/v1/cyberguard/packages")) && r.Method != "GET" && r.Method != "HEAD" {
+		return false
+	}
+	// Planting or revoking a decoy credential is an administrator action.
+	if strings.HasPrefix(path, "/v1/cyberguard/honeytokens") && r.Method != http.MethodGet && r.Method != http.MethodHead {
 		return false
 	}
 	// A notification channel sends project events out of the organization, so

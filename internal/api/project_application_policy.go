@@ -22,7 +22,7 @@ func ParseProjectApplications(raw string, production bool) (map[string]bool, err
 			continue
 		}
 		switch name {
-		case "radar", "fly-brain", "telegram-inbox", "investment", "income-manager", "scientist-lab", "mobile-studio":
+		case "radar", "fly-brain", "telegram-inbox", "investment", "income-manager", "scientist-lab", "mobile-studio", "cyberguard":
 			allowed[name] = true
 		default:
 			return nil, fmt.Errorf("unsupported project application %q", name)

@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/worker"
 	"paro/internal/api"
+	cg "paro/internal/cyberguard"
 	"paro/internal/durable"
 	"paro/internal/egress"
 	"paro/internal/identity"
@@ -31,7 +32,8 @@ const databaseGrants = `GRANT USAGE ON SCHEMA public TO jarvis;
  -- typed administrator operations and signed WorkOS ingestion synchronize it.
  -- These are not SELECT-only grants and are not claimed as forced tenant RLS.
  GRANT SELECT,INSERT,UPDATE ON organizations,organization_memberships TO jarvis;
- GRANT EXECUTE ON FUNCTION jarvis_authenticate_alien(bytea),jarvis_authenticate_token(bytea),jarvis_device_identity(text),jarvis_enrollment_identity(text),jarvis_has_run_capacity(text,text),jarvis_platform_counts(),jarvis_platform_project_grants(),jarvis_shared_projects(text) TO jarvis;
+ GRANT EXECUTE ON FUNCTION jarvis_authenticate_alien(bytea),jarvis_authenticate_token(bytea),jarvis_device_identity(text),jarvis_enrollment_identity(text),jarvis_has_run_capacity(text,text),jarvis_platform_counts(),jarvis_platform_project_grants(),jarvis_shared_projects(text),jarvis_record_auth_failure(bytea,text,text,text,text,text,text),jarvis_honeytoken_identity(bytea),jarvis_auth_failures(text,integer,integer),jarvis_auth_failure_bursts(text),jarvis_unattributed_auth_failures(integer),jarvis_prune_auth_failures(integer) TO jarvis;
+ GRANT DELETE ON protected_assets,honeytokens,threat_hypotheses TO jarvis;
  GRANT DELETE ON device_auth_nonces TO jarvis;
  GRANT DELETE ON egress_rules TO jarvis;
  GRANT DELETE ON project_notification_channels TO jarvis;
@@ -307,8 +309,12 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 			log.Warn("platform.admin_has_no_account", "email", address)
 		}
 	}
+	trustedProxies, err := cg.ParseTrustedProxies(lookup("RORI_TRUSTED_PROXIES"))
+	if err != nil {
+		return err
+	}
 	notifier := &notify.Sender{HTTP: &http.Client{Timeout: 20 * time.Second}, Checker: store, EgressOptions: config.EgressOptions, Mail: mail, ConsoleURL: config.PublicURL}
-	controlServer := &api.Server{Notifier: notifier, Store: store, Token: startup.BootstrapToken, Model: provider.Reference("openai", config.OpenAIModel), Models: api.ModelPolicy{
+	controlServer := &api.Server{Notifier: notifier, TrustedProxies: trustedProxies, Store: store, Token: startup.BootstrapToken, Model: provider.Reference("openai", config.OpenAIModel), Models: api.ModelPolicy{
 		Quick: config.QuickModel, Standard: config.StandardModel, Hard: config.HardModel,
 	}, RoleModels: config.RoleModels, FallbackModels: config.FallbackModels, LegacySpecialists: config.LegacySpecialists, Log: log, Vault: secretVault, InstallerDir: config.InstallerDir, Identity: identityVerifier, Limiter: limiter,
 		WorkOSWebhookSecret: config.WebhookSecret, WorkOSPortal: portal, PublicURL: config.PublicURL,
@@ -320,7 +326,7 @@ func runAPI(ctx context.Context, log *slog.Logger, store *state.Store, secretVau
 	dispatcher := durable.Dispatcher{Store: store, Client: temporalClient, Queue: value(lookup, "RORI_TASK_QUEUE", durable.TaskQueue), Log: log,
 		Steward: lookup("RORI_MODEL_STEWARD") != "false"}
 	log.Info("api.started", "address", config.Listen)
-	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Notifications: store, Notifier: notifier, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
+	maintainer := maintenance.Maintainer{Store: store, ProjectScans: store, RuntimeFallbacks: store, MobileStudio: store, Notifications: store, Notifier: notifier, CyberGuard: store, Vault: secretVault, HTTPClient: &http.Client{Timeout: 15 * time.Second}, EgressOptions: config.EgressOptions, Log: log}
 	background := func(ctx context.Context) {
 		go maintainer.Serve(ctx)
 		go controlServer.ServeExecutionBatches(ctx)

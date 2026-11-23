@@ -40,6 +40,7 @@ type activityRepository interface {
 	Settings(context.Context) (state.OrganizationSettings, error)
 	ToolPolicies(context.Context) (map[string]state.ToolPolicy, error)
 	RecordFinding(context.Context, state.FindingInput) (bool, error)
+	SecurityEvidence(context.Context) (map[string]any, error)
 	ActiveFaults(context.Context) ([]state.Fault, error)
 	AgentDeviceAction(context.Context, string) (state.AgentAction, error)
 	MCPServers(context.Context) ([]state.MCPServer, error)

@@ -51,6 +51,13 @@ const channelBatch = 20
 
 // Maintainer scans each organization at most every ScanEvery and delivers
 // webhook batches whose back-off has elapsed.
+// CyberGuardRepository is the housekeeping CyberGuard adds to a scan.
+type CyberGuardRepository interface {
+	ExpireOperationalFindings(context.Context) (int64, error)
+	ExpireHypotheses(context.Context) (int64, error)
+	PruneAuthFailures(context.Context, int) (int64, error)
+}
+
 type Maintainer struct {
 	Store            Repository
 	Vault            vault.Service
@@ -66,6 +73,9 @@ type Maintainer struct {
 	// leaves project channels idle.
 	Notifications NotificationRepository
 	Notifier      Notifier
+	// CyberGuard expires stale operational findings and old hypotheses and
+	// prunes authentication failures after each scan. Optional.
+	CyberGuard CyberGuardRepository
 }
 
 func (m *Maintainer) now() time.Time {
@@ -117,6 +127,11 @@ func (m *Maintainer) Tick(ctx context.Context) error {
 				failures = append(failures, fmt.Errorf("project scans %s: %w", organizationID, err))
 			}
 		}
+		if operations, ok := m.CyberGuard.(interface{ TickCyberOperations(context.Context) error }); ok {
+			if e := operations.TickCyberOperations(orgCtx); e != nil {
+				failures = append(failures, fmt.Errorf("cyberguard %s: %w", organizationID, e))
+			}
+		}
 		if err = m.scan(orgCtx); err != nil {
 			failures = append(failures, fmt.Errorf("sentinel %s: %w", organizationID, err))
 		}
@@ -146,7 +161,25 @@ func (m *Maintainer) scan(ctx context.Context) error {
 	if created > 0 {
 		m.Log.Info("sentinel.findings", "organization_id", state.OrganizationID(ctx), "new", created)
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	if m.CyberGuard != nil {
+		if n, expireErr := m.CyberGuard.ExpireOperationalFindings(ctx); expireErr != nil {
+			return expireErr
+		} else if n > 0 {
+			m.Log.Info("sentinel.findings_expired", "organization_id", state.OrganizationID(ctx), "resolved", n)
+		}
+		if n, expireErr := m.CyberGuard.ExpireHypotheses(ctx); expireErr != nil {
+			return expireErr
+		} else if n > 0 {
+			m.Log.Info("cyberguard.hypotheses_expired", "organization_id", state.OrganizationID(ctx), "expired", n)
+		}
+		if _, pruneErr := m.CyberGuard.PruneAuthFailures(ctx, 30); pruneErr != nil {
+			return pruneErr
+		}
+	}
+	return nil
 }
 
 func (m *Maintainer) deliver(ctx context.Context) error {

@@ -133,6 +133,11 @@ func (s *Store) DecideApproval(ctx context.Context, id, action string) (Approval
 		if status != "pending" {
 			return fmt.Errorf("%w: approval is already %s", ErrConflict, status)
 		}
+		if action == "approve" && resourceType == "cyberguard_response" {
+			if err := validateCyberApprovalTx(ctx, tx, id); err != nil {
+				return err
+			}
+		}
 		var jobID any
 		// An approved external action is sent by the worker that waits for
 		// this decision; only a device proposal becomes a device job here.
@@ -150,6 +155,11 @@ func (s *Store) DecideApproval(ctx context.Context, id, action string) (Approval
 		}
 		if _, err := tx.Exec(ctx, "UPDATE approvals SET status=$2,decided_by=$3,decided_at=now(),device_job_id=$4,updated_at=now() WHERE id=$1", id, target, actorUserID(ctx), jobID); err != nil {
 			return err
+		}
+		if resourceType == "cyberguard_response" && action == "deny" {
+			if _, e := tx.Exec(ctx, "UPDATE cg_responses SET status='denied' WHERE approval_id=$1 AND status='pending'", id); e != nil {
+				return e
+			}
 		}
 		return event(ctx, tx, "", "user", "approval."+target, id, map[string]any{"device_job_id": jobID})
 	})
