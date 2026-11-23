@@ -94,7 +94,7 @@ func (s *Store) Findings(ctx context.Context, filter FindingFilter) ([]Finding, 
 	findings := []Finding{}
 	err := s.tx(ctx, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `SELECT `+findingColumns+` FROM security_findings
-		 WHERE organization_id=jarvis_current_organization() AND (cardinality($1::text[])=0 OR kind=ANY($1)) AND ($2='' OR status=$2)
+			 WHERE organization_id=jarvis_current_organization() AND (COALESCE(cardinality($1::text[]),0)=0 OR kind=ANY($1)) AND ($2='' OR status=$2)
 		 ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'acknowledged' THEN 1 ELSE 2 END,
 		  CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, last_seen DESC LIMIT $3`, filter.Kinds, filter.Status, filter.Limit)
 		if err != nil {
