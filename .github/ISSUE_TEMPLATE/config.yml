@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/OlegGitH/Rori/security/advisories/new
+    about: Please report vulnerabilities privately, not as public issues.
+  - name: Documentation
+    url: https://github.com/OlegGitH/Rori/blob/main/docs/README.md
+    about: Operator guide, architecture, security model and API reference.

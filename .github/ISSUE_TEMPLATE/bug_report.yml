@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in Rori does not work as documented.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+        **Security vulnerabilities must not be reported here.** Use the private process in SECURITY.md instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - API or worker (rorid)
+        - Mission Control console
+        - CLI (rori)
+        - Computer agent (rori-device)
+        - Alien agents
+        - AgentReconcile
+        - Setup, Docker Compose or deployment
+        - Documentation
+        - Example application (web/<app>)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run ./setup.sh
+        2. Open Control → Missions
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release you installed, or the output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Docker version, and how you run Rori (setup.sh, native processes, managed deployment).
+      placeholder: macOS 15.6, Docker 28.4, ./setup.sh
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Output of `make logs` or `make status`. Remove tokens, keys and personal data first.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed credentials, tokens and personal data from this report.
+          required: true
