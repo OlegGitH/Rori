@@ -151,7 +151,7 @@ The Compose bindings for the console and API deliberately remain on `127.0.0.1`;
 do not change the database or Temporal services to public ports. For least
 privilege, use a Tailscale grant that allows only your account or second device to
 reach TCP 443 on the primary computer. This release still has one application
-owner, so both computers share Oleg's Rori identity, sessions, projects, and
+owner, so both computers share the owner's Rori identity, sessions, projects, and
 audit view.
 
 ## Computer agents

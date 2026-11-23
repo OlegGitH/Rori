@@ -1,7 +1,7 @@
 import type { ActivityEvent, Agent, Approval, DecisionCertificate, Mission, ToolRecord } from "@/types/control-plane";
 
 export const agents: Agent[] = [
-  { id: "agt-jarvis-01", name: "Rori", type: "Orchestrator", status: "active", risk: 18, trust: 96, authority: "Privileged", mission: "Competitive Analysis", task: "Synthesizing findings", model: "GPT-6", cost: 84.21, owner: "Oleg", environment: "Production", lastActive: "now", version: "4.7.2", runtime: "Temporal / Go", publicKey: "ed25519:9f3a…e81c", attestation: "Verified" },
+  { id: "agt-jarvis-01", name: "Rori", type: "Orchestrator", status: "active", risk: 18, trust: 96, authority: "Privileged", mission: "Competitive Analysis", task: "Synthesizing findings", model: "GPT-6", cost: 84.21, owner: "Owner", environment: "Production", lastActive: "now", version: "4.7.2", runtime: "Temporal / Go", publicKey: "ed25519:9f3a…e81c", attestation: "Verified" },
   { id: "agt-research-07", name: "Research Agent", type: "Specialist", status: "active", risk: 24, trust: 91, authority: "Bounded", mission: "Competitive Analysis", task: "Validating market claims", model: "GPT-5.4", cost: 42.80, owner: "Strategy", environment: "Production", lastActive: "12s", version: "2.4.1", runtime: "Container / Python", publicKey: "ed25519:bb8e…210a", attestation: "Verified" },
   { id: "agt-code-12", name: "Coding Agent", type: "Engineering", status: "active", risk: 42, trust: 87, authority: "Sandboxed", mission: "API Reliability", task: "Running integration tests", model: "Codex-6", cost: 67.14, owner: "Platform", environment: "Staging", lastActive: "4s", version: "3.1.0", runtime: "Firecracker", publicKey: "ed25519:2d5f…6a01", attestation: "Verified" },
   { id: "agt-sec-03", name: "Security Agent", type: "Security", status: "active", risk: 9, trust: 98, authority: "Monitor", mission: "Continuous Defense", task: "Evaluating anomalous delegation", model: "GPT-5.4", cost: 31.02, owner: "Security", environment: "Production", lastActive: "now", version: "5.0.3", runtime: "WASM", publicKey: "ed25519:61d0…c773", attestation: "Verified" },
@@ -10,7 +10,7 @@ export const agents: Agent[] = [
 ];
 
 export const missions: Mission[] = [
-  { id: "msn-2841", name: "Market Research & Competitive Analysis", status: "running", owner: "Oleg", coordinator: "Rori", agents: 5, completion: 68, risk: 38, tokens: "4.7M", runtime: "1h 24m" },
+  { id: "msn-2841", name: "Market Research & Competitive Analysis", status: "running", owner: "Owner", coordinator: "Rori", agents: 5, completion: 68, risk: 38, tokens: "4.7M", runtime: "1h 24m" },
   { id: "msn-2839", name: "API Reliability Remediation", status: "review", owner: "Platform", coordinator: "Coding Agent", agents: 3, completion: 91, risk: 46, tokens: "2.1M", runtime: "48m" },
   { id: "msn-2834", name: "Quarterly Access Review", status: "running", owner: "Security", coordinator: "Security Agent", agents: 4, completion: 43, risk: 21, tokens: "890K", runtime: "2h 11m" },
 ];
@@ -37,6 +37,6 @@ export const tools: ToolRecord[] = [
 ];
 
 export const certificates: DecisionCertificate[] = [
-  { id: "DEC-2026-0914", agent: "Rori", mission: "Competitive Analysis", action: "Recommend vendor B", confidence: 89, risk: 24, blastRadius: "Advisory only", policy: "GOV-DEC-04 passed", approval: "Oleg / accepted", result: "Recommendation recorded", hash: "sha256:8ac4…119e", timestamp: "2026-09-16 12:22:09Z" },
+  { id: "DEC-2026-0914", agent: "Rori", mission: "Competitive Analysis", action: "Recommend vendor B", confidence: 89, risk: 24, blastRadius: "Advisory only", policy: "GOV-DEC-04 passed", approval: "Owner / accepted", result: "Recommendation recorded", hash: "sha256:8ac4…119e", timestamp: "2026-09-16 12:22:09Z" },
   { id: "DEC-2026-0913", agent: "Security Agent", mission: "Continuous Defense", action: "Suspend Finance Agent", confidence: 97, risk: 88, blastRadius: "One agent identity", policy: "SEC-CONTAIN-01 passed", approval: "Automatic containment", result: "Agent suspended", hash: "sha256:97bb…32d0", timestamp: "2026-09-16 12:30:44Z" },
 ];

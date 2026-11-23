@@ -27,7 +27,7 @@ const decision: BackendDecision = {
   evidence_ids: ["evidence-1", "evidence-2"], result_ids: ["result-1"],
 };
 const device: BackendDevice = {
-  id: "device-1", ref: "DEV-001", name: "Oleg Mac", hostname: "mac.local", platform: "darwin/arm64", version: "0.2.0",
+  id: "device-1", ref: "DEV-001", name: "Build Mac", hostname: "mac.local", platform: "darwin/arm64", version: "0.2.0",
   status: "active", capabilities: ["system.info", "command.run"], key_fingerprint: "SHA256:test", task_queue: "jarvis-device-device-1",
   connection_mode: "https_pull", last_seen_at: "2026-09-18T11:59:45.000Z", last_transfer_at: null,
   bytes_to_device: 0, bytes_from_device: 0, created_at: "2026-09-18T10:00:00.000Z", updated_at: "2026-09-18T11:59:45.000Z",

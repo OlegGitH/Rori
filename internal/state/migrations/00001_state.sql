@@ -3,7 +3,7 @@ CREATE FUNCTION jarvis_ref(prefix text, n bigint) RETURNS text LANGUAGE sql IMMU
 AS $$ SELECT prefix || '-' || lpad(n::text, greatest(3, length(n::text)), '0') $$;
 
 CREATE TABLE users (id text PRIMARY KEY, name text NOT NULL);
-INSERT INTO users VALUES ('owner', 'Oleg');
+INSERT INTO users VALUES ('owner', 'Owner');
 CREATE TABLE projects (
  id text PRIMARY KEY, number bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
  ref text GENERATED ALWAYS AS (jarvis_ref('PRJ', number)) STORED UNIQUE,
