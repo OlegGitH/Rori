@@ -141,7 +141,7 @@ Choose **Articles → New article**, give it a title and pick a format. The form
 - **Markdown** shows a live preview beside the text: numbered sections, math, citations, figures, tables, footnotes and cross-references. It exports to LaTeX and to a pandoc-ready folder.
 - **LaTeX** gives full control of the document class and packages. You see the result by building the PDF.
 
-Both start from an IMRaD outline. The draft saves about a second and a half after you stop typing (Cmd/Ctrl S saves at once). The status line shows **Saved · v12**, **Unsaved changes** or **Changed elsewhere**. If someone else saved the same article in the meantime, your text stays in the editor; copy it, then load the saved version. Leaving the page with unsaved changes asks first.
+Both start from an IMRaD outline. The draft saves about a second and a half after you stop typing (Cmd/Ctrl S saves at once). The status line shows **Saved · v12**, **Unsaved changes** or **Changed elsewhere**. If someone else saved the same article in the meantime, your text stays in the editor; copy it, then load the saved version. When the connection or the server fails, saving retries on its own after 2, 4, 8 … up to 30 seconds. When the server refuses the draft (for example an empty title or an invalid ORCID), the editor shows why and saves again after your next change. Leaving the page with unsaved changes asks first.
 
 **Insert** adds a citation from the bibliography, a figure from the project files, an equation or a table at the cursor. **Checks** lists unknown citations, missing files, broken references and LaTeX commands the builder refuses; click one to jump to its line. **Details** holds the abstract, authors with ORCID iDs (checksum-validated), keywords, the LaTeX engine, the linked study and research output, and extra files to include.
 
@@ -222,7 +222,7 @@ Each build gets a fresh temporary folder that holds only `main.tex`, `references
 - The environment is clean: no credentials or Rori settings.
 - It runs in its own process group with a 90-second limit.
 
-TeX itself makes no network requests; the build does not otherwise isolate the network, so run the API host under your usual controls. `SOURCE_DATE_EPOCH` is set to the revision time, so a revision builds to the same PDF on the same TeX installation. One build runs at a time.
+TeX itself makes no network requests; the build does not otherwise isolate the network, so run the API host under your usual controls. `SOURCE_DATE_EPOCH` is set to the revision time, so a revision builds to the same PDF on the same TeX installation. Builds run on half the host's cores (one to four at once) and one per organization at a time, so one organization building repeatedly cannot hold the builder; a refused build answers 429 with a retry hint. A project file named `main.tex` or `references.bib` (in any letter case) is refused instead of replacing the generated file.
 
 Every build is recorded with its builder, engine, source SHA-256, PDF SHA-256, duration and log. A failed build shows the first TeX errors. Revision PDFs are kept. Only the three newest draft previews keep their PDFs; older draft PDFs are released while their records stay.
 

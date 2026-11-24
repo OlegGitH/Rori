@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"paro/internal/science"
 )
@@ -326,5 +327,32 @@ func TestBuilderFailureAndTimeout(t *testing.T) {
 		return ""
 	}, nil); ok {
 		t.Fatal("relative builder path accepted")
+	}
+}
+
+func TestScanLaTeXReadsOnlyCitationCommandsAsCitations(t *testing.T) {
+	src := "\\documentclass{article}\n\\citestyle{plain}\\citetext{see below}\n\\begin{document}\n\\citet{a}\\Citep{b}\\parencite[p.~2]{c}\\footcite{d}\\nocite{*}\n\\end{document}\n"
+	doc := ScanLaTeX(src, Known{Keys: map[string]bool{"a": true, "b": true, "c": true, "d": true}})
+	if strings.Join(doc.Citations, ",") != "a,b,c,d" {
+		t.Fatal("citations", doc.Citations)
+	}
+	if m := messages(doc); strings.Contains(m, "Unknown citation") {
+		t.Fatal("a non-citation command was read as a citation:", m)
+	}
+}
+
+func TestShortLabelKeepsValidUTF8(t *testing.T) {
+	e := Entry{Key: "k", Type: "misc", Fields: map[string]string{"title": "Über die Möglichkeit der Erkenntnis von Strukturen und Ähnlichem", "date": "ÄÄÄÄ-01"}}
+	label := e.Short()
+	if !utf8.ValidString(label) || !strings.HasPrefix(label, "Über die Möglichkeit") || !strings.HasSuffix(label, "…, n.d.") {
+		t.Fatalf("label %q", label)
+	}
+	// 45 two-byte letters: a byte cut at 37 lands inside a letter.
+	long := Entry{Key: "k", Type: "misc", Fields: map[string]string{"title": strings.Repeat("ä", 45)}}.Short()
+	if !utf8.ValidString(long) || long != strings.Repeat("ä", 37)+"…, n.d." {
+		t.Fatalf("label %q", long)
+	}
+	if got := (Entry{Key: "k", Type: "misc", Fields: map[string]string{"title": "T", "date": "2021-05-01"}}).Short(); got != "T, 2021" {
+		t.Fatal(got)
 	}
 }

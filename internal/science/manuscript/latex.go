@@ -299,7 +299,7 @@ func (w *latexWriter) inline(nodes []*Node) string {
 
 var (
 	texComment  = regexp.MustCompile(`(^|[^\\])%.*`)
-	texCite     = regexp.MustCompile(`\\(?:[Cc]ite[a-zA-Z]*|[Pp]arencite|[Tt]extcite|[Aa]utocite|nocite)\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}`)
+	texCite     = regexp.MustCompile(`\\(?:` + citeCommands + `)\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}`)
 	texGraphics = regexp.MustCompile(`\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)\}`)
 	texInput    = regexp.MustCompile(`\\(input|include|lstinputlisting|verbatiminput)(?:\[[^\]]*\])?\{([^}]*)\}`)
 	texSection  = regexp.MustCompile(`\\(part|chapter|section|subsection|subsubsection)\*?(?:\[[^\]]*\])?\{([^}]*)\}`)
@@ -308,6 +308,10 @@ var (
 	texWords    = regexp.MustCompile(`\\[A-Za-z@]+\*?|\$[^$]*\$|[{}\[\]]`)
 	texCommand  = regexp.MustCompile(`\\[A-Za-z]+\*?\s*`)
 )
+
+// citeCommands are the natbib and biblatex commands whose argument is citation
+// keys. A prefix match would read \citestyle{plain} as citing "plain".
+const citeCommands = `[Cc]ite|[Cc]itep|[Cc]itet|[Cc]itealp|[Cc]itealt|[Cc]iteauthor|citeyear|citeyearpar|citenum|citetitle|citedate|citeurl|[Pp]arencite|[Tt]extcite|[Aa]utocite|[Ss]martcite|[Ff]ootcite|footcitetext|supercite|fullcite|footfullcite|nocite`
 
 var graphicExtensions = []string{"", ".pdf", ".png", ".jpg", ".jpeg", ".eps"}
 

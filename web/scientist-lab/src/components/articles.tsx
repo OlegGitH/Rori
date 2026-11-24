@@ -5,7 +5,7 @@ import {useRouter} from "next/navigation";
 import {AlertTriangle,Archive,ArrowLeft,BookMarked,CheckCircle2,Download,FileCode2,FileText,FunctionSquare,GitCommitVertical,History,ImagePlus,ListTree,Loader2,Plus,Printer,RotateCcw,Save,Sigma,Table2,X} from "lucide-react";
 import type {Board} from "../types";
 import {human} from "../types";
-import {ARTICLE_STATUSES,citeSnippet,equationSnippet,figureSnippet,formatBytes,inputOf,insertText,lineDiff,links,manuscripts,shortHash,tableSnippet,type Article,type ArticleFormat,type ArticleInput,type BibEntry,type Build,type Builder,type Diagnostic,type ManuscriptDocument,type Revision,type ScienceFile} from "../lib/manuscripts";
+import {ARTICLE_STATUSES,saveRetryDelay,citeSnippet,equationSnippet,figureSnippet,formatBytes,inputOf,insertText,lineDiff,links,manuscripts,shortHash,tableSnippet,type Article,type ArticleFormat,type ArticleInput,type BibEntry,type Build,type Builder,type Diagnostic,type ManuscriptDocument,type Revision,type ScienceFile} from "../lib/manuscripts";
 import {ResearchAPIError} from "../lib/service";
 import {ManuscriptPreview} from "./manuscript-preview";
 
@@ -49,7 +49,7 @@ export function ArticleWorkspace({id,board,canMutate}:{id:string;board:Board;can
  const inputRef=useRef(input);const articleRef=useRef(article);const flushRef=useRef<()=>Promise<void>>(async()=>{});
  useEffect(()=>{inputRef.current=input},[input]);useEffect(()=>{articleRef.current=article},[article]);
  const dirty=useRef(false);const saving=useRef<Promise<void>|null>(null);const pending=useRef(false);const attempt=useRef<{key:string;body:string}|null>(null);
- const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const firstDirty=useRef(0);
+ const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);const firstDirty=useRef(0);const failures=useRef(0);const retryIn=useRef(2000);
  const readOnly=!canMutate||!!article?.archived_at;
 
  const fetchAll=useCallback(()=>Promise.all([manuscripts.article(id),manuscripts.bibliography(),manuscripts.files()]),[id]);
@@ -70,17 +70,19 @@ export function ArticleWorkspace({id,board,canMutate}:{id:string;board:Board;can
    const payload={...snapshot,version:current.version};const body=JSON.stringify(payload);
    if(attempt.current?.body!==body)attempt.current={key:crypto.randomUUID(),body};
    try{
-    const view=await manuscripts.save(current.id,payload,attempt.current!.key);attempt.current=null;
+    const view=await manuscripts.save(current.id,payload,attempt.current!.key);attempt.current=null;failures.current=0;retryIn.current=2000;
     setArticle(view.article);articleRef.current=view.article;
     if(inputRef.current===snapshot){dirty.current=false;setSave("saved");setDoc(view.document)}else pending.current=true;
     setError("");
    }catch(e){
+    const wait=saveRetryDelay(e,++failures.current);
     if(e instanceof ResearchAPIError&&e.status===409){setSave("conflict");setError(e.message);pending.current=false}
-    else{setSave("error");setError(`${message(e)} · your text is still here; saving retries automatically.`);pending.current=true}
+    else if(wait===null){setSave("error");setError(`${message(e)} · your text is still here; fix this and the draft saves again.`);pending.current=inputRef.current!==snapshot;retryIn.current=1500}
+    else{setSave("error");setError(`${message(e)} · your text is still here; saving retries in ${Math.round(wait/1000)} s.`);pending.current=true;retryIn.current=wait}
    }
   })();
   saving.current=run;await run;saving.current=null;
-  if(pending.current){pending.current=false;timer.current=setTimeout(()=>void flushRef.current(),2000)}
+  if(pending.current){pending.current=false;timer.current=setTimeout(()=>void flushRef.current(),retryIn.current)}
  },[]);
  useEffect(()=>{flushRef.current=flush},[flush]);
 
@@ -88,7 +90,7 @@ export function ArticleWorkspace({id,board,canMutate}:{id:string;board:Board;can
   if(!inputRef.current)return;
   const next={...inputRef.current,...patch};inputRef.current=next;setInput(next);
   if(!dirty.current)firstDirty.current=Date.now();
-  dirty.current=true;setSave(s=>s==="conflict"?s:"dirty");
+  dirty.current=true;failures.current=0;setSave(s=>s==="conflict"?s:"dirty");
   clearTimeout(timer.current);
   timer.current=setTimeout(()=>void flush(),Date.now()-firstDirty.current>10000?0:1500);
  },[flush]);

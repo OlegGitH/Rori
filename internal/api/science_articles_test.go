@@ -4,6 +4,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -120,10 +122,27 @@ func TestScienceExportBundles(t *testing.T) {
 	if _, err := exportBundle(src, "latex", nil, nil); err == nil {
 		t.Fatal("project file overwrote the manifest")
 	}
+	src.Files[0].Path = "Manifest.JSON"
+	if _, err := exportBundle(src, "latex", nil, nil); err == nil {
+		t.Fatal("a case variant overwrote the manifest on a case-insensitive disk")
+	}
+}
+
+func TestScienceBuildRefusesProjectFilesThatReplaceGeneratedOnes(t *testing.T) {
+	for _, path := range []string{"main.tex", "references.bib", "References.bib"} {
+		src := sampleSource()
+		src.Files[0].Path = path
+		if _, err := buildFiles(src); !errors.Is(err, state.ErrInvalid) {
+			t.Fatalf("%s replaced a generated build file: %v", path, err)
+		}
+	}
 }
 
 func TestScienceBuildSourceHash(t *testing.T) {
-	files := buildFiles(sampleSource())
+	files, err := buildFiles(sampleSource())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if files[0].Path != "main.tex" || files[1].Path != "references.bib" || files[2].Path != "figures/plot.png" {
 		t.Fatal("build layout", files)
 	}
@@ -169,5 +188,60 @@ func TestCrossrefEntryMapping(t *testing.T) {
 	}
 	if k := suggestKey(crossrefWork{}, "", "10.1/x-y"); !manuscript.ValidKey(k) || !strings.HasPrefix(k, "doi10") {
 		t.Fatal("fallback key", k)
+	}
+}
+
+func TestCrossrefKeepsURLVerbatimAndIgnoresMissingYear(t *testing.T) {
+	var work crossrefWork
+	if err := json.Unmarshal([]byte(`{"type":"book-chapter","title":["Chapter"],"URL":"http://dx.doi.org/10.1007/978-3-319-24277-4_9","issued":{"date-parts":[[null]]}}`), &work); err != nil {
+		t.Fatal(err)
+	}
+	e := entryFromCrossref(work, "10.1007/978-3-319-24277-4_9")
+	if e.Fields["url"] != "http://dx.doi.org/10.1007/978-3-319-24277-4_9" {
+		t.Fatalf("url escaped as text: %q", e.Fields["url"])
+	}
+	if _, ok := e.Fields["year"]; ok || issuedYear(work) != "" {
+		t.Fatalf("undated work got year %q", e.Fields["year"])
+	}
+	work.URL = "http://example.org/{x}"
+	if _, ok := entryFromCrossref(work, "10.1/x").Fields["url"]; ok {
+		t.Fatal("a url with braces would break the entry")
+	}
+}
+
+func TestArticleLimitFitsEscapedLaTeXAndSaysWhenTooLarge(t *testing.T) {
+	// 1 MiB of backslashes is valid article text; JSON doubles it on the wire.
+	body, _ := json.Marshal(map[string]string{"body": strings.Repeat(`\`, 1<<20), "abstract": strings.Repeat("a", 10000)})
+	var in struct{ Body, Abstract string }
+	r := httptest.NewRequest("PUT", "/", bytes.NewReader(body))
+	if err := decodeWithin(httptest.NewRecorder(), r, &in, articleRequestLimit); err != nil || len(in.Body) != 1<<20 {
+		t.Fatal("escaped article text refused:", err)
+	}
+	r = httptest.NewRequest("PUT", "/", bytes.NewReader(body))
+	err := decodeWithin(httptest.NewRecorder(), r, &in, 1<<20)
+	if !errors.Is(err, state.ErrInvalid) || !strings.Contains(err.Error(), "larger than 1048576 bytes") {
+		t.Fatalf("oversize body error %v", err)
+	}
+}
+
+func TestBuildGateSharesTheBuilderAcrossTenants(t *testing.T) {
+	g := &buildGate{total: 2, busy: map[string]bool{}}
+	leaveA, _ := g.enter("org_a")
+	if leaveA == nil {
+		t.Fatal("first build refused")
+	}
+	if leave, why := g.enter("org_a"); leave != nil || !strings.Contains(why, "your organization") {
+		t.Fatal("one tenant took a second slot:", why)
+	}
+	leaveB, _ := g.enter("org_b")
+	if leaveB == nil {
+		t.Fatal("another tenant was locked out by the first")
+	}
+	if leave, why := g.enter("org_c"); leave != nil || !strings.Contains(why, "busy") {
+		t.Fatal("more builds than slots:", why)
+	}
+	leaveA()
+	if leave, _ := g.enter("org_c"); leave == nil {
+		t.Fatal("a freed slot was not reused")
 	}
 }

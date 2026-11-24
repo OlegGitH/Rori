@@ -609,12 +609,22 @@ func decodeWithin(w http.ResponseWriter, r *http.Request, out any, limit int64) 
 	d := json.NewDecoder(r.Body)
 	d.DisallowUnknownFields()
 	if err := d.Decode(out); err != nil {
-		return state.ErrInvalid
+		return decodeFailure(err)
 	}
 	if err := d.Decode(new(any)); err != io.EOF {
-		return state.ErrInvalid
+		return decodeFailure(err)
 	}
 	return nil
+}
+
+// decodeFailure keeps every malformed body a 400, and says so when the body
+// was too large: a bare "invalid input" there hides the one fixable cause.
+func decodeFailure(err error) error {
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		return fmt.Errorf("%w: the request is larger than %d bytes", state.ErrInvalid, tooLarge.Limit)
+	}
+	return state.ErrInvalid
 }
 func write(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")

@@ -1,7 +1,8 @@
 import {describe,it,expect,vi,afterEach} from "vitest";
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {citeSnippet,figureSnippet,insertText,lineDiff,manuscripts,pathFor,type ManuscriptDocument} from "../../src/lib/manuscripts";
+import {citeSnippet,figureSnippet,insertText,lineDiff,manuscripts,pathFor,saveRetryDelay,type ManuscriptDocument} from "../../src/lib/manuscripts";
+import {ResearchAPIError} from "../../src/lib/service";
 import {binaryRule,jsonRule} from "../../src/lib/routes";
 import {ManuscriptPreview} from "../../src/components/manuscript-preview";
 
@@ -10,6 +11,11 @@ const id="12345678-1234-1234-1234-123456789abc";
 
 describe("proxy allow-list",()=>{
  it("forwards article, file and bibliography JSON calls with fitting limits",()=>{
+  // The proxy must pass whatever the API accepts: 1 MiB of LaTeX doubles when JSON escapes its backslashes.
+  const escaped=JSON.stringify({title:"t",body:"\\".repeat(1<<20),abstract:"a".repeat(10_000)}).length;
+  expect(jsonRule("PUT",`articles/${id}`)?.limit).toBeGreaterThan(escaped);
+  expect(jsonRule("POST","manuscripts/render")?.limit).toBeGreaterThan(escaped);
+  expect(jsonRule("POST","bibliography/import")?.limit).toBeGreaterThan(JSON.stringify({bibtex:"\\".repeat(2<<20)}).length);
   expect(jsonRule("PUT",`articles/${id}`)?.limit).toBeGreaterThan(1_000_000);
   expect(jsonRule("POST","manuscripts/render")?.limit).toBeGreaterThan(1_000_000);
   expect(jsonRule("POST",`articles/${id}/builds`)?.timeout).toBeGreaterThan(90_000);
@@ -100,4 +106,14 @@ describe("preview of the parser's golden document",()=>{
  });
  it("pins figures to the file version",()=>expect(html).toContain("/api/science-files/files/f/content?version=2"));
  it("resolves cross-references to numbers",()=>{expect(html).toMatch(/Figure 1<\/a>/);expect(html).toMatch(/Equation 1<\/a>/)});
+});
+
+describe("autosave retry policy",()=>{
+ it("backs off on network and server failures and stops on refusals",()=>{
+  expect(saveRetryDelay(new TypeError("fetch failed"),1)).toBe(2000);
+  expect(saveRetryDelay(new ResearchAPIError(503,"down"),3)).toBe(8000);
+  expect(saveRetryDelay(new ResearchAPIError(429,"slow down"),10)).toBe(30_000);
+  expect(saveRetryDelay(new ResearchAPIError(408,"timeout"),1)).toBe(2000);
+  for(const status of [400,403,404,413])expect(saveRetryDelay(new ResearchAPIError(status,"no"),1)).toBeNull();
+ });
 });

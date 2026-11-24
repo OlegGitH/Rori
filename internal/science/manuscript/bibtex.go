@@ -440,8 +440,8 @@ func (e Entry) Short() string {
 	switch {
 	case len(names) == 0:
 		who = Plain(e.Fields["title"])
-		if len(who) > 40 {
-			who = who[:37] + "…"
+		if runes := []rune(who); len(runes) > 40 {
+			who = string(runes[:37]) + "…"
 		}
 	case len(names) == 1:
 		who = names[0]
@@ -451,8 +451,8 @@ func (e Entry) Short() string {
 		who = names[0] + " et al."
 	}
 	year := e.Fields["year"]
-	if year == "" && len(e.Fields["date"]) >= 4 {
-		year = e.Fields["date"][:4]
+	if d := e.Fields["date"]; year == "" && len(d) >= 4 && strings.Trim(d[:4], "0123456789") == "" {
+		year = d[:4]
 	}
 	if year == "" {
 		year = "n.d."

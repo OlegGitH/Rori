@@ -145,6 +145,33 @@ func TestIntegrationScienceArticlesRevisionsFilesAndBuilds(t *testing.T) {
 		t.Fatal("revision pdf", err)
 	}
 
+	// Export finds a revision's PDF directly, beyond the 20 builds the list shows.
+	for range 21 {
+		if _, err := app.RecordScienceArticleBuild(ctx, p1, a.ID, ScienceBuildInput{Status: "failed", Builder: "latexmk", Engine: "pdflatex", SourceSHA256: strings.Repeat("e", 64), Log: "x"}); err != nil {
+			t.Fatal("later build", err)
+		}
+	}
+	if found, pdf, err := app.ScienceRevisionPDF(ctx, p1, a.ID, 1); err != nil || found == nil || found.ID != rev.ID || string(pdf) != "%rev" {
+		t.Fatal("revision pdf after newer builds", found, err)
+	}
+	if found, pdf, err := app.ScienceRevisionPDF(ctx, p1, a.ID, 2); err != nil || found != nil || pdf != nil {
+		t.Fatal("revision without a build", found, err)
+	}
+	if found, _, err := app.ScienceRevisionPDF(other, p1, a.ID, 1); err != nil || found != nil {
+		t.Fatal("foreign revision pdf", found, err)
+	}
+
+	// Entry lookup and references.bib do not depend on the capped library list.
+	if got, err := app.ScienceBibEntry(ctx, p1, bib.ID); err != nil || got.CiteKey != "smith2020" {
+		t.Fatal("bib entry by id", got, err)
+	}
+	if _, err := app.ScienceBibEntry(other, p1, bib.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatal("foreign bib entry", err)
+	}
+	if all, err := app.ScienceBibliographyAll(ctx, p1); err != nil || len(all) != 2 || all[0].CiteKey != "lee2019" || all[1].CiteKey != "smith2020" {
+		t.Fatal("whole bibliography", all, err)
+	}
+
 	// History is append-only even for the application role.
 	for _, stmt := range []string{
 		"UPDATE science_article_revisions SET message='rewritten' WHERE article_id='" + a.ID + "'",

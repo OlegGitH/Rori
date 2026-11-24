@@ -369,13 +369,46 @@ func validBib(in *ScienceBibInput) (manuscript.Entry, error) {
 	return e, nil
 }
 
+// ScienceBibliography lists up to scienceBibliographyPage entries for the
+// library view. Code that needs every entry uses ScienceBibliographyAll or
+// ScienceBibEntry instead of scanning this capped list.
 func (s *Store) ScienceBibliography(ctx context.Context, project string, archived bool) ([]ScienceBibEntry, error) {
+	return s.scienceBibliography(ctx, project, archived, scienceBibliographyPage)
+}
+
+// ScienceBibliographyAll returns every active entry, for references.bib.
+func (s *Store) ScienceBibliographyAll(ctx context.Context, project string) ([]ScienceBibEntry, error) {
+	return s.scienceBibliography(ctx, project, false, 0)
+}
+
+// ScienceBibEntry returns one entry, archived or not.
+func (s *Store) ScienceBibEntry(ctx context.Context, project, id string) (ScienceBibEntry, error) {
+	var out ScienceBibEntry
+	err := s.tx(ctx, func(tx pgx.Tx) error {
+		if err := scienceProject(ctx, tx, project); err != nil {
+			return err
+		}
+		var err error
+		out, err = bibGet(ctx, tx, project, id, false)
+		return err
+	})
+	return out, normalize(err)
+}
+
+const scienceBibliographyPage = 5000
+
+func (s *Store) scienceBibliography(ctx context.Context, project string, archived bool, limit int) ([]ScienceBibEntry, error) {
 	out := []ScienceBibEntry{}
 	err := s.tx(ctx, func(tx pgx.Tx) error {
 		if err := scienceProject(ctx, tx, project); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT `+bibColumns+` FROM science_bibliography WHERE project_id=$1 AND (archived_at IS NULL OR $2) ORDER BY cite_key LIMIT 5000`, project, archived)
+		// LIMIT NULL is no limit.
+		var max *int
+		if limit > 0 {
+			max = &limit
+		}
+		rows, err := tx.Query(ctx, `SELECT `+bibColumns+` FROM science_bibliography WHERE project_id=$1 AND (archived_at IS NULL OR $2) ORDER BY cite_key LIMIT $3`, project, archived, max)
 		if err != nil {
 			return err
 		}

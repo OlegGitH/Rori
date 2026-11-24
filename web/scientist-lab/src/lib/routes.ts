@@ -6,13 +6,13 @@ export interface ProxyRule{methods:string[];limit:number;timeout:number}
 const ANY=["GET","POST","PUT","DELETE"];
 const json:Array<[RegExp,ProxyRule]>=[
  [rx("|records|records/U(/(state|versions|fixture|measure|integrity|trials|replay))?|relations|relations/U"),{methods:ANY,limit:60_000,timeout:25_000}],
- [rx("articles/U"),{methods:["GET","PUT"],limit:1_200_000,timeout:25_000}],
- [rx("manuscripts/render"),{methods:["POST"],limit:1_200_000,timeout:25_000}],
+ [rx("articles/U"),{methods:["GET","PUT"],limit:2_400_000,timeout:25_000}],
+ [rx("manuscripts/render"),{methods:["POST"],limit:2_400_000,timeout:25_000}],
  [rx("articles/U/builds"),{methods:["GET","POST"],limit:4_000,timeout:115_000}],
  [rx("articles|articles/U/(state|revisions|revisions/[0-9]{1,6})"),{methods:["GET","POST"],limit:60_000,timeout:25_000}],
  [rx("files"),{methods:["GET"],limit:0,timeout:25_000}],
  [rx("files/U/(versions|state)"),{methods:["GET","POST"],limit:4_000,timeout:25_000}],
- [rx("bibliography/import"),{methods:["POST"],limit:2_200_000,timeout:25_000}],
+ [rx("bibliography/import"),{methods:["POST"],limit:4_800_000,timeout:25_000}],
  [rx("bibliography|bibliography/lookup|bibliography/U|bibliography/U/(state|verify)"),{methods:["GET","POST","PUT"],limit:60_000,timeout:25_000}],
 ];
 const binary:Array<[RegExp,ProxyRule]>=[

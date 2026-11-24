@@ -847,6 +847,32 @@ func (s *Store) ScienceRevisionBuild(ctx context.Context, project, id string, re
 	return out, normalize(err)
 }
 
+// ScienceRevisionPDF returns the newest successful build of a permanent
+// revision that still holds its PDF, or nil when there is none. Revision PDFs
+// are never pruned, so this finds one however many builds came after it.
+func (s *Store) ScienceRevisionPDF(ctx context.Context, project, id string, revision int) (*ScienceArticleBuild, []byte, error) {
+	var out *ScienceArticleBuild
+	var pdf []byte
+	err := s.tx(ctx, func(tx pgx.Tx) error {
+		if !science.UUID(id) || revision < 1 {
+			return nil
+		}
+		b, err := scanBuild(tx.QueryRow(ctx, `SELECT `+buildColumns+` FROM science_article_builds WHERE project_id=$1 AND article_id=$2 AND revision=$3 AND status='succeeded' AND pdf IS NOT NULL ORDER BY created_at DESC,id DESC LIMIT 1`, project, id, revision))
+		if errors.Is(err, ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if err = tx.QueryRow(ctx, `SELECT pdf FROM science_article_builds WHERE project_id=$1 AND id=$2`, project, b.ID).Scan(&pdf); err != nil {
+			return err
+		}
+		out = &b
+		return nil
+	})
+	return out, pdf, normalize(err)
+}
+
 func (s *Store) ScienceArticleBuilds(ctx context.Context, project, id string) ([]ScienceArticleBuild, error) {
 	out := []ScienceArticleBuild{}
 	err := s.tx(ctx, func(tx pgx.Tx) error {

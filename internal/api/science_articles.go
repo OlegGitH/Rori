@@ -11,9 +11,11 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -23,6 +25,12 @@ import (
 )
 
 const scienceGenerator = "Rori Scientist Lab 0.3.0"
+
+// articleRequestLimit bounds a request that carries article text. The text
+// itself is capped at 1 MiB after decoding (validArticle); JSON escapes every
+// backslash, quote and newline, so LaTeX can nearly double on the wire, and
+// the metadata (50 authors, a 10,000-character abstract) adds up to ~100 KB.
+const articleRequestLimit = 2<<20 + 256<<10
 
 func scienceBuilder() (manuscript.Builder, bool) {
 	return manuscript.FindBuilder(os.Getenv, exec.LookPath)
@@ -76,7 +84,7 @@ func (s *Server) scienceArticle(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) saveScienceArticle(w http.ResponseWriter, r *http.Request) {
 	var in state.ScienceArticleInput
-	if err := decodeWithin(w, r, &in, 1<<20+64<<10); err != nil {
+	if err := decodeWithin(w, r, &in, articleRequestLimit); err != nil {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
@@ -137,7 +145,7 @@ func (s *Server) renderScienceManuscript(w http.ResponseWriter, r *http.Request)
 		Format string `json:"format"`
 		Body   string `json:"body"`
 	}
-	if err := decodeWithin(w, r, &in, 1<<20+64<<10); err != nil {
+	if err := decodeWithin(w, r, &in, articleRequestLimit); err != nil {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
@@ -190,14 +198,29 @@ func mainTeX(src state.ScienceArticleSource) []byte {
 	return []byte(manuscript.MarkdownToLaTeX(src.Document, articleMeta(src.Article)))
 }
 
-func buildFiles(src state.ScienceArticleSource) []manuscript.File {
+// collision reports the generated file a project file would replace. The
+// comparison ignores case: macOS and Windows folders, where builds run and
+// exports are unpacked, treat Main.tex and main.tex as one file.
+func collision(path string, generated ...string) (string, bool) {
+	for _, g := range generated {
+		if strings.EqualFold(path, g) {
+			return g, true
+		}
+	}
+	return "", false
+}
+
+func buildFiles(src state.ScienceArticleSource) ([]manuscript.File, error) {
 	// references.bib is always present, so unknown keys build as "?" instead
 	// of failing on a missing database.
 	files := []manuscript.File{{Path: "main.tex", Data: mainTeX(src)}, {Path: "references.bib", Data: bibliographyText(src.Entries)}}
 	for _, f := range src.Files {
+		if g, ok := collision(f.Path, "main.tex", "references.bib"); ok {
+			return nil, fmt.Errorf("%w: project file %s would replace the generated %s in the build; rename it", state.ErrInvalid, f.Path, g)
+		}
 		files = append(files, manuscript.File{Path: f.Path, Data: f.Data})
 	}
-	return files
+	return files, nil
 }
 
 func sourceHash(files []manuscript.File, builder, engine string) string {
@@ -268,7 +291,7 @@ func exportBundle(src state.ScienceArticleSource, format string, pdf []byte, bui
 	files = append(files, manuscript.File{Path: "references.bib", Data: bibliographyText(src.Entries)})
 	versions := map[string]int{}
 	for _, f := range src.Files {
-		if f.Path == "article.md" || f.Path == "main.tex" || f.Path == "references.bib" || f.Path == "article.pdf" || f.Path == "manifest.json" || f.Path == "SHA256SUMS" || f.Path == "README.md" {
+		if _, ok := collision(f.Path, "article.md", "main.tex", "references.bib", "article.pdf", "manifest.json", "SHA256SUMS", "README.md"); ok {
 			return nil, fmt.Errorf("%w: project file %s collides with a generated export file; rename it", state.ErrInvalid, f.Path)
 		}
 		files = append(files, manuscript.File{Path: f.Path, Data: f.Data})
@@ -317,20 +340,9 @@ func (s *Server) exportScienceArticle(w http.ResponseWriter, r *http.Request) {
 	var pdf []byte
 	var build *state.ScienceArticleBuild
 	if revision > 0 {
-		builds, err := s.Store.ScienceArticleBuilds(r.Context(), project, id)
-		if err != nil {
+		if build, pdf, err = s.Store.ScienceRevisionPDF(r.Context(), project, id, revision); err != nil {
 			s.respond(w, r, nil, err, 0)
 			return
-		}
-		for i := range builds {
-			if b := builds[i]; b.Revision != nil && *b.Revision == revision && b.HasPDF {
-				if _, pdf, err = s.Store.ScienceArticleBuildPDF(r.Context(), project, id, b.ID); err != nil {
-					s.respond(w, r, nil, err, 0)
-					return
-				}
-				build = &builds[i]
-				break
-			}
 		}
 	}
 	format := r.URL.Query().Get("format")
@@ -359,7 +371,34 @@ func (s *Server) exportScienceArticle(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
-var scienceBuildSlots = make(chan struct{}, 1)
+// buildGate bounds PDF builds: a few at once on the host, and one per tenant,
+// so one tenant building in a loop cannot hold every slot while others wait.
+type buildGate struct {
+	mu    sync.Mutex
+	total int
+	busy  map[string]bool
+}
+
+// enter takes a slot for the organization, or says why it cannot.
+func (g *buildGate) enter(organization string) (leave func(), refused string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	switch {
+	case g.busy[organization]:
+		return nil, "Another PDF from your organization is building. Try again in a few seconds."
+	case len(g.busy) >= g.total:
+		return nil, "The PDF builder is busy. Try again in a few seconds."
+	}
+	g.busy[organization] = true
+	return func() {
+		g.mu.Lock()
+		delete(g.busy, organization)
+		g.mu.Unlock()
+	}, ""
+}
+
+// A LaTeX run takes a core and a few hundred MB, so allow half the cores, 1-4.
+var scienceBuilds = &buildGate{total: max(1, min(4, runtime.NumCPU()/2)), busy: map[string]bool{}}
 
 func (s *Server) buildScienceArticle(w http.ResponseWriter, r *http.Request) {
 	builder, ok := scienceBuilder()
@@ -380,7 +419,11 @@ func (s *Server) buildScienceArticle(w http.ResponseWriter, r *http.Request) {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
-	files := buildFiles(src)
+	files, err := buildFiles(src)
+	if err != nil {
+		s.respond(w, r, nil, err, 0)
+		return
+	}
 	engine := src.Article.Engine
 	if builder.Kind == "tectonic" {
 		engine = "xelatex"
@@ -392,14 +435,13 @@ func (s *Server) buildScienceArticle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	select {
-	case scienceBuildSlots <- struct{}{}:
-		defer func() { <-scienceBuildSlots }()
-	default:
+	leave, refused := scienceBuilds.enter(state.OrganizationID(r.Context()))
+	if leave == nil {
 		w.Header().Set("Retry-After", "10")
-		write(w, 429, map[string]string{"error": "Another PDF is building. Try again in a few seconds."})
+		write(w, 429, map[string]string{"error": refused})
 		return
 	}
+	defer leave()
 	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(110 * time.Second))
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 90*time.Second)
 	defer cancel()
@@ -564,7 +606,7 @@ func (s *Server) importScienceBibliography(w http.ResponseWriter, r *http.Reques
 	var in struct {
 		BibTeX string `json:"bibtex"`
 	}
-	if err := decodeWithin(w, r, &in, 2<<20+64<<10); err != nil {
+	if err := decodeWithin(w, r, &in, 2*articleRequestLimit); err != nil {
 		s.respond(w, r, nil, err, 0)
 		return
 	}
@@ -578,7 +620,7 @@ func (s *Server) importScienceBibliography(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *Server) exportScienceBibliography(w http.ResponseWriter, r *http.Request) {
-	items, err := s.Store.ScienceBibliography(r.Context(), r.PathValue("id"), false)
+	items, err := s.Store.ScienceBibliographyAll(r.Context(), r.PathValue("id"))
 	if err != nil {
 		s.respond(w, r, nil, err, 0)
 		return
@@ -717,18 +759,33 @@ func entryFromCrossref(work crossrefWork, doi string) manuscript.Entry {
 			fields["booktitle"] = crossrefText(work.ContainerTitle[0])
 		}
 	}
-	if len(work.Issued.DateParts) > 0 && len(work.Issued.DateParts[0]) > 0 && work.Issued.DateParts[0][0] > 0 {
-		fields["year"] = strconv.Itoa(work.Issued.DateParts[0][0])
+	if year := issuedYear(work); year != "" {
+		fields["year"] = year
 	}
-	for k, v := range map[string]string{"volume": work.Volume, "number": work.Issue, "pages": strings.ReplaceAll(work.Page, "-", "--"), "publisher": work.Publisher, "url": work.URL} {
+	for k, v := range map[string]string{"volume": work.Volume, "number": work.Issue, "pages": strings.ReplaceAll(work.Page, "-", "--"), "publisher": work.Publisher} {
 		if strings.TrimSpace(v) != "" {
 			fields[k] = crossrefText(v)
 		}
+	}
+	// BibTeX styles print url verbatim through \url, so escaping it as text
+	// would put backslashes into the link.
+	if u := strings.TrimSpace(work.URL); u != "" && !strings.ContainsAny(u, " {}\\") {
+		fields["url"] = u
 	}
 	if fields["title"] == "" {
 		fields["title"] = doi
 	}
 	return manuscript.Entry{Key: suggestKey(work, fields["year"], doi), Type: kind, Fields: fields}
+}
+
+// issuedYear is the publication year Crossref records, or "" when it has
+// none: Crossref sends "date-parts":[[null]] for undated works, which decodes
+// to 0 and must not read as the year 0.
+func issuedYear(work crossrefWork) string {
+	if len(work.Issued.DateParts) > 0 && len(work.Issued.DateParts[0]) > 0 && work.Issued.DateParts[0][0] > 0 {
+		return strconv.Itoa(work.Issued.DateParts[0][0])
+	}
+	return ""
 }
 
 func asciiWord(s string) string {
@@ -794,19 +851,9 @@ func comparable(s string) string { return asciiWord(s) }
 
 func (s *Server) verifyScienceDOI(w http.ResponseWriter, r *http.Request) {
 	project, id := r.PathValue("id"), r.PathValue("entry")
-	entries, err := s.Store.ScienceBibliography(r.Context(), project, true)
+	entry, err := s.Store.ScienceBibEntry(r.Context(), project, id)
 	if err != nil {
 		s.respond(w, r, nil, err, 0)
-		return
-	}
-	var entry *state.ScienceBibEntry
-	for i := range entries {
-		if entries[i].ID == id {
-			entry = &entries[i]
-		}
-	}
-	if entry == nil {
-		s.respond(w, r, nil, state.ErrNotFound, 0)
 		return
 	}
 	doi := entry.Fields["doi"]
@@ -827,9 +874,7 @@ func (s *Server) verifyScienceDOI(w http.ResponseWriter, r *http.Request) {
 		if len(work.Title) > 0 {
 			title = strings.Join(strings.Fields(markupRe.ReplaceAllString(work.Title[0], "")), " ")
 		}
-		if len(work.Issued.DateParts) > 0 && len(work.Issued.DateParts[0]) > 0 {
-			year = strconv.Itoa(work.Issued.DateParts[0][0])
-		}
+		year = issuedYear(work)
 		record["title"], record["year"], record["type"] = title, year, work.Type
 		if len(work.ContainerTitle) > 0 {
 			record["container"] = work.ContainerTitle[0]
