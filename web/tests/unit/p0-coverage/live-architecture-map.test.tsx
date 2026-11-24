@@ -92,7 +92,6 @@ describe("live architecture map", () => {
 
   it("stays viewable without telemetry and shows the backend error", () => {
     control.snapshot = emptyControlPlaneSnapshot();
-    control.snapshot.source = "demo";
     control.loading = true;
     control.error = "Snapshot request failed (502)";
     render(<LiveArchitectureMap />);
@@ -107,7 +106,7 @@ describe("live architecture map", () => {
     expect(within(node("api")).getAllByText("offline").length).toBeGreaterThan(0);
     expect(flow.edges.some((edge) => edge.animated)).toBe(false);
     expect(screen.getByText("Snapshot request failed (502)")).toBeDefined();
-    expect(screen.getByText("Demonstration fallback")).toBeDefined();
+    expect(screen.getByText("Connecting to the backend")).toBeDefined();
   });
 
   it("explains the missing telemetry when there is no error", () => {

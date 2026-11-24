@@ -39,7 +39,6 @@ describe("epistemic saved-record summaries", () => {
   it("keeps zero-data state separate from verification claims", () => {
     control.snapshot = emptyControlPlaneSnapshot(); render(<EpistemicPage />); expect(metric("Decision linkage")).toBe("0%"); expect(screen.getByText("No unverified model-authored evidence is stored.")).toBeDefined(); expect(screen.getAllByText("Planned").length).toBeGreaterThan(0);
   });
-  it("labels demonstration source explicitly", () => { control.snapshot.source = "demo"; render(<EpistemicPage />); expect(screen.getByText("Demo fallback")).toBeDefined(); });
   it("bounds the visible review list to eight while counting all records", () => {
     control.snapshot.records.evidence = Array.from({ length: 10 }, (_, i) => ({ id: `claim-${i}`, result_id: "result", kind: "unverified_model_knowledge", content: "x".repeat(180), created_at: now })); render(<EpistemicPage />);
     expect(metric("Evidence records")).toBe("10"); expect(screen.getAllByRole("link", { name: "Inspect" })).toHaveLength(8); expect(screen.queryByText(/claim-9 ·/)).toBeNull();

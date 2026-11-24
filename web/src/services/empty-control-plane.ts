@@ -3,7 +3,7 @@ import type { ControlPlaneSnapshot } from "@/types/control-plane";
 /** No records or activity are inferred before the backend supplies a snapshot. */
 export function emptyControlPlaneSnapshot(): ControlPlaneSnapshot {
   return {
-    source: "live", backendStatus: "connecting", fetchedAt: "",
+    backendStatus: "connecting", fetchedAt: "",
     agents: [], missions: [], activities: [], approvals: [], certificates: [],
     devices: [], deviceJobs: [], projectUsage: [],
     records: {

@@ -22,14 +22,13 @@ import { activeDeviceJob, deviceActions, deviceEnrollmentExpired, formatDeviceBy
 import { DevicePlatformGuide } from "./device-platform-guide";
 
 export function DevicesPage() {
-  const { snapshot, cancelDeviceJob, updateDevice, setDeviceID, action, input, setInput, busy, message, enrollments, provisioning, provisionError, installerPlatform, provision, setProvision, devices, jobs, referenceTime, usableDevices, selected, online, toggleCapability, provisionDevice, downloadInstaller, chooseAction, submit, changeInstallerPlatform, revokeEnrollment } = useDevicesPage();
+  const { cancelDeviceJob, updateDevice, setDeviceID, action, input, setInput, busy, message, enrollments, provisioning, provisionError, installerPlatform, provision, setProvision, devices, jobs, referenceTime, usableDevices, selected, online, toggleCapability, provisionDevice, downloadInstaller, chooseAction, submit, changeInstallerPlatform, revokeEnrollment } = useDevicesPage();
   return (
     <>
       <PageHeader
         eyebrow="Control / Execution"
         title="Computer Agents"
         description="Install a resident agent, grant explicit capabilities, and dispatch durable work through its outbound signed HTTPS connection. Results are accepted only with a verified device signature."
-        status={snapshot.source === "live" ? "Live" : "Demo"}
       />
       <DevicePlatformGuide />
       <div className="grid gap-4 xl:grid-cols-[1.25fr_.75fr]">

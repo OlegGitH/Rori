@@ -25,7 +25,6 @@ beforeEach(() => {
   vi.resetAllMocks();
   const snapshot = emptyControlPlaneSnapshot();
   snapshot.fetchedAt = fetchedAt;
-  snapshot.source = "demo";
   snapshot.devices = [
     device("pending", "pending", null),
     device("online", "active", 30, { capabilities: ["system.info", "command.run"], bytes_to_device: 2048, bytes_from_device: 3 * 1024 * 1024, last_transfer_at: seconds(40) }),
@@ -55,7 +54,6 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 describe("computer agents page", () => {
   it("shows each computer's lifecycle, identity, transport and the actions its state allows", async () => {
     render(<DevicesPage />);
-    expect(screen.getByText("Demo")).toBeDefined();
     const pending = card("Mac pending");
     expect(within(pending).getByText("pending")).toBeDefined();
     expect(within(pending).getByText(fingerprint)).toBeDefined();
@@ -150,10 +148,9 @@ describe("computer agents page", () => {
   });
 
   it("explains the empty states and disables dispatch without an active computer", () => {
-    control.snapshot = { ...emptyControlPlaneSnapshot(), source: "live" };
+    control.snapshot = emptyControlPlaneSnapshot();
     enrollments.list.mockResolvedValue([]);
     render(<DevicesPage />);
-    expect(screen.getByText("Live")).toBeDefined();
     expect(screen.getByText("No computer agents connected")).toBeDefined();
     expect(screen.getByText("No device work has been submitted.")).toBeDefined();
     expect((screen.getByRole("button", { name: /Dispatch asynchronous job/ }) as HTMLButtonElement).disabled).toBe(true);

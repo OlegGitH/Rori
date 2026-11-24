@@ -88,7 +88,7 @@ export function LiveArchitectureMap() {
   const activeRuns = snapshot.records.runs.filter((run) => ["queued", "running", "waiting_provider", "cancel_requested"].includes(run.status)).length;
   const activeDevices = snapshot.devices.filter((device) => device.status === "active").length;
   const onlineProjects = snapshot.records.projects.filter((project) => project.deployment_status === "online").length;
-  const backendLive = snapshot.source === "live" && snapshot.backendStatus === "healthy";
+  const backendLive = snapshot.backendStatus === "healthy";
 
   const baseNodes = useMemo<ArchitectureNode[]>(() => {
     const liveStatus: NodeStatus = backendLive ? "healthy" : "offline";
@@ -202,7 +202,7 @@ export function LiveArchitectureMap() {
     <footer className="border-t border-line bg-canvas px-5 py-3">
       <div className="flex items-center gap-5 overflow-x-auto whitespace-nowrap text-[9px] text-faint">
         <span><b className="text-[#d7d1c7]">{snapshot.totals.runs}</b> runs</span><span><b className="text-[#d7d1c7]">{snapshot.totals.jobs}</b> jobs</span><span><b className="text-[#d7d1c7]">{snapshot.records.events.length}</b> durable events</span><span><b className="text-[#d7d1c7]">{snapshot.totals.evidence}</b> evidence records</span><span><b className="text-[#d7d1c7]">{snapshot.totals.devices}</b> computers</span><span><b className="text-[#d7d1c7]">{snapshot.approvals.length}</b> approvals waiting</span>
-        <span className="ml-auto flex items-center gap-2"><span className={`size-1.5 rounded-full ${backendLive ? "bg-ok-fill" : "bg-bad-fill"}`} />{snapshot.source === "live" ? "Live backend records" : "Demonstration fallback"}</span>
+        <span className="ml-auto flex items-center gap-2"><span className={`size-1.5 rounded-full ${backendLive ? "bg-ok-fill" : "bg-bad-fill"}`} />{backendLive ? "Live backend records" : snapshot.backendStatus === "connecting" ? "Connecting to the backend" : "Backend unavailable"}</span>
       </div>
     </footer>
   </section>;

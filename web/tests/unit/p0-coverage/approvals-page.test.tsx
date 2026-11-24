@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Approval } from "@/types/control-plane";
 
-const control = vi.hoisted(() => ({ snapshot: { approvals: [] as Approval[], source: "live" }, actOnApproval: vi.fn() }));
+const control = vi.hoisted(() => ({ snapshot: { approvals: [] as Approval[] }, actOnApproval: vi.fn() }));
 vi.mock("@/hooks/use-control-plane", () => ({ useControlPlane: () => control }));
 import { ApprovalsPage } from "@/features/governance/governance-pages";
 
@@ -16,7 +16,7 @@ function approval(id: string, patch: Partial<Approval> = {}): Approval {
 }
 const card = (id: string) => screen.getByText(`Run command ${id}`).closest("div.grid")!.parentElement!.parentElement! as HTMLElement;
 
-beforeEach(() => { vi.resetAllMocks(); control.snapshot = { approvals: [], source: "live" }; control.actOnApproval.mockResolvedValue(undefined); });
+beforeEach(() => { vi.resetAllMocks(); control.snapshot = { approvals: [] }; control.actOnApproval.mockResolvedValue(undefined); });
 afterEach(cleanup);
 
 describe("human approval center", () => {

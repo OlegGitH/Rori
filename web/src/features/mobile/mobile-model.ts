@@ -11,7 +11,7 @@ export const canMobileAdminister = (user: AuthUser | null) => !!user && user.sta
 export function mobileSnapshotFresh(snapshot: ControlPlaneSnapshot, online: boolean | null, now: number | null) {
   const saved = Date.parse(snapshot.fetchedAt);
   // Allow the response to arrive just after the browser's five-second clock tick.
-  return online === true && now !== null && snapshot.source === "live" && snapshot.backendStatus === "healthy" && Number.isFinite(saved) && saved <= now + 5_000 && now - saved <= 15_000;
+  return online === true && now !== null && snapshot.backendStatus === "healthy" && Number.isFinite(saved) && saved <= now + 5_000 && now - saved <= 15_000;
 }
 
 export function deviceHeartbeat(device: BackendDevice, now: number | null) {

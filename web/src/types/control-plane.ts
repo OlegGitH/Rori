@@ -44,7 +44,6 @@ export interface DecisionCertificate {
   recordId?: string; status?: "proposed" | "accepted" | "rejected" | "superseded";
 }
 export interface ControlPlaneSnapshot {
-  source: "demo" | "live";
   backendStatus: "connecting" | "healthy" | "unavailable";
   fetchedAt: string;
   agents: Agent[];

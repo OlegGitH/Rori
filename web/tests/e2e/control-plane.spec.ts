@@ -168,7 +168,7 @@ test("organizes the global sidebar into collapsible groups and subgroups", async
 test("approves an exact durable command proposal through the authenticated API", async ({ page }) => {
   let pending = true;
   const snapshot = () => ({
-    source: "live", backendStatus: "healthy", fetchedAt: "2026-09-20T12:00:00.000Z",
+    backendStatus: "healthy", fetchedAt: "2026-09-20T12:00:00.000Z",
     agents: [], missions: [], activities: [], certificates: [], devices: [], deviceJobs: [],
     records: { projects: [], objectives: [], sessions: [], runs: [], jobs: [], results: [], evidence: [], artifacts: [], decisions: [], events: [], deviceReceipts: [] },
     totals: { sessions: 0, runs: 0, jobs: 0, decisions: 0, results: 0, evidence: 0, artifacts: 0, devices: 1, deviceJobs: 0 },

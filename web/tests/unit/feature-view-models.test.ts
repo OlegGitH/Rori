@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { dashboardViewModel, formatCost, formatTokens } from "@/features/dashboard/dashboard-view-model";
 import { activeDeviceJob, deviceEnrollmentExpired, formatDeviceBytes } from "@/features/devices/use-devices-page";
 import { boardSeverity, formatBoardMoney, formatBoardTokens, projectBoardItems } from "@/features/projects/project-board-model";
-import { demoSnapshot } from "@/services/mock-control-plane";
+import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
 import type { ProjectBoardSnapshot } from "@/services/project-board";
-import type { BackendProjectRecord, ControlPlaneSnapshot } from "@/types/control-plane";
+import type { BackendProjectRecord } from "@/types/control-plane";
 import { emptyBrief } from "@/types/work";
 
 const now = "2026-09-30T12:00:00Z";
@@ -31,7 +31,7 @@ function project(id = "project-one"): BackendProjectRecord {
 
 describe("dashboard view model", () => {
   it("derives portfolio metrics without mutating the snapshot", () => {
-    const snapshot = structuredClone(demoSnapshot);
+    const snapshot = emptyControlPlaneSnapshot();
     snapshot.projectUsage = [
       { project_id: "one", project_ref: "PRJ-001", project_title: "One", input_tokens: 80, output_tokens: 20, total_tokens: 100, estimated_cost_usd: 0.12, orchestrator: "Rori", workflow_engine: "Temporal", workflow_types: ["JarvisRunV2"] },
       { project_id: "two", project_ref: "PRJ-002", project_title: "Two", input_tokens: 150, output_tokens: 50, total_tokens: 200, estimated_cost_usd: 0.34, orchestrator: "Rori", workflow_engine: "Temporal", workflow_types: [] },
@@ -49,7 +49,7 @@ describe("dashboard view model", () => {
 
   it("keeps runs, jobs, evidence, events and devices inside the selected project", () => {
     const selected = project();
-    const snapshot = structuredClone(demoSnapshot) as ControlPlaneSnapshot;
+    const snapshot = emptyControlPlaneSnapshot();
     snapshot.records.projects = [selected, project("project-two")];
     snapshot.records.runs = [
       { id: "run-one", session_id: "session-one", project_id: selected.id, objective_id: null, status: "completed", message: "one", answer: "done", error: "", workflow_id: "run-one", created_at: now },

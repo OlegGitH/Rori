@@ -138,10 +138,3 @@ export function moduleStatusForPath(pathname: string): ModuleStatusRecord {
   const normalized = normalizeModulePath(pathname);
   return moduleStatusRegistry[normalized] ?? planned(normalized, "Unscheduled");
 }
-
-export const moduleStatusLabels: Record<ModuleStatus, string> = {
-  operational: "Operational",
-  derived: "Backend-derived",
-  demonstration: "Demonstration module",
-  planned: "Planned module",
-};

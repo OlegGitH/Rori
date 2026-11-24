@@ -55,7 +55,7 @@ describe("mapSnapshot", () => {
     ];
     const snapshot = mapSnapshot({ runs: [run], jobs: [job], events: [event], decisions: [decision], approvals: [approval], devices: [device], deviceJobs: [deviceJob], trust, totals });
 
-    expect(snapshot).toMatchObject({ source: "live", backendStatus: "healthy", totals });
+    expect(snapshot).toMatchObject({ backendStatus: "healthy", totals });
     expect(snapshot.agents[0]).toMatchObject({ name: "Rori", status: "active", runId: "run-1", lastActive: "30s" });
     expect(snapshot.agents.find((agent) => agent.id === device.id)).toMatchObject({ status: "active", task: "running", risk: 48, trust: null, samples: 1 });
     expect(snapshot.agents.find((agent) => agent.id === job.id)).toMatchObject({ type: "Specialist", status: "idle", publicKey: "job:JOB-001", risk: 20, trust: 91 });

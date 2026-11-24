@@ -38,7 +38,7 @@ export function TracesPage() {
   const duration = Math.max(0, ended - started);
 
   return <>
-    <PageHeader eyebrow="Observability" title="Durable Execution Traces" description="Reconstruct workflow causality from ordered append-only run events. Span timing and OpenTelemetry ingestion are not yet implemented." status={snapshot.source === "live" ? "Backend event trace" : "Demo fallback"} />
+    <PageHeader eyebrow="Observability" title="Durable Execution Traces" description="Reconstruct workflow causality from ordered append-only run events. Span timing and OpenTelemetry ingestion are not yet implemented." status="Backend event trace" />
     <Card className="mb-4"><CardContent><label className="text-xs font-semibold">Run<select value={run?.id ?? ""} onChange={(event) => setRunID(event.target.value)} className="ml-3 h-9 max-w-3xl rounded border bg-surface px-3 text-xs"><option value="">Select a run</option>{records.runs.map((item) => <option key={item.id} value={item.id}>{item.status} · {item.message.slice(0, 90)}</option>)}</select></label></CardContent></Card>
     {!run ? <Card><CardContent className="py-20 text-center text-xs text-muted">No durable runs are available.</CardContent></Card> : <div className="grid gap-4 xl:grid-cols-[1.4fr_.6fr]">
       <Card><CardHeader><div><CardTitle>{run.message}</CardTitle><p className="mt-1 font-mono text-[9px] text-faint">{run.workflow_id}</p></div><Badge severity={run.status === "completed" ? "safe" : run.status === "failed" ? "critical" : "warning"}>{events.length} events · {(duration / 1000).toFixed(1)}s observed</Badge></CardHeader><CardContent>

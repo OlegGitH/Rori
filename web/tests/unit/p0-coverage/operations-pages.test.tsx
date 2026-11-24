@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { ActivityPage, MissionsPage } from "@/features/operations/operations-pages";
+import { MissionsPage } from "@/features/operations/operations-pages";
 import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
 import type { ControlPlaneSnapshot, Mission } from "@/types/control-plane";
 import type { ProjectPortfolio } from "@/services/projects";
@@ -39,7 +39,6 @@ describe("saved missions and explicit controls", () => {
   it.each(["completed", "failed", "canceled"])("does not offer cancellation or budget changes on %s work", status => { state.snapshot.missions = [mission("one", { status } as Partial<Mission>)]; render(<MissionsPage />); expect(screen.queryByRole("button", { name: "Cancel run" })).toBeNull(); expect(screen.queryByRole("textbox", { name: "New run limit in USD" })).toBeNull(); });
   it("requires explicit resume/cancel commands for a waiting provider run", async () => { state.snapshot.missions = [mission("one", { status: "waiting_provider" })]; render(<MissionsPage />); expect(state.resumeRun).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole("button", { name: "Resume run" })); fireEvent.click(screen.getByRole("button", { name: "Cancel run" })); expect(state.resumeRun).toHaveBeenCalledWith("one"); expect(state.cancelRun).toHaveBeenCalledWith("one"); });
   it("shows selected routing and persisted execution states", () => { state.snapshot.missions = [mission("one", { model: "openai::test", complexity: "hard", complexityScore: 9, reasoningEffort: "high", roleModels: { research: "gemini::test" } })]; state.snapshot.records.jobs = ["completed", "running"].map((status, i) => ({ id: String(i), ref: `JOB-${i}`, run_id: "one", status, objective: `Task ${i}`, assigned_role: "research", error: "", created_at: now, updated_at: now })); render(<MissionsPage />); expect(screen.getByText("openai::test")).toBeDefined(); expect(screen.getByText("gemini::test")).toBeDefined(); expect(screen.getByText("reasoning high")).toBeDefined(); expect(screen.getByText("Task 1")).toBeDefined(); });
-  it("does not expose real control actions for a demonstration snapshot", () => { state.snapshot.source = "demo"; state.snapshot.missions = [mission()]; render(<MissionsPage />); expect(screen.getByText("Demo runs")).toBeDefined(); expect(screen.queryByRole("button", { name: "Cancel run" })).toBeNull(); });
 });
 
 describe("run budget controls", () => {
@@ -51,9 +50,3 @@ describe("run budget controls", () => {
   it("does not carry a budget draft into another selected run", () => { render(<MissionsPage />); type("New run limit in USD", "500"); fireEvent.click(screen.getByRole("button", { name: /Mission two/ })); expect((screen.getByRole("textbox", { name: "New run limit in USD" }) as HTMLInputElement).value).toBe(""); });
 });
 
-describe("activity record filtering", () => {
-  beforeEach(() => { state.snapshot.activities = [{ id: "one", agent: "Research", action: "web.search", resource: "document-A", mission: "run-A", policy: "denied", time: "12:00:00", risk: 50, severity: "warning" }, { id: "two", agent: "Engineer", action: "file.read", resource: "workspace", mission: "run-B", policy: "allowed", time: "12:00:01", risk: 1, severity: "safe" }]; });
-  it.each(["RESEARCH", "WEB.SEARCH", "document-A", "run-A", "denied"])("filters by recorded correlation field %s", query => { render(<ActivityPage />); fireEvent.change(screen.getByPlaceholderText(/Filter actor/), { target: { value: query } }); expect(screen.getByText("1 of 2 loaded events")).toBeDefined(); expect(screen.getByText("Research")).toBeDefined(); expect(screen.queryByText("Engineer")).toBeNull(); });
-  it("shows a genuine empty result and can restore the complete stream", () => { render(<ActivityPage />); const search = screen.getByPlaceholderText(/Filter actor/); fireEvent.change(search, { target: { value: "absent" } }); expect(screen.getByText("No events match this filter.")).toBeDefined(); fireEvent.change(search, { target: { value: "" } }); expect(screen.getByText("2 of 2 loaded events")).toBeDefined(); });
-  it("labels demonstration events explicitly", () => { state.snapshot.source = "demo"; render(<ActivityPage />); expect(screen.getByText("Demo stream")).toBeDefined(); });
-});

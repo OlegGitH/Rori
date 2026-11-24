@@ -99,7 +99,7 @@ export function mapSnapshot(input: {
     proposal: approval.proposal,
 	}));
   return {
-    source: "live", backendStatus: "healthy", fetchedAt: new Date().toISOString(), agents, missions, activities, approvals, certificates,
+    backendStatus: "healthy", fetchedAt: new Date().toISOString(), agents, missions, activities, approvals, certificates,
     devices: input.devices, deviceJobs: input.deviceJobs,
     records: {
       projects: input.projects ?? [], objectives: input.objectives ?? [],

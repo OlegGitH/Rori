@@ -82,7 +82,7 @@ export function ControlPlaneProvider({ children }: { children: React.ReactNode }
     } catch (reason) {
       if (!mounted.current || !request.isCurrent()) return;
       setSnapshotError(reason instanceof Error ? reason.message : "Backend unavailable");
-      setSnapshot((current) => current.source === "live" ? { ...current, backendStatus: "unavailable" } : { ...connectingSnapshot, backendStatus: "unavailable" });
+      setSnapshot((current) => ({ ...current, backendStatus: "unavailable" }));
     } finally { if (mounted.current && request.isCurrent()) setLoading(false); request.finish(); }
   }, []);
   const invalidatePendingRequests = useCallback(() => {

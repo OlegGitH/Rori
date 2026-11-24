@@ -29,7 +29,7 @@ const task = (id: string, patch: Partial<WorkRecord> = {}): WorkRecord => ({ id,
 
 function snapshot(): ControlPlaneSnapshot {
   const value = emptyControlPlaneSnapshot();
-  Object.assign(value, { source: "live", backendStatus: "healthy", fetchedAt: new Date().toISOString() });
+  Object.assign(value, { backendStatus: "healthy", fetchedAt: new Date().toISOString() });
   value.records.projects = [
     { id: "p1", ref: "PRJ-1", title: "Rori", status: "active", description: "Control plane", version: "0.2.27", development_status: "ready", deployment_status: "online", application_url: "https://rori.example" },
     { id: "p2", ref: "PRJ-2", title: "Radar", status: "active", description: "", version: "", development_status: "paused", deployment_status: "not_deployed", application_url: "https://user:secret@radar.example" },

@@ -36,7 +36,6 @@ describe("mobile continuity", () => {
     expect(mobileSnapshotFresh(snapshot, true, null)).toBe(false);
     expect(mobileSnapshotFresh(snapshot, true, now + 15_001)).toBe(false);
     expect(mobileSnapshotFresh({ ...snapshot, backendStatus: "unavailable" }, true, now)).toBe(false);
-    expect(mobileSnapshotFresh({ ...snapshot, source: "demo" }, true, now)).toBe(false);
     expect(mobileSnapshotFresh({ ...snapshot, fetchedAt: "invalid" }, true, now)).toBe(false);
   });
   it("tolerates response arrival after a browser tick but rejects future clock drift", () => {

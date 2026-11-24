@@ -41,7 +41,6 @@ test("inspects persisted evidence and exposes its classification filter", async 
 test("adopts a proposed decision only through the authenticated owner action", async ({ page }) => {
   let status: "proposed" | "accepted" = "proposed";
   const snapshot = () => ({
-    source: "live",
     backendStatus: "healthy",
     fetchedAt: "2026-09-20T12:00:00.000Z",
     agents: [], missions: [], activities: [], approvals: [], devices: [], deviceJobs: [],

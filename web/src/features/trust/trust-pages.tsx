@@ -25,7 +25,7 @@ export function EpistemicPage() {
   const coverage = records.decisions.length ? Math.round((linked.length / records.decisions.length) * 100) : 0;
 
   return <>
-    <PageHeader eyebrow="Trust & Epistemics" title="Epistemic Engine" description="Inspect the durable evidence classifications that support agent reports and decisions. Contradiction detection and independent verification remain planned." status={snapshot.source === "live" ? "Derived from backend records" : "Demo fallback"} />
+    <PageHeader eyebrow="Trust & Epistemics" title="Epistemic Engine" description="Inspect the durable evidence classifications that support agent reports and decisions. Contradiction detection and independent verification remain planned." status="Derived from backend records" />
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
       <MetricCard label="Evidence records" value={records.evidence.length} icon={FileText} />
       <MetricCard label="Supplied material" value={supplied.length} icon={BadgeCheck} severity="safe" />

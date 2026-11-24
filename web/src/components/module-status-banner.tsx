@@ -15,7 +15,6 @@ export function ModuleStatusBanner({ path }: { path: string }) {
   if (record.path === "projects/[projectId]") params.set("project_id", path.split("/").filter(Boolean)[1]);
   const historyLink = <Link href={`/records?${params}`} prefetch={false} className="font-semibold text-accent-text underline">Browse complete saved history</Link>;
   const requiresBackend = record.status === "operational" || record.status === "derived";
-  if (snapshot.source === "demo") return <div role="note" data-module-status="demonstration" className="mb-4 rounded-lg border border-warn-line bg-warn-soft px-3 py-2.5 text-xs text-warn"><b>Demonstration data.</b> These examples do not describe the connected system or prove that its controls are active.</div>;
   if (requiresBackend && snapshot.backendStatus === "connecting") return <div role="status" className="mb-4 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-xs text-muted">Connecting to the backend. Records and capability state have not been confirmed.</div>;
   if (requiresBackend && snapshot.backendStatus === "unavailable") {
     return <div role="status" className="mb-4 flex items-start gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2.5 text-xs text-warn"><WifiOff size={15} className="mt-px shrink-0" /><span><b>Backend unavailable.</b> Records on this page cannot be confirmed and may be stale.</span></div>;
