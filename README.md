@@ -257,9 +257,9 @@ a sign-in token. It is safe to run again: credentials and data are kept.
 Then:
 
 1. Open **http://127.0.0.1:3000/login** and sign in with the printed token.
-2. Add a model provider key under **System → Credential Vault** and test it.
-3. Launch a mission under **Control → Missions**, or plan one in the **Work inbox**.
-4. Optional: connect a computer under **Control → Computer Agents**.
+2. Add a model provider key under **Settings → Credential vault** and test it.
+3. Launch a mission under **Work → Runs**, or plan one in the **Work inbox**.
+4. Optional: connect a computer under **Agents → Computers**.
 
 ```sh
 make start     # start an existing installation
@@ -365,7 +365,7 @@ in [P0 release hardening](docs/p0-release-hardening.md) and the
 | Quality | [Testing](docs/testing.md) |
 | Everything else | [Documentation index](docs/README.md) |
 
-The same documentation is built into the console under **System → Documentation**.
+The same documentation is built into the console under **Settings → Docs**.
 
 ## Contributing
 

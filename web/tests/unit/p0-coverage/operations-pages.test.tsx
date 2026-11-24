@@ -41,6 +41,15 @@ describe("saved missions and explicit controls", () => {
   it("shows selected routing and persisted execution states", () => { state.snapshot.missions = [mission("one", { model: "openai::test", complexity: "hard", complexityScore: 9, reasoningEffort: "high", roleModels: { research: "gemini::test" } })]; state.snapshot.records.jobs = ["completed", "running"].map((status, i) => ({ id: String(i), ref: `JOB-${i}`, run_id: "one", status, objective: `Task ${i}`, assigned_role: "research", error: "", created_at: now, updated_at: now })); render(<MissionsPage />); expect(screen.getByText("openai::test")).toBeDefined(); expect(screen.getByText("gemini::test")).toBeDefined(); expect(screen.getByText("reasoning high")).toBeDefined(); expect(screen.getByText("Task 1")).toBeDefined(); });
 });
 
+describe("run reliability", () => {
+  const run = (id: string, status: string) => ({ id, status, session_id: "session", project_id: null, objective_id: null, message: id, answer: "", error: "", workflow_id: id, created_at: now }) as ControlPlaneSnapshot["records"]["runs"][number];
+  const metric = (name: string) => screen.getByText(name, { exact: true }).closest(".rounded-lg")?.querySelector("strong")?.textContent;
+  it("stays hidden until a run exists", () => { render(<MissionsPage />); expect(screen.queryByText("Success rate")).toBeNull(); });
+  it("excludes unfinished runs from the success rate", () => { state.snapshot.records.runs = [run("a", "completed"), run("b", "failed"), run("c", "canceled"), run("d", "running")]; render(<MissionsPage />); expect(metric("Completed runs")).toBe("1"); expect(metric("Success rate")).toBe("33%"); expect(screen.getByText("of 3 finished runs")).toBeDefined(); expect(metric("In progress")).toBe("1"); });
+  it("does not infer reliability before any run finishes", () => { state.snapshot.records.runs = [run("a", "queued")]; render(<MissionsPage />); expect(metric("Success rate")).toBe("—"); expect(screen.getByText("No run has finished")).toBeDefined(); });
+  it("reports full success only when every finished run completed", () => { state.snapshot.records.runs = [run("a", "completed")]; render(<MissionsPage />); expect(metric("Success rate")).toBe("100%"); });
+});
+
 describe("run budget controls", () => {
   beforeEach(() => { state.snapshot.missions = [mission(), mission("two")]; });
   it.each(["0", "-1", "Infinity", "not-money"])("rejects nonpositive or invalid limit %s before API access", async value => { render(<MissionsPage />); type("New run limit in USD", value); fireEvent.click(screen.getByRole("button", { name: "Set limit" })); await screen.findByText("Enter a positive amount in USD."); expect(service.setRunBudget).not.toHaveBeenCalled(); });

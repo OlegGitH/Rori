@@ -1,64 +1,137 @@
 import type { LucideIcon } from "lucide-react";
-import { Building2, Share2, Crosshair, Layers, Bell,Activity, BadgeCheck, BookOpen, Bot, Boxes, BrainCircuit, Bug, CircleDollarSign, ClipboardCheck, CloudCog, CodeXml, Database, FileClock, Fingerprint, FlaskConical, FolderKanban, Gavel, GitBranch, Globe2, KeyRound, Laptop, LayoutDashboard, LockKeyhole, MemoryStick, Network, Orbit, PackageSearch, RadioTower, Scale, ScrollText, Settings, Shield, ShieldAlert, ShieldCheck, Siren, Smartphone, Split, TestTubeDiagonal, Users, Waypoints, Wrench } from "lucide-react";
+import { Bell, BookOpen, Bot, BrainCircuit, ClipboardCheck, Crosshair, FlaskConical, FolderKanban, History, Inbox, Laptop, LayoutDashboard, Orbit, ScanSearch, Scale, Settings, Shield, Users, Waypoints, Wrench } from "lucide-react";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; section: string }
-export interface NavGroup { label: string; icon: LucideIcon; items: NavItem[] }
+/** Who may see a page beyond any signed-in member. */
+export type NavAccess = "admin" | "platform";
+export interface NavTab { href: string; label: string; access?: NavAccess }
+export interface NavItem { href: string; label: string; icon: LucideIcon; tabs?: NavTab[] }
+export interface NavGroup { label: string; items: NavItem[] }
 
+/**
+ * The sidebar lists one entry per area; related pages are tabs inside it.
+ * Every tab keeps its own URL, so links and bookmarks to it keep working.
+ */
 export const navigation: NavGroup[] = [
-  { label: "Control", icon: LayoutDashboard, items: [
-    { href: "/mobile", label: "Mobile Control", icon: Smartphone, section: "Overview" },
-    { href: "/project-overview", label: "Project Overview", icon: Boxes, section: "Overview" },
-    { href: "/dashboard", label: "Command Center", icon: LayoutDashboard, section: "Overview" }, { href: "/portfolio", label: "Project Portfolio", icon: FolderKanban, section: "Overview" },
-    { href: "/shared-projects", label: "Shared Projects", icon: Share2, section: "Overview" },
-    { href: "/projects", label: "Manage Projects", icon: FolderKanban, section: "Projects & work" }, { href: "/work", label: "Work inbox", icon: ClipboardCheck, section: "Projects & work" }, { href: "/missions", label: "Missions", icon: Orbit, section: "Projects & work" },
-    { href: "/execution-queues", label: "Execution Queues", icon: Layers, section: "Projects & work" },
-    { href: "/project-scans", label: "Project Scans", icon: ShieldCheck, section: "Projects & work" },
-    { href: "/alien-agents", label: "Alien Agents", icon: Users, section: "Fleet" },
-    { href: "/agents", label: "Agent Fleet", icon: Bot, section: "Fleet" }, { href: "/devices", label: "Computer Agents", icon: Laptop, section: "Fleet" }, { href: "/topology", label: "Topology", icon: Waypoints, section: "Fleet" },
-  ]},
-  { label: "Governance", icon: ShieldCheck, items: [
-    { href: "/authority", label: "Authority", icon: KeyRound, section: "Authority & policy" }, { href: "/delegation", label: "Delegation", icon: GitBranch, section: "Authority & policy" },
-    { href: "/policies", label: "Policies", icon: ShieldCheck, section: "Authority & policy" }, { href: "/approvals", label: "Approvals", icon: ClipboardCheck, section: "Authority & policy" },
-    { href: "/passports", label: "Passports", icon: Fingerprint, section: "Identity & limits" }, { href: "/autonomy", label: "Autonomy", icon: Scale, section: "Identity & limits" },
-  ]},
-  { label: "Trust & Evidence", icon: BrainCircuit, items: [
-    { href: "/epistemic", label: "Epistemic Engine", icon: BrainCircuit, section: "Knowledge" }, { href: "/evidence", label: "Evidence", icon: BadgeCheck, section: "Knowledge" },
-    { href: "/provenance", label: "Provenance", icon: Split, section: "Knowledge" }, { href: "/decisions", label: "Decisions", icon: ScrollText, section: "Decisions" },
-    { href: "/agent-court", label: "Agent Court", icon: Gavel, section: "Decisions" },
-  ]},
-  { label: "Security", icon: ShieldAlert, items: [
-    { href: "/security", label: "Security Center", icon: Shield, section: "Detection & response" }, { href: "/cyberguard", label: "CyberGuard", icon: Crosshair, section: "Detection & response" }, { href: "/security/threats", label: "Threats", icon: ShieldAlert, section: "Detection & response" },
-    { href: "/security/incidents", label: "Incidents", icon: Siren, section: "Detection & response" }, { href: "/security/quarantine", label: "Quarantine", icon: LockKeyhole, section: "Detection & response" },
-    { href: "/security/memory", label: "Memory Firewall", icon: MemoryStick, section: "Protection" }, { href: "/security/tools", label: "Tool Security", icon: PackageSearch, section: "Protection" },
-    { href: "/security/supply-chain", label: "Supply Chain", icon: Boxes, section: "Protection" },
-  ]},
-  { label: "Observability", icon: Activity, items: [
-    {href:"/notifications",label:"Notifications",icon:Bell,section:"Runtime"},
-    {href:"/records",label:"Record History",icon:Database,section:"Runtime"},
-    { href: "/activity", label: "Event Timeline", icon: Activity, section: "Runtime" }, { href: "/traces", label: "Traces", icon: RadioTower, section: "Runtime" },
-    { href: "/replay", label: "Black Box Replay", icon: FileClock, section: "Runtime" }, { href: "/audit", label: "Audit Receipts", icon: ScrollText, section: "Assurance" },
-    { href: "/reputation", label: "Reputation", icon: BadgeCheck, section: "Assurance" },
-  ]},
-  { label: "Coordination", icon: Network, items: [
-    { href: "/network", label: "Agent Network", icon: Network, section: "Connections" }, { href: "/social-graph", label: "Social Graph", icon: Users, section: "Connections" },
-    { href: "/swarm", label: "Swarm Detector", icon: Orbit, section: "Collective behavior" }, { href: "/icn", label: "ICN Fabric", icon: Globe2, section: "Collective behavior" },
-  ]},
-  { label: "Resources", icon: Boxes, items: [
-    { href: "/tools", label: "Tool Registry", icon: Wrench, section: "AI & tools" }, { href: "/mcp", label: "MCP Security", icon: CodeXml, section: "AI & tools" },
-    { href: "/models", label: "Models", icon: BrainCircuit, section: "AI & tools" }, { href: "/data", label: "Data", icon: Database, section: "Infrastructure" },
-    { href: "/network-access", label: "Network Access", icon: Globe2, section: "Infrastructure" }, { href: "/costs", label: "Costs", icon: CircleDollarSign, section: "Infrastructure" },
-  ]},
-  { label: "Testing", icon: FlaskConical, items: [
-    { href: "/chaos", label: "Chaos", icon: Bug, section: "Resilience" }, { href: "/digital-twin", label: "Digital Twin", icon: FlaskConical, section: "Resilience" },
-    { href: "/red-team", label: "Red Team", icon: TestTubeDiagonal, section: "Adversarial" }, { href: "/simulations", label: "Simulations", icon: Orbit, section: "Adversarial" },
-  ]},
-  { label: "System", icon: Settings, items: [
-    { href: "/docs", label: "Documentation", icon: BookOpen, section: "Guidance" },
-    { href: "/architecture", label: "Architecture Atlas", icon: Boxes, section: "Guidance" },
-    { href: "/integrations", label: "Integrations", icon: CloudCog, section: "Administration" }, { href: "/users", label: "Users", icon: Users, section: "Administration" },
-    { href: "/platform-admin", label: "Tenants", icon: Building2, section: "Administration" },
-    { href: "/settings/vault", label: "Credential Vault", icon: KeyRound, section: "Administration" }, { href: "/settings", label: "Settings", icon: Settings, section: "Administration" },
-  ]},
+  { label: "Work", items: [
+    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+    { href: "/projects", label: "Projects", icon: FolderKanban, tabs: [
+      { href: "/projects", label: "Projects" },
+      { href: "/project-overview", label: "Gallery" },
+      { href: "/portfolio", label: "Portfolio" },
+      { href: "/shared-projects", label: "Shared with us" },
+    ] },
+    { href: "/work", label: "Work inbox", icon: Inbox },
+    { href: "/missions", label: "Runs", icon: Orbit, tabs: [
+      { href: "/missions", label: "Missions" },
+      { href: "/execution-queues", label: "Execution queues" },
+    ] },
+    { href: "/approvals", label: "Approvals", icon: ClipboardCheck },
+    { href: "/notifications", label: "Notifications", icon: Bell, tabs: [
+      { href: "/notifications", label: "Notifications" },
+      { href: "/activity", label: "Event timeline" },
+    ] },
+  ] },
+  { label: "Agents", items: [
+    { href: "/agents", label: "Agents", icon: Bot, tabs: [
+      { href: "/agents", label: "Fleet" },
+      { href: "/delegation", label: "Delegation" },
+      { href: "/social-graph", label: "Interactions" },
+      { href: "/authority", label: "Authority" },
+    ] },
+    { href: "/alien-agents", label: "Alien Agents", icon: Users },
+    { href: "/devices", label: "Computers", icon: Laptop },
+    { href: "/project-scans", label: "Project scans", icon: ScanSearch },
+  ] },
+  { label: "Trust & security", items: [
+    { href: "/security", label: "Security", icon: Shield, tabs: [
+      { href: "/security", label: "Overview" },
+      { href: "/security/threats", label: "Threats" },
+      { href: "/security/incidents", label: "Incidents" },
+      { href: "/security/quarantine", label: "Quarantine" },
+      { href: "/security/memory", label: "Memory firewall" },
+      { href: "/security/tools", label: "Tool security" },
+      { href: "/security/supply-chain", label: "Supply chain" },
+      { href: "/swarm", label: "Swarm" },
+    ] },
+    { href: "/cyberguard", label: "CyberGuard", icon: Crosshair },
+    { href: "/decisions", label: "Evidence & decisions", icon: Scale, tabs: [
+      { href: "/decisions", label: "Decisions" },
+      { href: "/evidence", label: "Evidence" },
+      { href: "/provenance", label: "Provenance" },
+      { href: "/agent-court", label: "Agent Court" },
+    ] },
+    { href: "/chaos", label: "Resilience lab", icon: FlaskConical, tabs: [
+      { href: "/chaos", label: "Chaos drills" },
+      { href: "/red-team", label: "Red team" },
+      { href: "/digital-twin", label: "Digital twin" },
+      { href: "/simulations", label: "Simulations" },
+    ] },
+  ] },
+  { label: "Observe", items: [
+    { href: "/records", label: "History", icon: History, tabs: [
+      { href: "/records", label: "Records" },
+      { href: "/traces", label: "Traces" },
+      { href: "/replay", label: "Replay" },
+      { href: "/audit", label: "Audit" },
+    ] },
+    { href: "/topology", label: "System map", icon: Waypoints, tabs: [
+      { href: "/topology", label: "Topology" },
+      { href: "/icn", label: "ICN fabric" },
+    ] },
+  ] },
+  { label: "Settings", items: [
+    { href: "/models", label: "Models & costs", icon: BrainCircuit, tabs: [
+      { href: "/models", label: "Models" },
+      { href: "/costs", label: "Costs & budgets" },
+    ] },
+    { href: "/tools", label: "Tools & network", icon: Wrench, tabs: [
+      { href: "/tools", label: "Tool registry" },
+      { href: "/mcp", label: "MCP servers" },
+      { href: "/network-access", label: "Network access" },
+    ] },
+    { href: "/settings", label: "Settings", icon: Settings, tabs: [
+      { href: "/settings", label: "General" },
+      { href: "/autonomy", label: "Autonomy" },
+      { href: "/users", label: "Users", access: "admin" },
+      { href: "/settings/vault", label: "Credential vault", access: "admin" },
+      { href: "/integrations", label: "Integrations" },
+      { href: "/data", label: "Data" },
+      { href: "/platform-admin", label: "Tenants", access: "platform" },
+    ] },
+    { href: "/docs", label: "Docs", icon: BookOpen, tabs: [
+      { href: "/docs", label: "Documentation" },
+      { href: "/architecture", label: "Architecture" },
+    ] },
+  ] },
 ];
 
-export const allNavItems = navigation.flatMap((group) => group.items);
+/** Pages folded into others; old links land on the page that now holds the content. */
+export const retiredRoutes: Record<string, string> = {
+  passports: "/agents",
+  reputation: "/missions",
+  policies: "/approvals",
+  epistemic: "/evidence",
+  network: "/topology",
+};
+
+export interface Viewer { role?: string; platform?: boolean }
+
+export function canSee(access: NavAccess | undefined, viewer: Viewer | null) {
+  if (!access) return true;
+  if (!viewer) return false;
+  return access === "platform" ? viewer.platform === true : viewer.role === "admin";
+}
+
+const matches = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/** Every page reachable from the sidebar, with the area it belongs to. */
+export const allNavPages = navigation.flatMap((group) => group.items.flatMap((item) =>
+  (item.tabs ?? [{ href: item.href, label: item.label }]).map((tab) => ({ ...tab, area: item.label, group: group.label }))));
+
+/** The sidebar entry and tab for a path; detail pages (`/agents/a1`) belong to their list. */
+export function locate(pathname: string) {
+  const page = allNavPages.filter((candidate) => matches(pathname, candidate.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  if (!page) return null;
+  const item = navigation.flatMap((group) => group.items).find((entry) => entry.label === page.area)!;
+  return { item, tab: page };
+}

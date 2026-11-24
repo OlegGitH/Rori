@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Circle, KeyRound, Rocket, Wallet, X } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Circle, KeyRound, Rocket, ShieldCheck, Wallet, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { MetricCard } from "@/components/ui/metric-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -98,6 +99,9 @@ export function MissionsPage() {
   const selectedJobs = snapshot.records?.jobs.filter((job) => job.run_id === selected?.id) ?? [];
   const selectedArtifacts = snapshot.records?.artifacts.filter((artifact) => artifact.run_id === selected?.id) ?? [];
   const selectedEvents = snapshot.records?.events.filter((event) => event.run_id === selected?.id) ?? [];
+  const runs = snapshot.records.runs;
+  const completed = runs.filter((run) => run.status === "completed").length;
+  const finished = runs.filter((run) => ["completed", "failed", "canceled"].includes(run.status)).length;
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const params = new URLSearchParams(window.location.search);
@@ -109,6 +113,12 @@ export function MissionsPage() {
   return <>
     <PageHeader eyebrow="Control" title="Mission Control" description="Each mission is a durable Rori run with bounded execution, persisted jobs, and restart recovery." status={`${missions.length} runs`} actions={<div className="flex gap-2"><Button onClick={() => setLaunchOpen(true)}><Rocket size={14} />Run now</Button><Link href="/work"><Button variant="outline">Plan in work inbox</Button></Link></div>} />
     {launchOpen && <MissionLaunchPanel onClose={() => setLaunchOpen(false)} />}
+    {runs.length > 0 && <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <MetricCard label="Completed runs" value={completed} icon={CheckCircle2} severity="safe" />
+      <MetricCard label="Success rate" value={finished ? `${Math.round((completed / finished) * 100)}%` : "—"} caption={finished ? `of ${finished} finished runs` : "No run has finished"} icon={ShieldCheck} severity={!finished || completed === finished ? "safe" : "warning"} />
+      <MetricCard label="Completed specialist jobs" value={snapshot.records.jobs.filter((job) => job.status === "completed").length} icon={Activity} />
+      <MetricCard label="In progress" value={runs.length - finished} icon={Rocket} />
+    </div>}
     {!selected ? <Card><CardContent className="py-12 text-center"><Rocket className="mx-auto mb-3 text-faint" /><b>No missions yet</b><p className="mt-2 text-xs text-muted">Use Run now to send Rori a request, or plan a task with its outcome and success criteria in the work inbox.</p></CardContent></Card> : <div className="grid gap-4 xl:grid-cols-[1fr_1.15fr]">
       <Card><CardHeader><CardTitle>Durable Missions</CardTitle><Badge severity="safe">{missions.length} tracked</Badge></CardHeader><div>{missions.map((mission) => <button key={mission.id} onClick={() => setSelectedId(mission.id)} className={`block w-full border-b p-4 text-left last:border-0 ${selected.id === mission.id ? "bg-accent-soft" : "hover:bg-surface-2"}`}><div className="flex items-start"><div><b className="text-xs">{mission.name}</b><small className="block text-[9px] text-faint">{mission.id} · {mission.coordinator}</small></div><Badge className="ml-auto" severity={mission.status === "running" || mission.status === "completed" ? "safe" : mission.status === "failed" ? "critical" : "warning"}>{mission.status}</Badge></div><Progress value={mission.completion} className="mt-3" /><div className="mt-1 flex justify-between text-[9px] text-muted"><span>{mission.agents} agents</span><span>{mission.completion}%</span></div></button>)}</div></Card>
       <Card><CardHeader><div><CardTitle>{selected.name}</CardTitle><p className="mt-1 font-mono text-[9px] text-faint">{selected.id}</p></div><div className="flex items-center gap-2"><Badge severity={selected.status === "failed" ? "critical" : selected.status === "completed" ? "safe" : selected.status === "waiting_provider" ? "warning" : "info"}>{selected.status.replaceAll("_", " ")}</Badge>{selected.status === "waiting_provider" && <Button onClick={() => void resumeRun(selected.id)}>Resume run</Button>}{["queued", "running", "waiting_provider"].includes(selected.status) && <Button variant="danger" onClick={() => void cancelRun(selected.id)}>Cancel run</Button>}</div></CardHeader><CardContent>

@@ -87,19 +87,5 @@ export function AuditPage() {
   </>;
 }
 
-export function ReputationPage() {
-  const { snapshot } = useControlPlane();
-  const records = snapshot.records ?? emptyRecords;
-  const completedRuns = records.runs.filter((run) => run.status === "completed").length;
-  const terminalRuns = records.runs.filter((run) => ["completed", "failed", "canceled"].includes(run.status)).length;
-  const successRate = terminalRuns ? Math.round((completedRuns / terminalRuns) * 100) : 0;
-  const failedEvents = records.events.filter((event) => event.outcome === "failed").length;
-  return <>
-    <PageHeader eyebrow="Observability" title="Execution Reliability" description="Backend-derived execution history. A durable cross-version reputation model and behavioral scoring service remain planned." status="Derived from durable records" />
-    <div className="grid gap-3 md:grid-cols-4"><MetricCard label="Completed runs" value={completedRuns} icon={CheckCircle2} severity="safe" /><MetricCard label="Terminal success rate" value={`${successRate}%`} icon={ShieldCheck} severity={successRate >= 90 ? "safe" : "warning"} /><MetricCard label="Completed specialist jobs" value={records.jobs.filter((job) => job.status === "completed").length} icon={Activity} /><MetricCard label="Failed audit outcomes" value={failedEvents} icon={TriangleAlert} severity={failedEvents ? "critical" : "safe"} /></div>
-    <Card className="mt-4"><CardHeader><CardTitle>What this score means</CardTitle><Badge severity="warning">Reputation service planned</Badge></CardHeader><CardContent><p className="text-xs leading-6 text-ink-2">These metrics count persisted run, job, result, evidence, and event records. They do not yet establish identity continuity, normalize task difficulty, decay old behavior, or distinguish provider failure from agent behavior, so the console does not present them as a trust score.</p><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Results", records.results.length], ["Evidence", records.evidence.length], ["Artifacts", records.artifacts.length], ["Signed receipts", records.deviceReceipts.length]].map(([label, value]) => <div key={String(label)} className="rounded border bg-surface-2 p-4"><b className="block text-xl">{value}</b><small className="text-[9px] uppercase text-faint">{label}</small></div>)}</div></CardContent></Card>
-  </>;
-}
-
 function Value({ label, value }: { label: string; value: string }) { return <div><span className="block text-[9px] font-bold uppercase text-faint">{label}</span><b className="block break-all font-mono text-[10px] text-ink-2">{value}</b></div>; }
 function AuditEvent({ event }: { event: BackendEventRecord }) { return <div className="grid gap-3 p-4 md:grid-cols-[70px_1fr_1fr_auto]"><span className="font-mono text-[10px] text-faint">#{event.id}</span><div><b className="block text-xs">{event.type}</b><small className="font-mono text-[9px] text-faint">{event.actor}</small></div><div><span className="block break-all text-[10px]">{event.record_id}</span>{event.run_id && <Link href={`/replay?run=${event.run_id}`} className="text-[9px] font-semibold text-accent-text">Open run</Link>}</div><Badge severity={eventTone(event.outcome)}>{event.outcome}</Badge></div>; }

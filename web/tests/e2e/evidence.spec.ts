@@ -12,19 +12,14 @@ async function signIn(page: Page) {
   if (await skip.isVisible().catch(() => false)) await skip.click();
 }
 
-test("shows the persisted epistemic records and honest implementation boundary", async ({ page }) => {
+test("summarizes evidence classifications above the explorer", async ({ page }) => {
   await signIn(page);
-  await page.goto("/epistemic");
+  await page.goto("/evidence");
 
-  await expect(page.getByRole("heading", { name: "Epistemic Engine", exact: true })).toBeVisible();
-  for (const metric of ["Evidence records", "Supplied material", "Unverified model knowledge", "Specialist results", "Accepted decisions", "Decision linkage"]) {
+  await expect(page.getByRole("heading", { name: "Evidence Explorer", exact: true })).toBeVisible();
+  for (const metric of ["Supplied material", "Unverified model knowledge", "Specialist results", "Accepted decisions", "Decisions with support"]) {
     await expect(page.getByText(metric, { exact: true }).first()).toBeVisible();
   }
-  for (const stage of ["Report", "Evidence", "Contradictions", "Verification", "Confidence", "Decision"]) {
-    await expect(page.getByText(stage, { exact: true }).first()).toBeVisible();
-  }
-  await expect(page.getByText("Partial implementation", { exact: true })).toBeVisible();
-  await expect(page.getByText("Planned", { exact: true }).first()).toBeVisible();
 });
 
 test("inspects persisted evidence and exposes its classification filter", async ({ page }) => {

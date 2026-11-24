@@ -5,7 +5,7 @@ Working rules are standing instructions you maintain for the agent team. They ar
 ## Set the release rule
 
 1. Sign in to Mission Control as an organization administrator.
-2. Open **System → Settings → Rori working rules**.
+2. Open **Settings → General → Rori working rules**.
 3. Select **Set working rules**, then **Use release checklist**.
 4. Keep **Require a version bump for delivered changes** and **Require verified redeployment after changes** enabled.
 5. Adjust the standing instructions and select **Save working rules**.

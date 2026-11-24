@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { AuditPage, ReplayPage, ReputationPage, TracesPage } from "@/features/operations/live-observability-pages";
+import { AuditPage, ReplayPage, TracesPage } from "@/features/operations/live-observability-pages";
 import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
 import type { BackendEventRecord, BackendRunRecord, ControlPlaneSnapshot } from "@/types/control-plane";
 const control = vi.hoisted(() => ({ snapshot: null as unknown as ControlPlaneSnapshot }));
@@ -40,12 +40,9 @@ describe("read-only black-box replay", () => {
   it("handles an empty replay inventory", () => { control.snapshot.records.runs = []; render(<ReplayPage />); expect(screen.getByText("No run is available to reconstruct.")).toBeDefined(); });
 });
 
-describe("audit receipts and measured reliability", () => {
+describe("audit receipts", () => {
   it("counts persisted outcomes and presents receipt provenance without inventing receipts", () => { render(<AuditPage />); expect(metric("Audit events loaded")).toBe("4"); expect(metric("Signed device receipts")).toBe("0"); expect(metric("Failed outcomes")).toBe("1"); expect(metric("Successful outcomes")).toBe("1"); expect(screen.getByText("No computer agent has returned a signed receipt.")).toBeDefined(); expect(screen.getAllByRole("link", { name: "Open run" })).toHaveLength(3); });
   it.each(["OPERATION-1", "operator", "record-1"])("filters audit records by %s without changing summary totals", query => { render(<AuditPage />); fireEvent.change(screen.getByLabelText("Search audit events"), { target: { value: query } }); expect(screen.getByText("operation-1")).toBeDefined(); expect(screen.queryByText("operation-2")).toBeNull(); expect(metric("Audit events loaded")).toBe("4"); });
   it("filters audit correlation by run ID and can show no matching events", () => { render(<AuditPage />); const search = screen.getByLabelText("Search audit events"); fireEvent.change(search, { target: { value: "two" } }); expect(screen.getByText("operation-3")).toBeDefined(); expect(screen.queryByText("operation-1")).toBeNull(); fireEvent.change(search, { target: { value: "absent" } }); expect(screen.queryByText("operation-3")).toBeNull(); });
   it("displays the saved signed payload, hash and device fingerprint", () => { control.snapshot.records.deviceReceipts = [{ id: "receipt", job_id: "device-job", device_id: "device", payload: { exit_code: 0 }, payload_hash: "sha256-fixture", signature: "signature-fixture", key_fingerprint: "fingerprint-fixture", created_at: now }]; render(<AuditPage />); expect(metric("Signed device receipts")).toBe("1"); expect(screen.getByText("sha256-fixture")).toBeDefined(); expect(screen.getByText("fingerprint-fixture")).toBeDefined(); expect(screen.getByText(/"exit_code": 0/)).toBeDefined(); });
-  it("excludes unfinished runs from the terminal success rate", () => { control.snapshot.records.runs.push(run("three", "canceled"), run("four", "running")); render(<ReputationPage />); expect(metric("Completed runs")).toBe("1"); expect(metric("Terminal success rate")).toBe("33%"); expect(metric("Completed specialist jobs")).toBe("1"); expect(metric("Failed audit outcomes")).toBe("1"); expect(screen.getByText("Reputation service planned")).toBeDefined(); });
-  it("does not infer reliability from zero observations", () => { control.snapshot = emptyControlPlaneSnapshot(); render(<ReputationPage />); expect(metric("Terminal success rate")).toBe("0%"); expect(metric("Completed runs")).toBe("0"); });
-  it("reports full success only when every terminal run completed", () => { control.snapshot.records.runs = [run("one")]; render(<ReputationPage />); expect(metric("Terminal success rate")).toBe("100%"); });
 });

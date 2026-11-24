@@ -30,7 +30,7 @@ return typed search records beside the final message. See the
 
 ### Granting Perplexity research access
 
-1. Add a `perplexity` credential under **System → Provider Vault**.
+1. Add a `perplexity` credential under **Settings → Credential vault**.
 2. Run its bounded connection test.
 3. Configure a research route such as:
 
@@ -98,7 +98,7 @@ References:
 
 Provider API credentials are separate from ordinary chat subscriptions. Create
 the credential in the provider-owned console, copy it once, then submit it to
-**System → Provider Vault**. Rori encrypts it and returns only masked metadata.
+**Settings → Credential vault**. Rori encrypts it and returns only masked metadata.
 
 | Provider | Create or manage token | Credential to create | Rori runtime |
 | --- | --- | --- | --- |
@@ -224,7 +224,7 @@ See the [Fireworks getting-started guide](https://docs.fireworks.ai/getting-star
 
 ### Store and test any supported key
 
-1. Open **System → Provider Vault**.
+1. Open **Settings → Credential vault**.
 2. Select the provider and add a clear environment-specific label.
 3. Paste the secret once. Leave **Custom endpoint** empty for provider defaults.
 4. Click **Encrypt and store**, choose a small valid model, and click **Run test**.

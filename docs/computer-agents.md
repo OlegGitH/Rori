@@ -24,7 +24,7 @@ credentials.
 
 ## Common provisioning sequence
 
-1. Open **Control → Computer Agents** from the computer that will run Rori.
+1. Open **Agents → Computers** from the computer that will run Rori.
 2. Enter the target computer name, workspace, and capability grants.
 3. Use a public Rori HTTPS URL reachable by the target computer.
 4. Create and download the connection installer.
@@ -45,7 +45,7 @@ validation. `command.run` follows an additional authority boundary:
 2. PostgreSQL records the proposal hash and `approval.requested` event in one
    transaction. The device receives no job at this point.
 3. An authenticated admin or operator approves or denies the request in
-   **Governance → Approvals**.
+   **Work → Approvals**.
 4. Approval creates the device job from the saved proposal in the same
    transaction as the approval decision. Denial creates no job.
 5. The computer agent performs its own executable allowlist check before

@@ -2,7 +2,7 @@
 
 ## What they do
 
-Open **Control → Projects & work → Project Scans** to manage small background
+Open **Agents → Project scans** to manage small background
 watchers. They read saved Rori records and publish timestamped reports.
 These checks make no AI-provider calls: each scan uses **0 model tokens and
 $0 model cost**. Normal application and database hosting costs still apply.

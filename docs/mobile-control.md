@@ -4,7 +4,7 @@ Manage Rori from your phone using the same website, account and saved records as
 
 ## Open the mobile workspace
 
-Visit `/mobile` on your Rori website and sign in. You can also select **Control → Overview → Mobile Control** in the full console. The phone navigation bar is available throughout the signed-in console.
+Visit `/mobile` on your Rori website and sign in. You can also select **Mobile control** at the bottom of the full console's sidebar. The phone navigation bar is available throughout the signed-in console.
 
 The local preview is `http://127.0.0.1:3000/mobile` on the computer running Rori. That address will not reach this computer from a phone: localhost always refers to the device opening it. For actual phone use, your operator must provide a reachable HTTPS address, such as a private hosted Rori instance or a protected private-network HTTPS endpoint. Remote hosting is a separate deployment step; this mobile change does not publish the server.
 

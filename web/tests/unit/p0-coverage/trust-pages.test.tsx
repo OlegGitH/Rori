@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { DecisionsPage, EpistemicPage, EvidencePage, ProvenancePage } from "@/features/trust/trust-pages";
+import { DecisionsPage, EvidencePage, ProvenancePage } from "@/features/trust/trust-pages";
 import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
 import type { BackendDecisionRecord, ControlPlaneSnapshot } from "@/types/control-plane";
 const control = vi.hoisted(() => ({ snapshot: null as unknown as ControlPlaneSnapshot, decide: vi.fn(), proposeDecision: vi.fn() }));
@@ -22,28 +22,20 @@ function fixture() {
   s.records.artifacts = [{ id: "artifact", job_id: "job", run_id: "run", kind: "report", content: "Saved report", created_at: now }];
   return s;
 }
-const metric = (name: string) => screen.getByText(name, { exact: true }).closest(".rounded-lg")?.querySelector("strong")?.textContent;
 const field = (name: string, value: string) => fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
 function draft() { fireEvent.click(screen.getByRole("button", { name: "Propose decision" })); field("Title", "Adopt tested release"); field("Recommendation", "Use the verified artifact"); field("Rationale", "Independent evidence supports it"); }
 function deferred<T>() { let resolve!: (v: T) => void; const promise = new Promise<T>(ok => { resolve = ok; }); return { promise, resolve }; }
 beforeEach(() => { vi.resetAllMocks(); control.snapshot = fixture(); window.history.replaceState({}, "", "/evidence"); control.decide.mockResolvedValue(undefined); control.proposeDecision.mockResolvedValue(undefined); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe("epistemic saved-record summaries", () => {
-  it("counts classifications, accepted decisions and linked references independently", () => {
-    setDecisions(decision(), decision("adopted", { status: "accepted", evidence_ids: [], result_ids: [] })); render(<EpistemicPage />);
-    expect(metric("Evidence records")).toBe("2"); expect(metric("Supplied material")).toBe("1"); expect(metric("Unverified model knowledge")).toBe("1"); expect(metric("Accepted decisions")).toBe("1"); expect(metric("Decision linkage")).toBe("50%");
-    expect(screen.getByText("Partial implementation")).toBeDefined(); expect(screen.getByText("Not independently assessed")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Inspect" }).getAttribute("href")).toBe("/evidence?selected=model");
+describe("evidence summary", () => {
+  const metric = (name: string) => screen.getAllByText(name, { exact: true }).find((node) => node.tagName === "SPAN")?.closest(".rounded-lg")?.querySelector("strong")?.textContent;
+  it("counts classifications, accepted decisions and supported decisions independently", () => {
+    setDecisions(decision(), decision("adopted", { status: "accepted", evidence_ids: [], result_ids: [] })); render(<EvidencePage />);
+    expect(metric("Supplied material")).toBe("1"); expect(metric("Unverified model knowledge")).toBe("1"); expect(metric("Specialist results")).toBe("1"); expect(metric("Accepted decisions")).toBe("1"); expect(metric("Decisions with support")).toBe("50%");
   });
-  it("keeps zero-data state separate from verification claims", () => {
-    control.snapshot = emptyControlPlaneSnapshot(); render(<EpistemicPage />); expect(metric("Decision linkage")).toBe("0%"); expect(screen.getByText("No unverified model-authored evidence is stored.")).toBeDefined(); expect(screen.getAllByText("Planned").length).toBeGreaterThan(0);
-  });
-  it("bounds the visible review list to eight while counting all records", () => {
-    control.snapshot.records.evidence = Array.from({ length: 10 }, (_, i) => ({ id: `claim-${i}`, result_id: "result", kind: "unverified_model_knowledge", content: "x".repeat(180), created_at: now })); render(<EpistemicPage />);
-    expect(metric("Evidence records")).toBe("10"); expect(screen.getAllByRole("link", { name: "Inspect" })).toHaveLength(8); expect(screen.queryByText(/claim-9 ·/)).toBeNull();
-  });
-  it("counts result-only support and excludes rejected decisions from adoption", () => { setDecisions(decision("rejected", { status: "rejected", evidence_ids: [], result_ids: ["result"] })); render(<EpistemicPage />); expect(metric("Decision linkage")).toBe("100%"); expect(metric("Accepted decisions")).toBe("0"); });
+  it("keeps the zero-data state separate from verification claims", () => { control.snapshot = emptyControlPlaneSnapshot(); render(<EvidencePage />); expect(metric("Decisions with support")).toBe("0%"); expect(screen.getByText("No evidence has been recorded yet.")).toBeDefined(); });
+  it("counts result-only support and excludes rejected decisions from adoption", () => { setDecisions(decision("rejected", { status: "rejected", evidence_ids: [], result_ids: ["result"] })); render(<EvidencePage />); expect(metric("Decisions with support")).toBe("100%"); expect(metric("Accepted decisions")).toBe("0"); });
 });
 
 describe("evidence and provenance navigation", () => {

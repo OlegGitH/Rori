@@ -12,20 +12,16 @@ async function signIn(page: Page) {
 
 const json = (value: unknown) => ({ status: 200, contentType: "application/json", body: JSON.stringify(value) });
 
-test("active navigation groups and sections can be collapsed and reopened", async ({ page }) => {
+test("highlights the owning area on tab and detail pages", async ({ page }) => {
   await signIn(page);
   const navigation = page.getByRole("navigation", { name: "Control plane modules" });
-  const control = navigation.getByRole("button", { name: /^Control / });
-  await control.click();
-  await expect(control).toHaveAttribute("aria-expanded", "false");
-  await expect(navigation.getByRole("link", { name: /^Command Center/ })).toHaveCount(0);
-  await control.click();
-  const overview = navigation.getByRole("button", { name: "Overview", exact: true });
-  await overview.click();
-  await expect(overview).toHaveAttribute("aria-expanded", "false");
-  await expect(navigation.getByRole("link", { name: /^Command Center/ })).toHaveCount(0);
-  await overview.click();
-  await expect(navigation.getByRole("link", { name: /^Command Center/ })).toBeVisible();
+  await page.goto("/settings/vault");
+  await expect(navigation.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Settings pages" }).getByRole("link", { name: "Credential vault", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.goto("/execution-queues");
+  await expect(navigation.getByRole("link", { name: "Runs", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.goto("/dashboard");
+  await expect(page.getByRole("navigation", { name: /pages$/ })).toHaveCount(0);
 });
 
 test("authority selections refresh immediately and ignore an older response", async ({ page }) => {

@@ -9,7 +9,7 @@ import { useControlPlane } from "@/hooks/use-control-plane";
 export function ModuleStatusBanner({ path }: { path: string }) {
   const { snapshot } = useControlPlane();
   const record = moduleStatusForPath(path);
-  const historyCollections: Record<string, string> = { dashboard: "runs", portfolio: "projects", projects: "projects", "project-overview": "projects", "projects/[projectId]": "work_items", work: "work_items", missions: "runs", agents: "jobs", evidence: "evidence", decisions: "decisions", provenance: "evidence", epistemic: "evidence", activity: "events", audit: "events", devices: "devices", traces: "events", replay: "events" };
+  const historyCollections: Record<string, string> = { dashboard: "runs", portfolio: "projects", projects: "projects", "project-overview": "projects", "projects/[projectId]": "work_items", work: "work_items", missions: "runs", agents: "jobs", evidence: "evidence", decisions: "decisions", provenance: "evidence", activity: "events", audit: "events", devices: "devices", traces: "events", replay: "events" };
   const collection = historyCollections[record.path];
   const params = new URLSearchParams(collection ? { resource: collection } : {});
   if (record.path === "projects/[projectId]") params.set("project_id", path.split("/").filter(Boolean)[1]);

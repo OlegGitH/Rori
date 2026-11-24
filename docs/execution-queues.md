@@ -2,7 +2,7 @@
 
 Execution queues let you control how much saved work Rori may start. The queue, selected task order, start time, deadline and run links live in PostgreSQL. Admitted tasks continue through the existing Temporal workflows and saved model checkpoints.
 
-Open **Control → Projects & work → Execution Queues**, or visit `/execution-queues`.
+Open **Work → Runs → Execution queues**, or visit `/execution-queues`.
 
 ## Start with a small chunk
 

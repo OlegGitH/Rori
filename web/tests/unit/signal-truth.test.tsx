@@ -17,5 +17,5 @@ describe("signal provenance and capability limits",()=>{
  it("explains a configured budget instead of pretending it is provider credit",()=>{render(<ModuleStatusBanner path="/costs"/>);expect(screen.getByText(/saved spending cap, not prepaid credit/)).toBeTruthy();});
  it("makes initial connection uncertainty visible",()=>{state.snapshot.backendStatus="connecting";render(<ModuleStatusBanner path="/agents"/>);expect(screen.getByRole("status").textContent).toContain("not been confirmed");});
  it("marks retained records stale on outages",()=>{state.snapshot.backendStatus="unavailable";render(<ModuleStatusBanner path="/agents"/>);expect(screen.getByRole("status").textContent).toContain("may be stale");});
- it.each(["agents","agents/worker","epistemic","evidence","decisions","provenance","security","security/memory","security/supply-chain","activity","missions","reputation","swarm","audit","replay","costs","models","settings/vault"])("publishes operator limits for %s",path=>{expect(moduleStatusForPath(path).limitations).toBeTruthy();});
+ it.each(["agents","agents/worker","evidence","decisions","provenance","security","security/memory","security/supply-chain","activity","missions","swarm","audit","replay","costs","models","settings/vault"])("publishes operator limits for %s",path=>{expect(moduleStatusForPath(path).limitations).toBeTruthy();});
 });

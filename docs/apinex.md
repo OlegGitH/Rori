@@ -11,7 +11,7 @@ APINex’s public homepage and pricing page quote different daily free allowance
 ## Connect step by step
 
 1. Open [APINex API Keys](https://apinex.bond/keys), sign in and create an account key. Account registration and provider terms stay on APINex.
-2. In Rori, open **System → Credential Vault** (`/settings/vault`).
+2. In Rori, open **Settings → Credential vault** (`/settings/vault`).
 3. Under **Add credential**, choose **APINex · free-category models**. Give the key a clear label, paste it and save. Leave the optional endpoint empty to use `https://api.apinex.bond/v1`.
 4. In the **APINex · optional model gateway** panel, turn **Enable APINex** on. Only administrators can change this organization-wide feature flag.
 5. Keep **Restrict APINex to free/ models** checked unless you deliberately want to allow paid APINex IDs.

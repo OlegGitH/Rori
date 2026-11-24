@@ -1,6 +1,6 @@
 # Create work: projects, tasks, subtasks and inputs
 
-Use **Create work** in the top navigation or open **Control → Work inbox**. The guided popup helps you describe a result Rori can evaluate. Saving a brief does not start an agent or charge a model provider. Launching a task is a separate action.
+Use **Create work** in the top navigation or open **Work → Work inbox**. The guided popup helps you describe a result Rori can evaluate. Saving a brief does not start an agent or charge a model provider. Launching a task is a separate action.
 
 ## Choose the right type
 

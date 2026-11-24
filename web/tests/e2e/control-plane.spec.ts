@@ -71,15 +71,12 @@ test("renders governance, trust, resources, coordination, and system workspaces"
     ["/projects", "Projects"],
     ["/users", "Users & Access"],
     ["/delegation", "Delegation"],
-    ["/policies", "Policy Enforcement"],
     ["/approvals", "Human Approval Center"],
-    ["/epistemic", "Epistemic Engine"],
     ["/evidence", "Evidence Explorer"],
     ["/decisions", "Decisions"],
     ["/audit", "Audit Events & Signed Device Receipts"],
     ["/security/memory", "Memory Firewall"],
     ["/mcp", "MCP Security"],
-    ["/network", "Execution Network"],
     ["/swarm", "Swarm Detector"],
   ] as const) {
     await page.goto(path);
@@ -153,16 +150,26 @@ test("keeps the project status board contained and operable on mobile", async ({
   expect(await page.locator("main").evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
-test("organizes the global sidebar into collapsible groups and subgroups", async ({ page }) => {
+test("lists one sidebar entry per area and opens related pages as tabs", async ({ page }) => {
   await signIn(page);
   const navigation = page.getByRole("navigation", { name: "Control plane modules" });
-  await expect(navigation.getByRole("button", { name: /Control/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(navigation.getByRole("button", { name: /Security/ })).toHaveAttribute("aria-expanded", "false");
-  await navigation.getByRole("button", { name: /Security/ }).click();
-  const responseGroup = navigation.getByRole("button", { name: "Detection & response", exact: true });
-  await expect(responseGroup).toBeVisible();
-  await expect(navigation.getByRole("link", { name: "Security Center", exact: true })).toBeVisible();
-  await expect(navigation.getByRole("link", { name: "Quarantine", exact: true })).toBeVisible();
+  for (const group of ["Work", "Agents", "Trust & security", "Observe", "Settings"]) await expect(navigation.getByRole("heading", { name: group, exact: true })).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Quarantine", exact: true })).toHaveCount(0);
+  await navigation.getByRole("link", { name: "Security", exact: true }).click();
+  const tabs = page.getByRole("navigation", { name: "Security pages" });
+  await expect(tabs.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
+  await tabs.getByRole("link", { name: "Quarantine", exact: true }).click();
+  await expect(page).toHaveURL(/\/security\/quarantine$/);
+  await expect(navigation.getByRole("link", { name: "Security", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Quarantine", exact: true })).toBeVisible();
+});
+
+test("sends retired pages to the page that now holds their content", async ({ page }) => {
+  await signIn(page);
+  for (const [from, to] of [["/passports", "/agents"], ["/reputation", "/missions"], ["/policies", "/approvals"], ["/epistemic", "/evidence"], ["/network", "/topology"]] as const) {
+    await page.goto(from);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+  }
 });
 
 test("approves an exact durable command proposal through the authenticated API", async ({ page }) => {

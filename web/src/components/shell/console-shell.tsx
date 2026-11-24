@@ -3,15 +3,14 @@ import Link from "next/link";
 import {NotificationBell} from "@/features/notifications/notification-bell";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertOctagon, BookOpen, Bot, CheckCircle2, ChevronRight, CircleHelp, CircleUserRound, Command, FolderKanban, LogOut, Menu, OctagonX, Search, TriangleAlert, WifiOff, X } from "lucide-react";
-import { navigation } from "@/config/navigation";
+import { AlertOctagon, BookOpen, Bot, CheckCircle2, CircleHelp, CircleUserRound, Command, FolderKanban, LogOut, Menu, OctagonX, Search, Smartphone, TriangleAlert, WifiOff, X } from "lucide-react";
+import { allNavPages, canSee, locate, navigation } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useControlPlane } from "@/hooks/use-control-plane";
 import { OnboardingTour } from "@/components/onboarding-tour";
 import { CreateWorkButton } from "@/features/work/create-work-dialog";
 import type { AuthUser } from "@/lib/auth";
-import { moduleStatusForPath, type ModuleStatus } from "@/config/module-status";
 import { readinessIssues } from "@/services/readiness";
 import { ConsoleIdentity } from "./console-identity";
 import { MobileNavigation } from "./mobile-navigation";
@@ -20,17 +19,7 @@ import { useNavigationDrawer } from "./use-navigation-drawer";
 import { useMobileConnection } from "@/features/mobile/use-mobile-connection";
 import { mobileSnapshotFresh } from "@/features/mobile/mobile-model";
 
-const roadmapStatuses = new Set<ModuleStatus>(["demonstration", "planned"]);
 const activeRunStatuses = new Set(["queued", "running", "waiting_provider"]);
-
-function useStoredFlag(key: string): [boolean, (value: boolean) => void] {
-  const [value, setValue] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => { try { setValue(localStorage.getItem(key) === "1"); } catch { /* storage unavailable */ } });
-    return () => cancelAnimationFrame(frame);
-  }, [key]);
-  return [value, (next) => { setValue(next); try { localStorage.setItem(key, next ? "1" : "0"); } catch { /* storage unavailable */ } }];
-}
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -41,10 +30,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const [tourOpen, setTourOpen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const [stopping, setStopping] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-  const [closedSections, setClosedSections] = useState<string[]>([]);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [showRoadmap, setShowRoadmap] = useStoredFlag("jarvis:nav:roadmap");
   const { snapshot, loading, error, dismissError, selectedProjectID, selectProject, readiness, readinessError, stopAllRuns } = useControlPlane();
   const connection = useMobileConnection();
   const agents = snapshot.agents;
@@ -52,6 +38,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const drawer = useNavigationDrawer(sidebar, closeNavigation);
   const canOperate = authUser?.role === "admin" || authUser?.role === "operator";
   const activeRuns = snapshot.records.runs.filter((run) => activeRunStatuses.has(run.status)).length;
+  const pendingApprovals = snapshot.approvals.filter((approval) => approval.status === "pending").length;
   const issues = readinessIssues(readiness);
   const offline = snapshot.backendStatus === "unavailable";
 
@@ -77,20 +64,15 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
     return () => { active = false; };
   }, [router]);
 
-  const permitted = useMemo(() => navigation.map((group) => ({ ...group, items: group.items.filter((item) => item.href === "/platform-admin" ? authUser?.platform === true : authUser?.role === "admin" || (item.href !== "/users" && item.href !== "/settings/vault")) })), [authUser]);
-  const activeNavItem = useMemo(() => permitted.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label }))).filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0], [pathname, permitted]);
-  // Live and derived modules are the product; demonstration and planned
-  // modules are the roadmap and appear only on request (or while open).
-  const roadmapCount = permitted.reduce((total, group) => total + group.items.filter((item) => roadmapStatuses.has(moduleStatusForPath(item.href).status)).length, 0);
-  const visibleNavigation = useMemo(() => permitted.map((group) => ({ ...group, items: group.items.filter((item) => showRoadmap || item.href === activeNavItem?.href || !roadmapStatuses.has(moduleStatusForPath(item.href).status)) })).filter((group) => group.items.length > 0), [permitted, showRoadmap, activeNavItem]);
+  const activeArea = useMemo(() => locate(pathname)?.item.href, [pathname]);
   const results = useMemo(() => {
     const q = search.toLowerCase().trim();
     if (!q) return [];
     return [
-      ...permitted.flatMap((group) => group.items).filter((item) => `${item.label} ${item.href}`.toLowerCase().includes(q)).map((item) => ({ label: item.label, detail: moduleStatusForPath(item.href).status === "operational" ? "Module" : `Module · ${moduleStatusForPath(item.href).status}`, href: item.href })),
+      ...allNavPages.filter((page) => canSee(page.access, authUser) && `${page.label} ${page.area} ${page.href}`.toLowerCase().includes(q)).map((page) => ({ label: page.label, detail: page.label === page.area ? page.group : page.area, href: page.href })),
       ...agents.filter((agent) => `${agent.name} ${agent.id} ${agent.mission}`.toLowerCase().includes(q)).map((agent) => ({ label: agent.name, detail: agent.id, href: `/agents/${agent.id}` })),
     ].slice(0, 8);
-  }, [search, agents, permitted]);
+  }, [search, agents, authUser]);
 
   const status = offline
     ? { icon: WifiOff, label: "Backend offline", detail: "Reconnect to refresh saved records", tone: "text-warn", chip: "border-warn-line bg-warn-soft text-warn" }
@@ -118,43 +100,20 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         <Link href="/dashboard" className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-lg bg-accent-fill text-white"><Command size={18} /></span><b className="text-[15px] font-semibold tracking-[.04em] text-ink">Rori</b></Link>
         <button className="grid size-8 place-items-center rounded-md text-ink-2 hover:bg-hover lg:hidden" onClick={() => setSidebar(false)} aria-label="Close navigation"><X size={18} /></button>
       </div>
-      <nav data-tour="navigation" aria-label="Control plane modules" className="scrollbar-thin flex-1 overflow-y-auto px-3 py-3">{visibleNavigation.map((group) => {
-        const GroupIcon = group.icon;
-        const groupActive = activeNavItem?.group === group.label;
-        const groupOpen = openGroups[group.label] ?? groupActive;
-        const sections = [...new Set(group.items.map((item) => item.section))];
-        return <div key={group.label} className="mb-1">
-          <button type="button" aria-expanded={groupOpen} onClick={() => setOpenGroups((current) => ({ ...current, [group.label]: !groupOpen }))} className={cn("flex h-10 w-full items-center rounded-lg px-2.5 text-left text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text", groupActive ? "bg-surface-2 text-accent-text" : "text-ink-2 hover:bg-hover hover:text-ink")}>
-            <GroupIcon size={15} className={cn("mr-2.5 shrink-0", groupActive ? "text-accent-text" : "text-muted")} />
-            <span className="min-w-0 flex-1 truncate">{group.label}</span>
-            <span className="mr-2 text-[10px] tabular-nums text-muted">{group.items.length}</span>
-            <ChevronRight size={13} className={cn("shrink-0 text-muted transition-transform", groupOpen && "rotate-90")} />
-          </button>
-          {groupOpen && <div className="ml-[19px] mt-1 border-l border-line pl-3">{sections.map((section) => {
-            const key = `${group.label}/${section}`;
-            const items = group.items.filter((item) => item.section === section);
-            const sectionOpen = sections.length === 1 || !closedSections.includes(key);
-            return <div key={key} className="py-0.5">
-              {sections.length > 1 && <button type="button" aria-expanded={sectionOpen} onClick={() => setClosedSections((current) => sectionOpen ? [...current, key] : current.filter((value) => value !== key))} className="flex h-7 w-full items-center rounded-md px-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted hover:text-ink-2"><ChevronRight size={11} className={cn("mr-1 transition-transform", sectionOpen && "rotate-90")} />{section}</button>}
-              {sectionOpen && <div className="pb-1">{items.map(({ href, label, icon: Icon }) => {
-                const active = href === activeNavItem?.href;
-                const truth = moduleStatusForPath(href).status;
-                return <Link key={href} href={href} onClick={() => setSidebar(false)} aria-current={active ? "page" : undefined} className={cn("relative mb-0.5 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text", active ? "bg-accent-fill text-white" : "text-ink-2 hover:bg-hover hover:text-ink")}>
-                  <Icon size={14} className={active ? "text-white" : "text-muted"} /><span className="truncate">{label}</span>
-                  {truth !== "operational" && <span className={cn("ml-auto rounded-full px-1.5 text-[9px] font-bold uppercase tracking-wide", active ? "bg-ink/20 text-white" : truth === "derived" ? "text-info" : truth === "demonstration" ? "text-warn" : "text-faint")}>{truth === "derived" ? "view" : truth === "demonstration" ? "demo" : "soon"}</span>}
-                </Link>;
-              })}</div>}
-            </div>;
-          })}</div>}
-        </div>;
-      })}
-        {roadmapCount > 0 && <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-[11px] text-ink-2 hover:bg-hover">
-          <input type="checkbox" checked={showRoadmap} onChange={(event) => setShowRoadmap(event.target.checked)} />
-          <span>Show demo and planned modules <span className="text-muted">({roadmapCount})</span></span>
-        </label>}
+      <nav data-tour="navigation" aria-label="Control plane modules" className="scrollbar-thin flex-1 overflow-y-auto px-3 py-3">{navigation.map((group) => <div key={group.label} className="mb-2.5">
+        <h2 className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[.14em] text-faint">{group.label}</h2>
+        {group.items.map(({ href, label, icon: Icon }) => {
+          const active = href === activeArea;
+          return <Link key={href} href={href} onClick={closeNavigation} aria-current={active ? "page" : undefined} className={cn("flex h-8 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition focus-visible:outline-2 focus-visible:outline-accent-text", active ? "bg-accent-fill text-white" : "text-ink-2 hover:bg-hover hover:text-ink")}>
+            <Icon size={15} className={active ? "text-white" : "text-muted"} /><span className="truncate">{label}</span>
+            {href === "/approvals" && pendingApprovals > 0 && <span aria-label={`${pendingApprovals} pending`} className={cn("ml-auto rounded-full px-1.5 text-[10px] font-bold tabular-nums", active ? "bg-white/20 text-white" : "bg-warn-soft text-warn")}>{pendingApprovals > 99 ? "99+" : pendingApprovals}</span>}
+          </Link>;
+        })}
+      </div>)}
+        <Link href="/mobile" onClick={closeNavigation} className="mt-1 flex h-8 items-center gap-2.5 rounded-lg px-3 text-[12px] text-muted hover:bg-hover hover:text-ink"><Smartphone size={14} />Mobile control</Link>
       </nav>
       {authUser && <div className="mx-3 mt-2 border-t border-line pt-3 lg:hidden"><p className="mb-2 text-xs text-muted">{authUser.name} · {authUser.role}</p><OrganizationSwitcher user={authUser} label="Mobile organization" /><Link href="/docs/mobile-control" onClick={closeNavigation} className="inline-flex min-h-11 items-center gap-2 text-sm text-accent-text"><BookOpen size={16} />Mobile guide</Link></div>}
-      <Link href="/dashboard#readiness" onClick={() => setSidebar(false)} className="m-3 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 hover:bg-hover">
+      <Link href="/dashboard#readiness" onClick={() => setSidebar(false)} className="m-3 flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 hover:bg-hover md:hidden">
         <StatusIcon size={16} className={cn("mt-0.5 shrink-0", status.tone)} />
         <span className="min-w-0"><b className="block text-[12px] font-semibold text-ink">{status.label}</b><span className="line-clamp-2 text-[11px] text-muted">{status.detail}</span></span>
       </Link>
@@ -179,7 +138,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
       </header>
       <main id="workspace" data-tour="workspace" className="mobile-workspace min-h-screen min-w-0 px-4 pb-12 pt-20 sm:px-6 lg:px-7">{error && <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-bad-line bg-bad-soft px-4 py-3 text-sm text-bad"><TriangleAlert size={16} className="mt-0.5 shrink-0" /><span className="min-w-0 flex-1 break-words">{error}</span><button aria-label="Dismiss error" onClick={dismissError} className="shrink-0 rounded p-0.5 hover:bg-bad-line"><X size={16} /></button></div>}{children}</main>
     </div>
-    <div inert={sidebar || undefined}><MobileNavigation approvals={snapshot.approvals.filter((approval) => approval.status === "pending").length} onMore={() => setSidebar(true)} /></div>
+    <div inert={sidebar || undefined}><MobileNavigation approvals={pendingApprovals} onMore={() => setSidebar(true)} /></div>
 
     {confirmStop && <div role="dialog" aria-modal="true" aria-labelledby="stop-title" className="fixed inset-0 z-[80] grid place-items-center bg-black/60 p-4" onMouseDown={() => !stopping && setConfirmStop(false)}>
       <div className="w-full max-w-md rounded-xl border border-line bg-surface p-5" onMouseDown={(event) => event.stopPropagation()}>

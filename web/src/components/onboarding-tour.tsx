@@ -22,8 +22,8 @@ const steps: TourStep[] = [
   },
   {
     eyebrow: "Step 1 · Explore",
-    title: "Modules are grouped by operational purpose",
-    description: "The sidebar lists live modules. Read-only views are marked VIEW. Demonstration and planned modules are hidden until you turn them on at the bottom of the list.",
+    title: "One sidebar entry per area",
+    description: "Work, Agents, Trust & security, Observe and Settings. Related pages open as tabs along the top of each page, so Threats, Incidents and Quarantine all live under Security.",
     target: "navigation",
   },
   {
@@ -41,7 +41,7 @@ const steps: TourStep[] = [
   {
     eyebrow: "Step 4 · Investigate",
     title: "Each page is an operational workspace",
-    description: "Start at Command Center for fleet health, then open a record to inspect authority, evidence, risk, traces, costs, and audit history.",
+    description: "Start at Home for fleet health, then open a record to inspect authority, evidence, risk, traces, costs, and audit history.",
     target: "workspace",
   },
   {
@@ -53,7 +53,7 @@ const steps: TourStep[] = [
   {
     eyebrow: "Step 6 · Configure",
     title: "Add model credentials in the encrypted vault",
-    description: "Provider secrets are encrypted before PostgreSQL storage and are never returned to the browser. Add, rotate, or revoke them from Credential Vault.",
+    description: "Provider secrets are encrypted before PostgreSQL storage and are never returned to the browser. Add, rotate, or revoke them under Settings → Credential vault.",
     bullets: ["OpenAI and Codex keys can power the current worker", "Claude and Gemini adapters can use stored keys when enabled"],
   },
 ];

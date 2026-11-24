@@ -31,7 +31,7 @@ Tailscale network, install and sign in to Tailscale on both computers, then run:
 Remote setup publishes the web console through Tailscale Serve. Computer agents
 use that same private HTTPS origin for all outbound traffic; PostgreSQL, the Go
 API, and Temporal stay on the central host's private network. Open the printed
-HTTPS console URL, sign in, and use **Control → Computer Agents → Provision a
+HTTPS console URL, sign in, and use **Agents → Computers → Provision a
 computer**. The downloaded installer completes the target-computer setup.
 
 After the first setup:
@@ -71,7 +71,7 @@ to start it again at any time.
 ### User access
 
 The first administrator can sign in at `/login` with the generated
-`RORI_API_TOKEN`. Then open **System → Users** to create a separate identity and
+`RORI_API_TOKEN`. Then open **Settings → Users** to create a separate identity and
 issue a personal token for each person. Tokens are displayed once, stored only as
 SHA-256 hashes, can expire, and can be revoked without affecting other users.
 
@@ -93,12 +93,12 @@ These roles govern one shared Rori workspace; they are user access controls,
 not separate customer tenants or private per-user data silos.
 
 To execute work from the console, add an active OpenAI or Codex credential under
-**System → Credential Vault**, then open **Control → Missions** and choose
+**Settings → Credential vault**, then open **Work → Runs** and choose
 **Launch mission**. The console creates a persistent session and run, refreshes
 its workflow status, supports explicit cancellation, and displays the durable
 answer when execution completes.
 
-Use **Control → Projects** to create durable project records, define measurable
+Use **Work → Projects** to create durable project records, define measurable
 objectives, track completion, and inspect attributed missions. The mission launch
 form can associate a new run with an active project and objective; those links are
 stored on the run, jobs, decisions, results, and evidence used by the backend.
@@ -170,7 +170,7 @@ central vault; the computer agent does not receive those credentials.
 
 ### Web provisioning
 
-An administrator can open **Control → Computer Agents → Provision a computer**,
+An administrator can open **Agents → Computers → Provision a computer**,
 choose its name, workspace, and capabilities, then click **Create and download
 agent**. The downloaded installer supports macOS and Linux on Intel or ARM:
 
@@ -240,7 +240,7 @@ dedicated unprivileged account or container for stronger isolation.
 `command.run` is also subject to the enforced policy
 `POL-DEVICE-COMMAND-01`. Submission creates a durable approval containing the
 exact action payload and its SHA-256 hash; it does not create a device job.
-Open **Governance → Approvals** to approve or deny it. Approval creates the job
+Open **Work → Approvals** to approve or deny it. Approval creates the job
 from the saved proposal in the same PostgreSQL transaction. Reusing an
 idempotency key with different command content is rejected, and direct
 repository submission cannot bypass the approval gate.
@@ -267,7 +267,7 @@ macOS privacy controls still apply. Use the dedicated workspace created during
 provisioning, or explicitly grant access if the workspace is inside a protected
 folder such as Desktop, Documents, or Downloads.
 
-Manage computers and submit jobs under **Control → Computer Agents**, or use the
+Manage computers and submit jobs under **Agents → Computers**, or use the
 CLI commands `/devices`, `/device-run`, `/device-jobs`, `/device-job`, and
 `/device-cancel`. Suspending a device blocks new work; revoking an identity is
 permanent. Jobs submitted while a device is offline remain dispatched in
@@ -300,7 +300,7 @@ as a read-only Compose secret.
 
 ## Provider credential vault
 
-Open **System → Credential Vault** at
+Open **Settings → Credential vault** at
 `http://127.0.0.1:3000/settings/vault` to store OpenAI, Codex, Anthropic/Claude,
 Google Gemini, Mistral, Groq, OpenRouter, or custom-provider credentials. The API
 encrypts each value with AES-256-GCM before writing it to PostgreSQL. The browser

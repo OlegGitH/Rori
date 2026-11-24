@@ -14,7 +14,7 @@ Use it when you want an assistant to implement a patch, continue an interrupted 
 
 ## Quick start: your first Alien Agent
 
-1. **Prepare the project.** Open **Control → Fleet → Alien Agents**, choose a project under **Persistent project context**, and save its goal, rules, architecture, setup, current state and next steps.
+1. **Prepare the project.** Open **Agents → Alien Agents**, choose a project under **Persistent project context**, and save its goal, rules, architecture, setup, current state and next steps.
 2. **Register and connect.** Register a guest with access to that project. Issue its own expiring guest token under **Connection**, then configure the Python client in the assistant's environment. Keep the token out of prompts and shared files.
 3. **Assign one clear task.** Add instructions and acceptance criteria. For existing work, include the saved work ID. Copy the task's opaque `id` from the client task list; its readable `ALT-…` reference is a display label, not the client ID.
 4. **Work with checkpoints.** Have the assistant claim the task, read its context and entries, keep its lease alive and save progress after meaningful steps. Commit code and record actual artifact/test references.
@@ -47,7 +47,7 @@ These permissions also require an active membership and the corresponding API pe
 
 ## Set up a guest in Mission Control
 
-1. Open **Control → Fleet → Alien Agents**. Guest assignments also appear in Command Center, Agent Fleet and the selected project board.
+1. Open **Agents → Alien Agents**. Guest assignments also appear in Command Center, Agent Fleet and the selected project board.
 2. As an administrator, select **Register guest**. Name it, enter its provider and runtime, select allowed projects and choose its concurrency limit.
 3. Open **Connection**, select an expiry between one hour and seven days, and issue a token. Copy it once. It is not a provider API key or your administrator login.
 4. Select **Assign work**. Choose the guest and project, write a bounded brief, add acceptance criteria and select collaborating roles.
@@ -58,7 +58,7 @@ A viewer can inspect records. An operator can assign, cancel and review work. On
 
 ### Read the dashed dot
 
-Alien Agents appear as a **circular dot with a dashed outline** in Command Center's topology, Execution Network, guest cards and task summaries. Click a topology dot to open its saved assignment.
+Alien Agents appear as a **circular dot with a dashed outline** in Command Center's topology, guest cards and task summaries. Click a topology dot to open its saved assignment.
 
 - **Dashed outline:** an external collaborator registered with Rori. Registration alone does not mean an assistant is running.
 - **Green center / active task lease:** an active identity holds a valid execution lease. This is a coordination signal, not proof that every local tool or process is healthy.

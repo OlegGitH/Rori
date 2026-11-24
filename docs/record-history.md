@@ -1,6 +1,6 @@
 # Browse complete saved history
 
-Open **Observability → Runtime → Record History**, or **Record history** on the
+Open **Observe → History**, or **Record history** on the
 Command Center. Derived views link to the same history screen.
 
 The dashboard intentionally loads a recent window of up to 100 records per

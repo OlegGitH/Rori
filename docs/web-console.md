@@ -16,9 +16,8 @@ flowchart LR
 
 The snapshot route reads runs, jobs, decisions, approvals, sessions, results,
 evidence, artifacts, devices, device jobs, signed device receipts, and events. A mapper converts these
-records into shared view types used by Dashboard, Agents, Missions, Activity,
-Approvals, Passports, Decisions, Evidence, Provenance, Traces, Replay, Audit,
-Reputation, and the Execution Network.
+records into shared view types used by Home, Agents, Missions, Approvals,
+Decisions, Evidence, Provenance, Traces, Replay and Audit.
 
 The provider polls every five seconds. Mutations call a typed server route and
 then refresh the snapshot.
@@ -32,8 +31,25 @@ them. Failed readiness checks offer a retry and mark any retained result stale. 
 project selection or turn a successful API response into an outage.
 
 Identity and time-window filters refresh immediately. Responses to older
-selections cannot overwrite the latest selection. Navigation groups and
-subgroups can collapse even when they contain the current page.
+selections cannot overwrite the latest selection.
+
+## Navigation
+
+The sidebar has five groups with one entry per area: **Work**, **Agents**,
+**Trust & security**, **Observe** and **Settings**. Pages that belong to the
+same area appear as tabs along the top of each page; for example **Security**
+holds Overview, Threats, Incidents, Quarantine, Memory firewall, Tool security,
+Supply chain and Swarm. Every tab keeps its own URL, so existing links still
+work, and detail pages such as `/agents/<id>` highlight their list's area.
+Search (⌘K) finds every tab by name. Users and Credential vault tabs appear
+only for administrators, and Tenants only for platform administrators.
+**Approvals** shows the number of pending requests. Mobile Control is linked at
+the bottom of the sidebar and from the phone's bottom bar.
+
+`web/src/config/navigation.ts` defines the areas and tabs. Pages that were
+folded into others redirect to their new home: `/passports` → `/agents`,
+`/reputation` → `/missions`, `/policies` → `/approvals`, `/epistemic` →
+`/evidence` and `/network` → `/topology`.
 
 The dashboard counts only available, enabled models as available. Unknown
 profiles remain unverified. Supplied evidence is labeled as supplied material,
@@ -44,7 +60,7 @@ execution structure rather than proving live network traffic.
 
 ## Project image overview
 
-Open **Control → Overview → Project Overview** (`/project-overview`), or choose **Project overview** in the Command Center's project applications panel. All projects in your active organization appear as image cards, including planned and archived projects. Search by name, reference or description, or filter by project status.
+Open **Projects → Gallery** (`/project-overview`), or choose **Project overview** in the Home page's project applications panel. All projects in your active organization appear as image cards, including planned and archived projects. Search by name, reference or description, or filter by project status.
 
 Hover over a card, focus its **Project details** button, or tap it to read the saved description and open the website or project board. Tap again or press Escape to dismiss details. Development stage, version and website status remain visible without hovering. Images are bundled illustrations, not website screenshots or uptime evidence.
 
@@ -52,20 +68,29 @@ Website badges show the recorded deployment state; a configured local link can e
 
 ## Truth-status inventory
 
-### Control
+### Work
 
 | Route | Screen | Status | Source and behavior |
 | --- | --- | --- | --- |
-| `/dashboard` | Command Center | Derived | Metrics, activity, evidence posture, durable-record counts, and execution topology derive from backend records and can be scoped to a selected project; provider usage and estimated costs come from saved attempts; configured budgets are not provider balances |
-| `/project-overview` | Project Overview | Derived | All organization projects, local illustrations, accessible details, saved deployment/development status and objective progress; read-only, no uptime inference |
-| `/agents` | Agent Fleet | Derived | One table of the orchestrator, specialist jobs, registered devices and Alien guests, with icon status pills and a *Needs attention* list. Issues come only from saved records: failed runs and jobs, offline/suspended/pending devices, expired or stranded guest leases, reports awaiting review, open security findings and risk scores of 80 or more. Unscored identities show no risk number. When nothing is wrong it says *All clear* and names what could not be checked |
-| `/agents/[id]` | Agent detail | Derived/mixed | Uses identity, run, job, result, evidence, artifact, and event records; unsupported authority and security controls are disabled |
-| `/devices` | Computer Agents | Operational | Enrollment, status, capabilities, jobs, cancellation, receipts, and command approvals use the API |
-| `/alien-agents` | Alien Agents | Operational | Scoped guest registration, versioned project context, checkpoints, successor handover and human review; see the [Alien Agent guide](alien-agents.md) |
+| `/dashboard` | Home | Derived | Metrics, activity, evidence posture, durable-record counts, and execution topology derive from backend records and can be scoped to a selected project; provider usage and estimated costs come from saved attempts; configured budgets are not provider balances |
 | `/projects` | Projects | Operational | Project/objective creation, project dashboard types, and updates use PostgreSQL records |
+| `/project-overview` | Projects → Gallery | Derived | All organization projects, local illustrations, accessible details, saved deployment/development status and objective progress; read-only, no uptime inference |
 | `/projects/[projectId]` | Project Status Board | Operational | Aggregates project objectives, work inputs, tasks, missions, specialist jobs, decisions, and computer jobs into linked status columns |
-| `/missions` | Mission Control | Operational | Creates sessions/runs, polls status, shows answers, and cancels runs |
-| `/topology` | Topology | Derived | Service probes and recent workflow/activity polling; saved provider observations and computer heartbeats have explicit limits |
+| `/missions` | Runs → Missions | Operational | Creates sessions/runs, polls status, shows answers, and cancels runs. A reliability strip counts completed runs and the success rate of finished runs only |
+| `/approvals` | Approvals | Operational | Reads durable pending approvals and calls authenticated approve/deny APIs. *How the approval gate works* explains the one enforced command policy; there is no policy CRUD or evaluator API |
+| `/activity` | Notifications → Event timeline | Operational/derived | Displays durable events from PostgreSQL through five-second polling |
+
+### Agents
+
+| Route | Screen | Status | Source and behavior |
+| --- | --- | --- | --- |
+| `/agents` | Agents → Fleet | Derived | One table of the orchestrator, specialist jobs, registered devices and Alien guests, with icon status pills and a *Needs attention* list. Issues come only from saved records: failed runs and jobs, offline/suspended/pending devices, expired or stranded guest leases, reports awaiting review, open security findings and risk scores of 80 or more. Unscored identities show no risk number. When nothing is wrong it says *All clear* and names what could not be checked |
+| `/agents/[id]` | Agent detail | Derived/mixed | Uses identity, run, job, result, evidence, artifact, and event records; unsupported authority and security controls are disabled |
+| `/delegation` | Agents → Delegation | Derived | Recent runs as job trees: role, granted tools, tool calls, device actions, approvals, cost, and continuations |
+| `/social-graph` | Agents → Interactions | Derived | Who works with whom over 7/30/90 days from jobs, reviews, continuations, device jobs, and decisions |
+| `/authority` | Agents → Authority | Derived | Resolves what Rori, each specialist role, each computer, and each human role can do from the run template, autonomy settings, tool policies, and device grants; every row names its deciding source |
+| `/alien-agents` | Alien Agents | Operational | Scoped guest registration, versioned project context, checkpoints, successor handover and human review; see the [Alien Agent guide](alien-agents.md) |
+| `/devices` | Computers | Operational | Enrollment, status, capabilities, jobs, cancellation, receipts, and command approvals use the API |
 
 ### Tracked product applications
 
@@ -106,28 +131,7 @@ module; execution records also link to their mission, trace, or replay when that
 relationship exists. Board status is derived from durable record status rather
 than maintained as a second copy, so it cannot drift from the backend.
 
-### Governance
-
-| Route | Screen | Status | Source and behavior |
-| --- | --- | --- | --- |
-| `/authority` | Authority | Derived | Resolves what Rori, each specialist role, each computer, and each human role can do from the run template, autonomy settings, tool policies, and device grants; every row names its deciding source |
-| `/delegation` | Delegation | Derived | Recent runs as job trees: role, granted tools, tool calls, device actions, approvals, cost, and continuations |
-| `/policies` | Policy Enforcement | Derived | Documents the enforced command policy; no policy CRUD or evaluator API |
-| `/approvals` | Approval Center | Operational | Reads durable pending approvals and calls authenticated approve/deny APIs |
-| `/passports` | Passport Registry | Derived | Presents job/device identity information as passports |
-| `/autonomy` | Autonomy | Operational | Edits jobs per run, manager rounds, specialist turns, and computer read/command access; limits are frozen into each new run |
-
-### Trust and epistemics
-
-| Route | Screen | Status | Source and behavior |
-| --- | --- | --- | --- |
-| `/epistemic` | Epistemic Engine | Derived | Counts persisted evidence classifications, results, and linked decisions; contradiction detection and independent verification are labeled planned |
-| `/evidence` | Evidence Explorer | Operational/derived | Searches PostgreSQL evidence and resolves result, specialist-job, run, artifact, and decision relations |
-| `/decisions` | Decisions | Operational/mixed | Creates proposals, binds supporting records, and performs explicit adoption/rejection/supersession; JSON export works, while signed certificates remain planned |
-| `/provenance` | Provenance Explorer | Derived | Resolves evidence through its result, job, run, session, and linked decisions |
-| `/agent-court` | Agent Court | Operational | Lists critic verdicts; a person upholds or overturns them, and overturned scores replace the critic score in model-steward learning |
-
-### Security
+### Trust & security
 
 | Route | Screen | Status | Source and behavior |
 | --- | --- | --- | --- |
@@ -138,54 +142,46 @@ than maintained as a second copy, so it cannot drift from the backend.
 | `/security/memory` | Memory Firewall | Operational | Sets the firewall mode applied to every tool result, tests the rules, and lists interceptions |
 | `/security/tools` | Tool Security | Derived | Risk, holders, 30-day usage, findings, and gate of every runtime tool; policies are edited in the Tool Registry |
 | `/security/supply-chain` | Supply Chain | Operational | Compiled module inventory (SBOM), OSV.dev advisory scan, and computer-agent version drift |
+| `/swarm` | Security → Swarm | Derived | Concurrency plus sentinel swarm findings: runaway delegation, repeated identical tool calls, retry storms, rejected-work chains |
+| `/decisions` | Evidence & decisions → Decisions | Operational/mixed | Creates proposals, binds supporting records, and performs explicit adoption/rejection/supersession; JSON export works, while signed certificates remain planned |
+| `/evidence` | Evidence & decisions → Evidence | Operational/derived | Searches PostgreSQL evidence and resolves result, specialist-job, run, artifact, and decision relations. Summary tiles count classifications, specialist results, accepted decisions and decisions with supporting records; contradiction detection and independent verification are not built |
+| `/provenance` | Evidence & decisions → Provenance | Derived | Resolves evidence through its result, job, run, session, and linked decisions |
+| `/agent-court` | Evidence & decisions → Agent Court | Operational | Lists critic verdicts; a person upholds or overturns them, and overturned scores replace the critic score in model-steward learning |
 
-### Observability
-
-| Route | Screen | Status | Source and behavior |
-| --- | --- | --- | --- |
-| `/activity` | Live Activity | Operational/derived | Displays durable events from PostgreSQL through five-second polling |
-| `/traces` | Durable Execution Traces | Derived | Displays ordered run events with relative timing and an event inspector; no OpenTelemetry spans |
-| `/replay` | Black Box Replay | Derived | Reconstructs saved input, jobs, events, artifacts, answer, and errors; counterfactual execution is disabled and labeled planned |
-| `/audit` | Audit Events and Device Receipts | Operational/derived | Displays append-only application events and cryptographically signed computer-agent receipts; generic receipt hash chains remain planned |
-| `/reputation` | Execution Reliability | Derived | Calculates completion and failure metrics from persisted runs, jobs, and events without claiming a behavioral reputation score |
-
-### Coordination
-
-| Route | Screen | Status | Source and behavior |
-| --- | --- | --- | --- |
-| `/network` | Execution Network | Derived | Graphs the orchestrator, execution identities, PostgreSQL, Temporal, and registered computers; arbitrary communication-flow telemetry remains planned |
-| `/swarm` | Swarm Detector | Derived | Concurrency plus sentinel swarm findings: runaway delegation, repeated identical tool calls, retry storms, rejected-work chains |
-| `/social-graph` | Social Graph | Derived | Who works with whom over 7/30/90 days from jobs, reviews, continuations, device jobs, and decisions |
-| `/icn` | ICN Fabric | Derived | Every communication channel with 24-hour volume, failures, p50 latency, backlog, and Temporal worker pollers |
-
-### Resources
-
-| Route | Screen | Status | Source and behavior |
-| --- | --- | --- | --- |
-| `/tools` | Tool Registry | Operational | Runtime tool catalog with per-tool policy: enabled, needs approval, or disabled (removed from new runs) |
-| `/mcp` | MCP Security | Operational | Registers MCP servers, discovers tools, pins tool contracts, and flags schema or description drift; agents do not call MCP tools |
-| `/models` | Models | Operational | Model steward profiles, prices, modes, routing policies, and refresh |
-| `/data` | Data | Operational | Record inventory by category and sensitivity with administrator JSON-lines export (credentials exclude key material) |
-| `/network-access` | Network Access | Operational | Egress allowlist enforced at the HTTP transport on every organization workload request, including redirects: providers, credential tests, MCP, OSV.dev, brokers, market data, Radar feeds, and webhooks; blocked attempts become findings |
-| `/costs` | Costs | Operational | Run, daily, monthly, and provider budgets with spend and reservations |
-
-### Testing and simulation
+### Resilience lab
 
 | Route | Screen | Status | Source and behavior |
 | --- | --- | --- | --- |
 | `/chaos` | Chaos | Operational | Time-boxed (1–120 min) route or provider outages injected into live routing; failover and parking are observed; drills end on their own or on abort |
-| `/digital-twin` | Digital Twin | Derived | Mirrors routing policy, model health, budgets, settings, and network rules and checks safety invariants |
 | `/red-team` | Red Team | Operational | Opt-in adversarial campaigns run as real runs with a hard budget (max $20 split across cases), judged from recorded behavior |
+| `/digital-twin` | Digital Twin | Derived | Mirrors routing policy, model health, budgets, settings, and network rules and checks safety invariants |
 | `/simulations` | Simulations | Derived | What-if replanning with real prices and measured calls per run; nothing live changes |
 
-### System
+### Observe
 
 | Route | Screen | Status | Source and behavior |
 | --- | --- | --- | --- |
-| `/integrations` | Integrations | Operational | Live state of providers, identity, Temporal, Redis, and MCP servers; signed, retried webhooks for audit events |
-| `/users` | Users and Access | Operational | User, role, token issuance, suspension, and revocation APIs |
-| `/settings/vault` | Credential Vault | Operational | Encrypted provider credential APIs |
-| `/settings` | Settings | Operational | Organization-wide autonomy, computer access, firewall, and egress settings (administrators) |
+| `/traces` | History → Traces | Derived | Displays ordered run events with relative timing and an event inspector; no OpenTelemetry spans |
+| `/replay` | History → Replay | Derived | Reconstructs saved input, jobs, events, artifacts, answer, and errors; counterfactual execution is disabled and labeled planned |
+| `/audit` | History → Audit | Operational/derived | Displays append-only application events and cryptographically signed computer-agent receipts; generic receipt hash chains remain planned |
+| `/topology` | System map → Topology | Derived | Service probes and recent workflow/activity polling; saved provider observations and computer heartbeats have explicit limits |
+| `/icn` | System map → ICN fabric | Derived | Every communication channel with 24-hour volume, failures, p50 latency, backlog, and Temporal worker pollers |
+
+### Settings
+
+| Route | Screen | Status | Source and behavior |
+| --- | --- | --- | --- |
+| `/models` | Models & costs → Models | Operational | Model steward profiles, prices, modes, routing policies, and refresh |
+| `/costs` | Models & costs → Costs & budgets | Operational | Run, daily, monthly, and provider budgets with spend and reservations |
+| `/tools` | Tools & network → Tool registry | Operational | Runtime tool catalog with per-tool policy: enabled, needs approval, or disabled (removed from new runs) |
+| `/mcp` | Tools & network → MCP servers | Operational | Registers MCP servers, discovers tools, pins tool contracts, and flags schema or description drift; agents do not call MCP tools |
+| `/network-access` | Tools & network → Network access | Operational | Egress allowlist enforced at the HTTP transport on every organization workload request, including redirects: providers, credential tests, MCP, OSV.dev, brokers, market data, Radar feeds, and webhooks; blocked attempts become findings |
+| `/settings` | Settings → General | Operational | Organization-wide autonomy, computer access, firewall, and egress settings (administrators) |
+| `/autonomy` | Settings → Autonomy | Operational | Edits jobs per run, manager rounds, specialist turns, and computer read/command access; limits are frozen into each new run |
+| `/users` | Settings → Users | Operational | User, role, token issuance, suspension, and revocation APIs |
+| `/settings/vault` | Settings → Credential vault | Operational | Encrypted provider credential APIs |
+| `/integrations` | Settings → Integrations | Operational | Live state of providers, identity, Temporal, Redis, and MCP servers; signed, retried webhooks for audit events |
+| `/data` | Settings → Data | Operational | Record inventory by category and sensitivity with administrator JSON-lines export (credentials exclude key material) |
 
 ## Module-status rule
 
@@ -193,8 +189,7 @@ than maintained as a second copy, so it cannot drift from the backend.
 derived, demonstration, or planned, with its data source and enforcement API.
 Every visible module is currently operational or derived. Derived pages carry a
 quiet "Read-only view" line; an unreachable backend shows a warning instead of
-substituting sample records. The sidebar's "Show demo and planned modules"
-toggle appears only when such modules exist.
+substituting sample records.
 
 Agent risk and trust come from the backend's scoring (`trust` in the
 control-plane snapshot). Trust stays empty until an identity has three judged

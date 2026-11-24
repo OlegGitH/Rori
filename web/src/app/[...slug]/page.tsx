@@ -3,18 +3,17 @@ import { EventCenter } from "@/features/notifications/event-center";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { AgentFleetPage } from "@/features/agents/agent-fleet-page";
 import { AgentDetailPage } from "@/features/agents/agent-detail-page";
-import { ApprovalsPage, PassportsPage, PoliciesPage } from "@/features/governance/governance-pages";
-import { DecisionsPage, EpistemicPage, EvidencePage, ProvenancePage } from "@/features/trust/trust-pages";
+import { ApprovalsPage } from "@/features/governance/governance-pages";
+import { DecisionsPage, EvidencePage, ProvenancePage } from "@/features/trust/trust-pages";
 import { MissionsPage } from "@/features/operations/operations-pages";
-import { AuditPage, ReplayPage, ReputationPage, TracesPage } from "@/features/operations/live-observability-pages";
-import { NetworkPage } from "@/features/coordination/coordination-pages";
+import { AuditPage, ReplayPage, TracesPage } from "@/features/operations/live-observability-pages";
 import { AgentCourtPage, AuthorityPage, AutonomyPage, DelegationPage } from "@/features/platform/governance";
 import { IncidentsPage, MemoryFirewallPage, QuarantinePage, SecurityCenterPage, SupplyChainPage, ThreatsPage, ToolSecurityPage } from "@/features/platform/security";
 import { FabricPage, SocialGraphPage, SwarmPage, TopologyPage } from "@/features/platform/coordination";
 import { DataPage, MCPPage, NetworkAccessPage, ToolRegistryPage } from "@/features/platform/resources";
 import { ChaosPage, DigitalTwinPage, RedTeamPage, SimulationsPage } from "@/features/platform/testing";
 import { IntegrationsPage, SettingsPage } from "@/features/platform/system";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { VaultPage } from "@/features/system/vault-page";
 import { ProjectsPage } from "@/features/projects/projects-page";
 import { ProjectPortfolioPage } from "@/features/projects/project-portfolio-page";
@@ -31,6 +30,8 @@ import { ExecutionBatchesPage } from "@/features/work/execution-batches-page";
 import { WorkPage } from "@/features/work/work-page";
 import { CostsPage, ModelsPage } from "@/features/models/models-page";
 import { ModuleStatusBanner } from "@/components/module-status-banner";
+import { SectionTabs } from "@/components/section-tabs";
+import { retiredRoutes } from "@/config/navigation";
 import { AlienAgentsPage } from "@/features/alien-agents/alien-agents-page";
 import { ProjectScansPage } from "@/features/project-scans/project-scans-page";
 import { MobilePage } from "@/features/mobile/mobile-page";
@@ -39,6 +40,7 @@ import { mobileSections, type MobileSection } from "@/features/mobile/mobile-mod
 export default async function ConsolePage({ params,searchParams }: { params: Promise<{ slug: string[] }>;searchParams:Promise<Record<string,string|string[]|undefined>> }) {
   const { slug } = await params;
   const path = slug.join("/");
+  if (retiredRoutes[path]) redirect(retiredRoutes[path]);
   let content: React.ReactNode;
   if (slug[0] === "mobile" && slug.length <= 2) {
     const section = slug[1] ?? "overview";
@@ -69,9 +71,7 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "users") content = <UsersPage />;
   else if (path === "authority") content = <AuthorityPage />;
   else if (path === "delegation") content = <DelegationPage />;
-  else if (path === "passports") content = <PassportsPage />;
   else if (path === "approvals") content = <ApprovalsPage />;
-  else if (path === "policies") content = <PoliciesPage />;
   else if (path === "autonomy") content = <AutonomyPage />;
   else if (path === "security") content = <SecurityCenterPage />;
   else if (path === "security/threats") content = <ThreatsPage />;
@@ -80,7 +80,6 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "security/memory") content = <MemoryFirewallPage />;
   else if (path === "security/tools") content = <ToolSecurityPage />;
   else if (path === "security/supply-chain") content = <SupplyChainPage />;
-  else if (path === "epistemic") content = <EpistemicPage />;
   else if (path === "evidence") content = <EvidencePage />;
   else if (path === "decisions") content = <DecisionsPage />;
   else if (path === "provenance") content = <ProvenancePage />;
@@ -89,8 +88,6 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "traces") content = <TracesPage />;
   else if (path === "replay") content = <ReplayPage />;
   else if (path === "audit") content = <AuditPage />;
-  else if (path === "reputation") content = <ReputationPage />;
-  else if (path === "network") content = <NetworkPage />;
   else if (path === "social-graph") content = <SocialGraphPage />;
   else if (path === "swarm") content = <SwarmPage />;
   else if (path === "icn") content = <FabricPage />;
@@ -108,5 +105,5 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "models") content = <ModelsPage />;
   else if (path === "costs") content = <CostsPage />;
   else notFound();
-  return <><ModuleStatusBanner path={path} />{content}</>;
+  return <><SectionTabs path={path} /><ModuleStatusBanner path={path} />{content}</>;
 }

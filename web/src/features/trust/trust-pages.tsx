@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, BrainCircuit, Download, FileText, Fingerprint, GitCommitHorizontal, Link2, Plus, Search, SearchCheck, ShieldCheck, Split, TriangleAlert, X } from "lucide-react";
+import { BadgeCheck, BrainCircuit, Download, Fingerprint, GitCommitHorizontal, Link2, Plus, Search, SearchCheck, ShieldCheck, Split, TriangleAlert, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { MetricCard } from "@/components/ui/metric-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,42 +14,6 @@ import type { ControlPlaneSnapshot } from "@/types/control-plane";
 
 const emptyRecords: ControlPlaneSnapshot["records"] = { projects: [], objectives: [], sessions: [], runs: [], jobs: [], results: [], evidence: [], artifacts: [], decisions: [], events: [], deviceReceipts: [] };
 const short = (value: string, size = 140) => value.length > size ? `${value.slice(0, size - 1)}…` : value;
-
-export function EpistemicPage() {
-  const { snapshot } = useControlPlane();
-  const records = snapshot.records ?? emptyRecords;
-  const supplied = records.evidence.filter((item) => item.kind === "supplied");
-  const unverified = records.evidence.filter((item) => item.kind === "unverified_model_knowledge");
-  const accepted = records.decisions.filter((item) => item.status === "accepted");
-  const linked = records.decisions.filter((item) => item.evidence_ids.length + item.result_ids.length > 0);
-  const coverage = records.decisions.length ? Math.round((linked.length / records.decisions.length) * 100) : 0;
-
-  return <>
-    <PageHeader eyebrow="Trust & Epistemics" title="Epistemic Engine" description="Inspect the durable evidence classifications that support agent reports and decisions. Contradiction detection and independent verification remain planned." status="Derived from backend records" />
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-      <MetricCard label="Evidence records" value={records.evidence.length} icon={FileText} />
-      <MetricCard label="Supplied material" value={supplied.length} icon={BadgeCheck} severity="safe" />
-      <MetricCard label="Unverified model knowledge" value={unverified.length} icon={TriangleAlert} severity="warning" />
-      <MetricCard label="Specialist results" value={records.results.length} icon={SearchCheck} />
-      <MetricCard label="Accepted decisions" value={accepted.length} icon={Fingerprint} severity="safe" />
-      <MetricCard label="Decision linkage" value={`${coverage}%`} icon={BrainCircuit} severity={coverage === 100 ? "safe" : "warning"} />
-    </div>
-
-    <Card className="mt-4"><CardHeader><CardTitle>Assurance pipeline</CardTitle><Badge severity="warning">Partial implementation</Badge></CardHeader><CardContent>
-      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
-        {[
-          ["Report", `${records.results.length} persisted`, true], ["Evidence", `${records.evidence.length} classified`, true],
-          ["Contradictions", "Planned", false], ["Verification", "Planned", false],
-          ["Confidence", "Not independently assessed", false], ["Decision", `${records.decisions.length} persisted`, true],
-        ].map(([label, detail, live]) => <div key={String(label)} className={`rounded-lg border-2 p-4 ${live ? "border-ok-line bg-ok-soft" : "border-line bg-surface-2"}`}><b className="block text-xs">{label}</b><span className="mt-1 block text-[10px] text-muted">{detail}</span><Badge className="mt-3" severity={live ? "safe" : "inactive"}>{live ? "Connected" : "Planned"}</Badge></div>)}
-      </div>
-    </CardContent></Card>
-
-    <Card className="mt-4"><CardHeader><CardTitle>Unverified model knowledge requiring review</CardTitle><Link href="/evidence" className="text-xs font-semibold text-accent-text">Open evidence explorer →</Link></CardHeader>
-      <div className="divide-y">{unverified.length === 0 ? <p className="p-8 text-center text-xs text-muted">No unverified model-authored evidence is stored.</p> : unverified.slice(0, 8).map((item) => <div key={item.id} className="grid items-center gap-3 p-4 md:grid-cols-[1fr_170px_auto]"><div><b className="text-xs">{short(item.content)}</b><small className="mt-1 block font-mono text-[9px] text-faint">{item.id} · result {item.result_id}</small></div><span className="text-[10px] text-muted">{new Date(item.created_at).toLocaleString("en-US")}</span><Link href={`/evidence?selected=${encodeURIComponent(item.id)}`} className="rounded-md border px-3 py-2 text-xs font-semibold text-accent-text">Inspect</Link></div>)}</div>
-    </Card>
-  </>;
-}
 
 export function EvidencePage() {
   const { snapshot } = useControlPlane();
@@ -71,9 +35,20 @@ export function EvidencePage() {
   const run = records.runs.find((item) => item.id === job?.run_id);
   const artifact = records.artifacts.find((item) => item.job_id === job?.id);
   const linkedDecisions = records.decisions.filter((item) => selected && (item.evidence_ids.includes(selected.id) || (result && item.result_ids.includes(result.id))));
+  const supplied = records.evidence.filter((item) => item.kind === "supplied").length;
+  const accepted = records.decisions.filter((item) => item.status === "accepted").length;
+  const supported = records.decisions.filter((item) => item.evidence_ids.length + item.result_ids.length > 0).length;
+  const linkage = records.decisions.length ? Math.round((supported / records.decisions.length) * 100) : 0;
 
   return <>
     <PageHeader eyebrow="Trust & Epistemics" title="Evidence Explorer" description="Inspect persisted supplied material and unverified model knowledge, with links back to the result, specialist job, run, artifact, and decisions that use it." status={`${records.evidence.length} backend records`} />
+    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <MetricCard label="Supplied material" value={supplied} icon={BadgeCheck} severity="safe" />
+      <MetricCard label="Unverified model knowledge" value={records.evidence.length - supplied} icon={TriangleAlert} severity="warning" />
+      <MetricCard label="Specialist results" value={records.results.length} icon={SearchCheck} />
+      <MetricCard label="Accepted decisions" value={accepted} icon={Fingerprint} severity="safe" />
+      <MetricCard label="Decisions with support" value={`${linkage}%`} icon={BrainCircuit} severity={linkage === 100 ? "safe" : "warning"} />
+    </div>
     <div className="grid gap-4 xl:grid-cols-[.9fr_1.1fr]">
       <Card><div className="flex flex-wrap gap-2 border-b p-3"><div className="relative min-w-52 flex-1"><Search size={13} className="absolute left-3 top-2.5 text-faint" /><input aria-label="Search evidence" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search evidence content or ID…" className="h-8 w-full rounded border pl-8 pr-3 text-xs" /></div><select aria-label="Evidence classification" value={kind} onChange={(event) => setKind(event.target.value)} className="h-8 rounded border bg-surface px-2 text-xs"><option value="">All classifications</option><option value="supplied">Supplied material</option><option value="unverified_model_knowledge">Unverified model knowledge</option></select></div>
         <div className="max-h-[680px] divide-y overflow-y-auto">{visible.length === 0 ? <p className="p-10 text-center text-xs text-muted">No evidence records match this view.</p> : visible.map((item) => <button key={item.id} onClick={() => setSelectedID(item.id)} className={`block w-full p-4 text-left ${selected?.id === item.id ? "bg-accent-soft" : "hover:bg-surface-2"}`}><div className="flex items-center gap-2"><Badge severity={item.kind === "supplied" ? "safe" : "warning"}>{item.kind === "supplied" ? "Supplied" : "Unverified"}</Badge><span className="ml-auto font-mono text-[9px] text-faint">{item.id.slice(0, 12)}</span></div><p className="mt-2 text-xs leading-5 text-ink-2">{short(item.content, 220)}</p><small className="mt-2 block text-[9px] text-faint">Result {item.result_id}</small></button>)}</div>
