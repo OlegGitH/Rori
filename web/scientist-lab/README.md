@@ -1,6 +1,6 @@
-# Citizen Scientist Lab 0.1.1
+# Citizen Scientist Lab 0.3.0
 
-A separate private research application controlled by Rori. Structured research records, linked hypotheses/evidence, immutable predictions, locked confirmatory methods, saved synthetic trials, replay integrity, publications and a personal research roadmap.
+A separate private research application controlled by Rori. Articles in Markdown or LaTeX with revisions, PDF builds and reproducible exports; versioned project files; a BibTeX bibliography checked against Crossref; structured research records, linked hypotheses/evidence, immutable predictions, locked confirmatory methods, saved synthetic trials, replay integrity, publications and a personal research roadmap.
 
 1. Migrate and start the existing Go Rori backend and PostgreSQL.
 2. Run `python3 scripts/provision-scientist-lab.py` from the repository root.
@@ -25,3 +25,12 @@ Full user/operator guide: `docs/citizen-scientist-lab.md`, rendered in Rori at `
 ## 0.2.0 — 1 November 2026
 
 A measured local child-process crash/restart runner now complements the explicitly synthetic fixtures. Measurements capture actual process IDs, elapsed time, file effects and immutable trial integrity. This does not validate production agents or scientific generalization.
+
+## 0.3.0 — 24 November 2026
+
+- **Articles.** Write in Markdown with a live preview (math, citations, figures, tables, footnotes, cross-references) or in native LaTeX. Drafts autosave with conflict detection. Revisions freeze the text, the cited BibTeX and the exact file versions under one SHA-256.
+- **Project files.** Versioned uploads of up to 25 MiB with SHA-256, a 1 GiB project quota and downloads that cannot run as part of the lab.
+- **Bibliography.** BibTeX import, DOI look-up and DOI checks against Crossref through the organization's egress rules.
+- **Export and PDF.** Reproducible zip bundles with a manifest and `SHA256SUMS`; PDF builds with latexmk or tectonic in a restricted TeX environment when one is installed on the Rori host.
+- Requires migration `00051_science_manuscripts.sql`. See `docs/citizen-scientist-lab.md`.
+

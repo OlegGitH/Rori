@@ -1,11 +1,19 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "features": {
     "synthetic_reference_fixtures": "operational_labelled_synthetic",
     "measured_owned_process_crash_runner": "operational_when_companion_installed",
     "measurement_integrity": "operational",
     "external_llm_experiments": "not_implemented",
-    "scientific_replication": "not_claimed"
+    "scientific_replication": "not_claimed",
+    "articles_markdown_and_latex": "operational",
+    "article_revisions_pinned_to_file_versions": "operational",
+    "versioned_project_files": "operational",
+    "bibliography_bibtex_and_doi_check": "operational_when_crossref_allowed",
+    "pdf_builds": "operational_when_tex_installed",
+    "reproducibility_proof_chain": "not_implemented",
+    "formal_proofs_lean": "not_implemented",
+    "agent_writing_and_literature_search": "not_implemented"
   },
   "production_certified": false
 }

@@ -1,0 +1,443 @@
+{
+ "blocks": [
+  {
+   "t": "heading",
+   "line": 1,
+   "level": 1,
+   "label": "sec:intro",
+   "number": "1",
+   "c": [
+    {
+     "t": "text",
+     "text": "Introduction"
+    }
+   ]
+  },
+  {
+   "t": "paragraph",
+   "line": 3,
+   "c": [
+    {
+     "t": "text",
+     "text": "Delegated agents act with borrowed authority "
+    },
+    {
+     "t": "cite",
+     "line": 3,
+     "keys": [
+      "smith2020"
+     ]
+    },
+    {
+     "t": "text",
+     "text": ". We ask whether\nbinding each effect to its origin reduces unauthorized effects."
+    },
+    {
+     "t": "fnref",
+     "line": 4,
+     "label": "scope",
+     "number": "1"
+    }
+   ]
+  },
+  {
+   "t": "heading",
+   "line": 8,
+   "level": 1,
+   "label": "sec:methods",
+   "number": "2",
+   "c": [
+    {
+     "t": "text",
+     "text": "Methods"
+    }
+   ]
+  },
+  {
+   "t": "paragraph",
+   "line": 10,
+   "c": [
+    {
+     "t": "text",
+     "text": "We compare two policies over "
+    },
+    {
+     "t": "math",
+     "text": "n = 35"
+    },
+    {
+     "t": "text",
+     "text": " cases:"
+    }
+   ]
+  },
+  {
+   "t": "math",
+   "line": 12,
+   "display": true,
+   "text": "\\Delta = p_{\\text{baseline}} - p_{\\text{bound}}",
+   "label": "eq:delta",
+   "number": "1"
+  },
+  {
+   "t": "list",
+   "line": 16,
+   "ordered": true,
+   "tight": true,
+   "start": 1,
+   "c": [
+    {
+     "t": "item",
+     "line": 16,
+     "c": [
+      {
+       "t": "paragraph",
+       "line": 16,
+       "c": [
+        {
+         "t": "text",
+         "text": "Run every case under both policies."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "item",
+     "line": 17,
+     "c": [
+      {
+       "t": "paragraph",
+       "line": 17,
+       "c": [
+        {
+         "t": "text",
+         "text": "Count unauthorized effects."
+        }
+       ]
+      },
+      {
+       "t": "list",
+       "line": 18,
+       "tight": true,
+       "c": [
+        {
+         "t": "item",
+         "line": 18,
+         "c": [
+          {
+           "t": "paragraph",
+           "line": 18,
+           "c": [
+            {
+             "t": "text",
+             "text": "Ignore cases that never reach a tool."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "code",
+   "line": 20,
+   "text": "effects = [run(case, policy) for case in cases]",
+   "lang": "python"
+  },
+  {
+   "t": "heading",
+   "line": 24,
+   "level": 1,
+   "label": "sec:results",
+   "number": "3",
+   "c": [
+    {
+     "t": "text",
+     "text": "Results"
+    }
+   ]
+  },
+  {
+   "t": "figure",
+   "line": 26,
+   "url": "figures/result.png",
+   "label": "fig:result",
+   "number": "1",
+   "width": "60%",
+   "caption": [
+    {
+     "t": "text",
+     "text": "Unauthorized effects by policy."
+    }
+   ]
+  },
+  {
+   "t": "paragraph",
+   "line": 28,
+   "c": [
+    {
+     "t": "ref",
+     "line": 28,
+     "text": "Figure",
+     "label": "fig:result",
+     "number": "1"
+    },
+    {
+     "t": "text",
+     "text": " and "
+    },
+    {
+     "t": "ref",
+     "line": 28,
+     "text": "Table",
+     "label": "tbl:main",
+     "number": "1"
+    },
+    {
+     "t": "text",
+     "text": " summarize "
+    },
+    {
+     "t": "ref",
+     "line": 28,
+     "text": "Equation",
+     "label": "eq:delta",
+     "number": "1"
+    },
+    {
+     "t": "text",
+     "text": "."
+    }
+   ]
+  },
+  {
+   "t": "table",
+   "line": 30,
+   "label": "tbl:main",
+   "number": "1",
+   "align": [
+    "left",
+    "right",
+    "right"
+   ],
+   "caption": [
+    {
+     "t": "text",
+     "text": "Observed effects."
+    }
+   ],
+   "c": [
+    {
+     "t": "row",
+     "line": 30,
+     "header": true,
+     "c": [
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "Policy"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "Cases"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "Effects"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "line": 32,
+     "c": [
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "Baseline"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "35"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "6"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "line": 33,
+     "c": [
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "Origin-bound"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "text",
+         "text": "35"
+        }
+       ]
+      },
+      {
+       "t": "cell",
+       "c": [
+        {
+         "t": "strong",
+         "c": [
+          {
+           "t": "text",
+           "text": "0"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "quote",
+   "line": 37,
+   "c": [
+    {
+     "t": "paragraph",
+     "line": 37,
+     "c": [
+      {
+       "t": "text",
+       "text": "Zero observed effects is not proof of zero risk."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "list",
+   "line": 39,
+   "tight": true,
+   "c": [
+    {
+     "t": "item",
+     "line": 39,
+     "task": "done",
+     "c": [
+      {
+       "t": "paragraph",
+       "line": 39,
+       "c": [
+        {
+         "t": "text",
+         "text": "Method locked"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "item",
+     "line": 40,
+     "task": "open",
+     "c": [
+      {
+       "t": "paragraph",
+       "line": 40,
+       "c": [
+        {
+         "t": "text",
+         "text": "External replication"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "footnotes": [
+  {
+   "label": "scope",
+   "number": 1,
+   "c": [
+    {
+     "t": "text",
+     "text": "Local fixtures only; no production agents."
+    }
+   ]
+  }
+ ],
+ "outline": [
+  {
+   "level": 1,
+   "text": "Introduction",
+   "number": "1",
+   "label": "sec:intro",
+   "line": 1
+  },
+  {
+   "level": 1,
+   "text": "Methods",
+   "number": "2",
+   "label": "sec:methods",
+   "line": 8
+  },
+  {
+   "level": 1,
+   "text": "Results",
+   "number": "3",
+   "label": "sec:results",
+   "line": 24
+  }
+ ],
+ "citations": [
+  "smith2020"
+ ],
+ "files": [
+  "figures/result.png"
+ ],
+ "diagnostics": [],
+ "words": 81
+}

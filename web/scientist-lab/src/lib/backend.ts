@@ -11,5 +11,5 @@ export async function backend(path: string, init: RequestInit = {}, timeout = 15
   const token = (await cookies()).get(LAB_COOKIE)?.value;
   if (!token) return new Response(null, { status: 401 });
   return fetch(apiOrigin() + path, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeout),
-    headers: { ...init.headers, Authorization: `Bearer ${token}`, "Content-Type": "application/json" } });
+    headers: { "Content-Type": "application/json", ...init.headers, Authorization: `Bearer ${token}` } });
 }
