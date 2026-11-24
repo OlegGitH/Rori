@@ -59,6 +59,7 @@ type Server struct {
 	TrustProxy     bool // Deprecated: use explicit TrustedProxies; this flag alone grants no trust.
 	TrustedProxies []netip.Prefix
 	originSeen     sync.Map
+	authPenalty    penaltyBox
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
 	HTTPClient *http.Client
 	// CrossrefURL overrides https://api.crossref.org for DOI lookups (tests).
@@ -406,10 +407,13 @@ func (s *Server) Handler() http.Handler {
 		storefrontRoute := strings.HasPrefix(r.URL.Path, "/v1/storefront/")
 		publicRoute := storefrontRoute || inboxWebhookRoute || sitePolicyRoute || r.URL.Path == "/healthz" || r.URL.Path == "/v1/webhooks/workos" || deviceRoute
 		if !publicRoute {
+			if s.refuseFailingCaller(w, r) {
+				return
+			}
 			identity, err := s.authenticate(r)
 			if err != nil {
 				if errors.Is(err, state.ErrNotFound) {
-					if !errors.Is(err, errHoneytoken) {
+					if !s.countAuthFailure(r) && !errors.Is(err, errHoneytoken) {
 						s.noteAuthFailure(r, bearerToken(r), authMethodOf(r), "unauthorized")
 					}
 					write(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})

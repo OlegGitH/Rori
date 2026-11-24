@@ -47,6 +47,13 @@ implemented as local authentication protocols.
 - Redis Lua scripts implement atomic user, organization, device, credential-test,
   token-issuance, and run-submission limits.
 - Rejected requests return `Retry-After` and standard `RateLimit-*` fields.
+- Failed sign-ins have their own budgets, checked before any database work:
+  20 a minute per presented token (a token over budget keeps getting 401, so
+  clients still ask the person to sign in again) and 300 a minute per public
+  address (then 429). Loopback and private addresses, where the console and
+  lab proxies call from, get no address budget, so expired sessions cannot
+  lock out their valid users. At most 16 refused sign-ins are recorded at
+  once; extra records are dropped, except honeytoken uses.
 - Mutations fail closed when Redis is unavailable. Reads use a conservative
   process-local fallback and emit an operational warning.
 - PostgreSQL atomically enforces 5 active runs per user, 10 per organization,

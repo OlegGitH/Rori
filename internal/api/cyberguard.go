@@ -44,10 +44,25 @@ func (s *Server) clientAddress(r *http.Request) string {
 }
 
 // noteAuthFailure records a refused authentication without delaying the
-// response. The limiter still bounds how fast anyone can fail.
+// response. The failure budgets bound how fast anyone can fail, and
+// authFailureWriters how many records are written at once.
 func (s *Server) noteAuthFailure(r *http.Request, token, method, reason string) {
 	ip, agent, path := s.clientAddress(r), r.UserAgent(), r.URL.Path
+	// An ordinary failure is dropped when every writer is busy; a honeytoken
+	// use waits for one, because it is evidence.
+	evidence := method == "honeytoken"
+	if !evidence {
+		select {
+		case authFailureWriters <- struct{}{}:
+		default:
+			return
+		}
+	}
 	go func() {
+		if evidence {
+			authFailureWriters <- struct{}{}
+		}
+		defer func() { <-authFailureWriters }()
 		ctx, cancel := contextWithTimeout(3 * time.Second)
 		defer cancel()
 		if err := s.Store.RecordAuthFailure(ctx, token, method, ip, agent, path, reason); err != nil && s.Log != nil {
