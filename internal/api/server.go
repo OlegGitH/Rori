@@ -60,7 +60,9 @@ type Server struct {
 	TrustedProxies []netip.Prefix
 	originSeen     sync.Map
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
-	HTTPClient          *http.Client
+	HTTPClient *http.Client
+	// CrossrefURL overrides https://api.crossref.org for DOI lookups (tests).
+	CrossrefURL         string
 	EgressOptions       egress.Options
 	ProjectApplications map[string]bool
 	Models              ModelPolicy
@@ -148,6 +150,32 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/projects/{id}/science/records/{record}/fixture", s.projectApplication("scientist-lab", s.scienceFixture))
 	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/trials", s.projectApplication("scientist-lab", s.scienceTrials))
 	mux.HandleFunc("GET /v1/projects/{id}/science/records/{record}/replay", s.projectApplication("scientist-lab", s.scienceReplay))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles", s.projectApplication("scientist-lab", s.scienceArticles))
+	mux.HandleFunc("POST /v1/projects/{id}/science/articles", s.projectApplication("scientist-lab", s.createScienceArticle))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}", s.projectApplication("scientist-lab", s.scienceArticle))
+	mux.HandleFunc("PUT /v1/projects/{id}/science/articles/{article}", s.projectApplication("scientist-lab", s.saveScienceArticle))
+	mux.HandleFunc("POST /v1/projects/{id}/science/articles/{article}/state", s.projectApplication("scientist-lab", s.changeScienceArticle))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}/revisions", s.projectApplication("scientist-lab", s.scienceArticleRevisions))
+	mux.HandleFunc("POST /v1/projects/{id}/science/articles/{article}/revisions", s.projectApplication("scientist-lab", s.createScienceArticleRevision))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}/revisions/{number}", s.projectApplication("scientist-lab", s.scienceArticleRevision))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}/export", s.projectApplication("scientist-lab", s.exportScienceArticle))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}/builds", s.projectApplication("scientist-lab", s.scienceArticleBuilds))
+	mux.HandleFunc("POST /v1/projects/{id}/science/articles/{article}/builds", s.projectApplication("scientist-lab", s.buildScienceArticle))
+	mux.HandleFunc("GET /v1/projects/{id}/science/articles/{article}/builds/{build}/pdf", s.projectApplication("scientist-lab", s.scienceArticleBuildPDF))
+	mux.HandleFunc("POST /v1/projects/{id}/science/manuscripts/render", s.projectApplication("scientist-lab", s.renderScienceManuscript))
+	mux.HandleFunc("GET /v1/projects/{id}/science/files", s.projectApplication("scientist-lab", s.scienceFiles))
+	mux.HandleFunc("POST /v1/projects/{id}/science/files", s.projectApplication("scientist-lab", s.uploadScienceFile))
+	mux.HandleFunc("GET /v1/projects/{id}/science/files/{file}/versions", s.projectApplication("scientist-lab", s.scienceFileVersions))
+	mux.HandleFunc("GET /v1/projects/{id}/science/files/{file}/content", s.projectApplication("scientist-lab", s.scienceFileContent))
+	mux.HandleFunc("POST /v1/projects/{id}/science/files/{file}/state", s.projectApplication("scientist-lab", s.changeScienceFile))
+	mux.HandleFunc("GET /v1/projects/{id}/science/bibliography", s.projectApplication("scientist-lab", s.scienceBibliography))
+	mux.HandleFunc("POST /v1/projects/{id}/science/bibliography", s.projectApplication("scientist-lab", s.saveScienceBibEntry))
+	mux.HandleFunc("PUT /v1/projects/{id}/science/bibliography/{entry}", s.projectApplication("scientist-lab", s.saveScienceBibEntry))
+	mux.HandleFunc("POST /v1/projects/{id}/science/bibliography/{entry}/state", s.projectApplication("scientist-lab", s.changeScienceBibEntry))
+	mux.HandleFunc("POST /v1/projects/{id}/science/bibliography/{entry}/verify", s.projectApplication("scientist-lab", s.verifyScienceDOI))
+	mux.HandleFunc("POST /v1/projects/{id}/science/bibliography/import", s.projectApplication("scientist-lab", s.importScienceBibliography))
+	mux.HandleFunc("POST /v1/projects/{id}/science/bibliography/lookup", s.projectApplication("scientist-lab", s.lookupScienceDOI))
+	mux.HandleFunc("GET /v1/projects/{id}/science/bibliography/export", s.projectApplication("scientist-lab", s.exportScienceBibliography))
 	mux.HandleFunc("GET /v1/projects/{id}/income/storefront", s.projectApplication("income-manager", s.incomeStore))
 	mux.HandleFunc("POST /v1/projects/{id}/income/storefront", s.projectApplication("income-manager", s.configureIncomeStore))
 	mux.HandleFunc("POST /v1/projects/{id}/income/storefront/state", s.projectApplication("income-manager", s.setIncomeStore))
@@ -548,6 +576,17 @@ func requestPolicies(r *http.Request) []appliedLimit {
 		return []appliedLimit{{userKey, ratelimit.Policy{Name: "runs-user", Limit: 5, Window: minute}, true},
 			{orgKey, ratelimit.Policy{Name: "runs-org", Limit: 30, Window: minute}, true}}
 	}
+	// Live article preview renders on every pause in typing; it only reads.
+	if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/science/manuscripts/render") {
+		return []appliedLimit{{userKey, ratelimit.Policy{Name: "science-render", Limit: 240, Window: minute}, false}}
+	}
+	if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/science/articles/") && strings.HasSuffix(r.URL.Path, "/builds") {
+		return []appliedLimit{{userKey, ratelimit.Policy{Name: "science-build-user", Limit: 10, Window: minute}, true},
+			{orgKey, ratelimit.Policy{Name: "science-build-org", Limit: 30, Window: minute}, true}}
+	}
+	if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/science/bibliography/") && (strings.HasSuffix(r.URL.Path, "/lookup") || strings.HasSuffix(r.URL.Path, "/verify")) {
+		return []appliedLimit{{userKey, ratelimit.Policy{Name: "science-doi", Limit: 30, Window: minute}, true}}
+	}
 	if r.Method == http.MethodPost && strings.Contains(r.URL.Path, "/inbox/connections/") && (strings.HasSuffix(r.URL.Path, "/bot") || strings.HasSuffix(r.URL.Path, "/bot/test")) {
 		return []appliedLimit{{orgKey, ratelimit.Policy{Name: "inbox-bot-check", Limit: 5, Window: minute}, true}}
 	}
@@ -561,7 +600,12 @@ func requestPolicies(r *http.Request) []appliedLimit {
 		{orgKey, ratelimit.Policy{Name: "mutation-org", Limit: 300, Window: minute}, false}}
 }
 func decode(w http.ResponseWriter, r *http.Request, out any) error {
-	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
+	return decodeWithin(w, r, out, 256<<10)
+}
+
+// decodeWithin decodes one strict JSON value of at most limit bytes.
+func decodeWithin(w http.ResponseWriter, r *http.Request, out any, limit int64) error {
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	d := json.NewDecoder(r.Body)
 	d.DisallowUnknownFields()
 	if err := d.Decode(out); err != nil {

@@ -20,7 +20,8 @@ func (s *Server) scienceBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	counts, err := s.Store.ScienceCounts(r.Context(), project)
-	s.respond(w, r, map[string]any{"schema": science.Schema(), "records": records, "relations": relations, "counts": counts, "capabilities": map[string]any{"local_fixtures": true, "external_agent_runner": false, "measured_process_runner": scienceRunnerAvailable(), "publication_submission": false, "max_workspace_records": 500}}, err, 200)
+	builder, _ := scienceBuilder()
+	s.respond(w, r, map[string]any{"schema": science.Schema(), "records": records, "relations": relations, "counts": counts, "capabilities": map[string]any{"local_fixtures": true, "external_agent_runner": false, "measured_process_runner": scienceRunnerAvailable(), "publication_submission": false, "max_workspace_records": 500, "articles": true, "pdf_builder": builder.Kind, "doi_registry": "Crossref"}}, err, 200)
 }
 func (s *Server) scienceRecords(w http.ResponseWriter, r *http.Request) {
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
