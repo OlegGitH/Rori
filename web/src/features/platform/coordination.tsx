@@ -45,7 +45,7 @@ export function SocialGraphPage() {
   const edges = (data?.edges ?? []).filter((e) => !selected || e.from === selected || e.to === selected);
   const nodeLabel = (id: string) => data?.nodes.find((n) => n.id === id)?.label ?? id;
   return <>
-    <PageHeader eyebrow="Coordination" title="Social Graph" description="Interactions between Rori, specialist roles, computers, and people, counted from saved records. Thicker lines mean more interactions." actions={<label className={cn(label, "w-36")}>Window<select className={field} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select></label>} />
+    <PageHeader title="Social Graph" description="Interactions between Rori, specialist roles, computers, and people, counted from saved records. Thicker lines mean more interactions." actions={<label className={cn(label, "w-36")}>Window<select className={field} value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option></select></label>} />
     <Notice error={error} />
     {!data ? <Loading /> : data.edges.length === 0 ? <Empty title="No interactions in this window">Runs that delegate, review, use computers, or propose decisions build this graph.</Empty> :
       <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
@@ -62,7 +62,7 @@ export function SocialGraphPage() {
 export function SwarmPage() {
   const { data, error } = useResource(platform.swarm, 15_000);
   return <>
-    <PageHeader eyebrow="Coordination" title="Swarm Detector" description="Watches many agents acting together: runaway delegation, repeated identical tool calls, retry storms, and chains of rejected work. Findings come from the sentinel's scans." />
+    <PageHeader title="Swarm Detector" description="Watches many agents acting together: runaway delegation, repeated identical tool calls, retry storms, and chains of rejected work. Findings come from the sentinel's scans." />
     <Notice error={error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -81,7 +81,7 @@ export function SwarmPage() {
 export function FabricPage() {
   const { data, error } = useResource(platform.fabric, 15_000);
   return <>
-    <PageHeader eyebrow="Coordination" title="ICN Fabric" description="Every channel the system communicates over — delegation, reviews, provider calls, computer jobs, heartbeats, outbox dispatch, and webhooks — measured over the last 24 hours." />
+    <PageHeader title="ICN Fabric" description="Every channel the system communicates over — delegation, reviews, provider calls, computer jobs, heartbeats, outbox dispatch, and webhooks — measured over the last 24 hours." />
     <Notice error={error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -117,7 +117,7 @@ export function TopologyPage() {
   const { data, error } = useResource(platform.topology, 15_000);
   const down = data?.nodes.filter((n) => n.status === "down").length ?? 0;
   return <>
-    <PageHeader eyebrow="Control" title="Topology" description="Every component the control plane depends on, checked live: API, database, Temporal, workers polling the task queue, model providers, computers, and integrations." status={data ? (down ? `${down} down` : "all reachable") : undefined} statusSeverity={down ? "critical" : "safe"} />
+    <PageHeader title="Topology" description="Every component the control plane depends on, checked live: API, database, Temporal, workers polling the task queue, model providers, computers, and integrations." status={data ? (down ? `${down} down` : "all reachable") : undefined} statusSeverity={down ? "critical" : "safe"} />
     <Notice error={error} />
     {!data ? <Loading /> : <><Card className="mb-4"><CardContent><TopologyMap topology={data} /></CardContent></Card>
       <Card><Table><thead><tr><th className={th}>Component</th><th className={th}>Kind</th><th className={th}>Status</th><th className={th}>Detail</th></tr></thead><tbody>{data.nodes.map((n) => <tr key={n.id} className="border-t border-line"><td className={cn(td, "font-medium text-ink")}>{n.label}</td><td className={td}>{n.kind}</td><td className={td}><StatusBadge status={n.status} /></td><td className={td}>{n.detail}</td></tr>)}</tbody></Table></Card></>}

@@ -117,7 +117,7 @@ export function VaultPage() {
   }
 
   return <>
-    <PageHeader eyebrow="System / Secrets" title="Provider Credential Vault" description="Store model-provider credentials behind the control plane. Secrets are encrypted before PostgreSQL persistence and never returned by the API." status="Encrypted" />
+    <PageHeader title="Provider Credential Vault" description="Store model-provider credentials behind the control plane. Secrets are encrypted before PostgreSQL persistence and never returned by the API." status="Encrypted" />
     <ProviderAdvisorPanel />
     <APINexPanel credentialRevision={credentials.map(item=>`${item.id}:${item.status}:${item.updated_at}`).join(",")} /><ProviderFinder />
     <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-line bg-surface px-4 py-3" aria-label="Credential lifecycle guide">

@@ -47,7 +47,7 @@ export function ArchitectureGalleryPage() {
   }, [selected]);
 
   return <>
-    <PageHeader eyebrow="Architecture · Live system atlas" title="Rori Architecture Gallery" description="Inspect the operational control plane in real time, then use the high-resolution diagrams for implementation, security, and deployment reviews." status="Interactive map · 12 diagrams" />
+    <PageHeader title="Rori Architecture Gallery" description="Inspect the operational control plane in real time, then use the high-resolution diagrams for implementation, security, and deployment reviews." status="Interactive map · 12 diagrams" />
 
     <LiveArchitectureMap />
 

@@ -24,7 +24,7 @@ export function IntegrationsPage() {
   const [secret, setSecret] = useState("");
   const connected = data?.integrations.filter((i) => i.status === "connected").length ?? 0;
   return <>
-    <PageHeader eyebrow="System" title="Integrations" description="Model providers, identity, durable execution, rate limiting, MCP servers, and outbound webhooks — with their live connection state." />
+    <PageHeader title="Integrations" description="Model providers, identity, durable execution, rate limiting, MCP servers, and outbound webhooks — with their live connection state." />
     <Notice error={error || action.error} notice={action.notice} />
     <APINexPanel />
     {secret && <div role="status" className="mb-4 grid gap-2 rounded-md border border-ok-line bg-ok-soft px-3 py-3 text-sm text-ok"><b>Signing secret — shown once</b><div className="flex flex-wrap items-center gap-2"><code className="break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink">{secret}</code><Button variant="secondary" onClick={() => void navigator.clipboard.writeText(secret)}><Copy size={13} />Copy</Button><Button variant="ghost" onClick={() => setSecret("")}>Done</Button></div><span className="text-xs text-ink-2">Verify each delivery: HMAC-SHA256 over &quot;Jarvis-Timestamp.body&quot; must equal the v1 value in Jarvis-Signature.</span></div>}
@@ -55,7 +55,7 @@ export function SettingsPage() {
   const value = draft ?? data;
   const update = (patch: Partial<OrganizationSettings>) => value && setDraft({ ...value, ...patch });
   return <>
-    <PageHeader eyebrow="System" title="Settings" description="Organization-wide controls. Administrators can change them; every change is audited, and runs keep the limits they started with." actions={draft && <Button disabled={action.busy !== ""} onClick={() => void action.run("save", async () => { setData(await platform.updateSettings(draft)); setDraft(null); }, "Settings saved.")}><Save size={13} />Save changes</Button>} />
+    <PageHeader title="Settings" description="Organization-wide controls. Administrators can change them; every change is audited, and runs keep the limits they started with." actions={draft && <Button disabled={action.busy !== ""} onClick={() => void action.run("save", async () => { setData(await platform.updateSettings(draft)); setDraft(null); }, "Settings saved.")}><Save size={13} />Save changes</Button>} />
     <WorkingRulesPanel />
     <Notice error={error || action.error} notice={action.notice} />
     {!value ? <Loading /> : <div className="grid gap-4 xl:grid-cols-2">

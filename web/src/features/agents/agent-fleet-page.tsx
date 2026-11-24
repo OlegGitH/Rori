@@ -123,7 +123,7 @@ export function AgentFleetPage() {
   const toggle = (next: FleetFilter) => setFilter(filter === next ? "all" : next);
   const control = "h-9 rounded-md border border-line-strong bg-surface px-3 text-xs text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
   const attentionTone = view.counts.critical ? "bg-bad-soft text-bad" : view.counts.attention ? "bg-warn-soft text-warn" : "bg-ok-soft text-ok";
-  return <><PageHeader eyebrow="Control" title="Agent Fleet" description="Every execution identity: Rori, specialist jobs, registered computers and Alien guests. Status and issues come from saved runs, jobs, heartbeats, leases and findings." />
+  return <><PageHeader title="Agent Fleet" description="Every execution identity: Rori, specialist jobs, registered computers and Alien guests. Status and issues come from saved runs, jobs, heartbeats, leases and findings." />
     <Notice error={inventory.error && `Alien guests could not be loaded: ${inventory.error}`} />
     <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       <StatTile icon={Users} label="Agents" value={view.counts.all} hint="all identities" tone="bg-accent-soft text-accent-text" pressed={filter === "all"} onClick={() => setFilter("all")} />

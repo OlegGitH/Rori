@@ -30,7 +30,7 @@ export function CyberGuardPage() {
   const reload = async () => { await Promise.all([overview.reload(), failures.reload()]); };
 
   return <>
-    <PageHeader eyebrow="Security" title="CyberGuard" description="What Rori can see of an attack, what it cannot, and what it expects next. Detection here is rule-based and runs without a model; the Investigator reads a frozen project or case evidence bundle." status={data ? `${covered} of ${data.techniques.length} rule mappings available` : undefined} actions={<RefreshButton onClick={() => void reload()} />} />
+    <PageHeader title="CyberGuard" description="What Rori can see of an attack, what it cannot, and what it expects next. Detection here is rule-based and runs without a model; the Investigator reads a frozen project or case evidence bundle." status={data ? `${covered} of ${data.techniques.length} rule mappings available` : undefined} actions={<RefreshButton onClick={() => void reload()} />} />
     <Notice error={overview.error || failures.error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

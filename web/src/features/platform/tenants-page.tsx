@@ -110,7 +110,7 @@ export function TenantsPage() {
   const copy = (value: string) => void navigator.clipboard.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
 
   return <>
-    <PageHeader eyebrow="System" title="Tenants" description="Create organizations, set their limits, suspend them, and decide which projects each one can see. Only platform administrators can open this page." status={`${activeOrganizations.length} active of ${organizations.length}`} />
+    <PageHeader title="Tenants" description="Create organizations, set their limits, suspend them, and decide which projects each one can see. Only platform administrators can open this page." status={`${activeOrganizations.length} active of ${organizations.length}`} />
     {error && <div role="alert" className="mb-4 rounded-md border border-bad-line bg-bad-soft px-4 py-3 text-xs text-bad">{error}</div>}
     {notice && <div role="status" className="mb-4 rounded-md border border-ok-line bg-ok-soft px-4 py-3 text-xs text-ok">{notice}</div>}
     {issued && <Card className="mb-4 border-warn-line bg-warn-soft"><CardHeader><CardTitle className="flex items-center gap-2 text-warn"><KeyRound size={15} />Copy this token now: {issued.label}</CardTitle><Badge severity="warning">Shown once</Badge></CardHeader><CardContent>

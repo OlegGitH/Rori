@@ -27,7 +27,7 @@ export function ToolRegistryPage() {
   const [kind, setKind] = useState("");
   const tools = (data?.tools ?? []).filter((t) => !kind || t.kind === kind);
   return <>
-    <PageHeader eyebrow="Resources" title="Tool Registry" description="Every tool agents can be granted. Disable a tool to remove it from all new runs, or require approval for each call. Changes apply to runs started afterwards." />
+    <PageHeader title="Tool Registry" description="Every tool agents can be granted. Disable a tool to remove it from all new runs, or require approval for each call. Changes apply to runs started afterwards." />
     <Notice error={error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -67,7 +67,7 @@ export function MCPPage() {
   const [form, setForm] = useState({ name: "", url: "" });
   const drifted = (data ?? []).flatMap((s) => s.tools ?? []).filter((t) => t.state === "drifted").length;
   return <>
-    <PageHeader eyebrow="Resources" title="MCP Security" description="Register Model Context Protocol servers, discover their tools, and pin each tool's contract. A tool whose description or input schema changes after pinning is flagged as drift — the classic tool-poisoning signal." status={data ? (drifted ? `${drifted} drifted` : "no drift") : undefined} statusSeverity={drifted ? "critical" : "safe"} />
+    <PageHeader title="MCP Security" description="Register Model Context Protocol servers, discover their tools, and pin each tool's contract. A tool whose description or input schema changes after pinning is flagged as drift — the classic tool-poisoning signal." status={data ? (drifted ? `${drifted} drifted` : "no drift") : undefined} statusSeverity={drifted ? "critical" : "safe"} />
     <Notice error={error || action.error} notice={action.notice} />
     <Card className="mb-4"><CardHeader><CardTitle>Register a server</CardTitle></CardHeader><CardContent><form className="grid gap-2 md:grid-cols-[1fr_2fr_auto] md:items-end" onSubmit={(event) => { event.preventDefault(); void action.run("add", async () => { await platform.addMCPServer(form.name.trim(), form.url.trim()); setForm({ name: "", url: "" }); }, "Server registered and discovered."); }}>
       <label className={label}>Name<input required className={field} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
@@ -84,7 +84,7 @@ const sensitivity: Record<string, "critical" | "warning" | "info"> = { secret: "
 export function DataPage() {
   const { data, error } = useResource(platform.data, 60_000);
   return <>
-    <PageHeader eyebrow="Resources" title="Data" description="Everything stored for this organization, by category and sensitivity. Administrators can export any category as JSON lines; credential exports never include key material." />
+    <PageHeader title="Data" description="Everything stored for this organization, by category and sensitivity. Administrators can export any category as JSON lines; credential exports never include key material." />
     <Notice error={error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -107,7 +107,7 @@ export function NetworkAccessPage() {
   const [form, setForm] = useState({ host: "", note: "" });
   const data = network.data;
   return <>
-    <PageHeader eyebrow="Resources" title="Network Access" description="Where the control plane and workers may connect: model providers, MCP servers, webhooks, and the vulnerability database. When enforced, any other host is refused and recorded as a finding." status={data ? (data.enforced ? "enforced" : "not enforced") : undefined} statusSeverity={data?.enforced ? "safe" : "warning"} />
+    <PageHeader title="Network Access" description="Where the control plane and workers may connect: model providers, MCP servers, webhooks, and the vulnerability database. When enforced, any other host is refused and recorded as a finding." status={data ? (data.enforced ? "enforced" : "not enforced") : undefined} statusSeverity={data?.enforced ? "safe" : "warning"} />
     <Notice error={network.error || settings.error || action.error} notice={action.notice} />
     {!data || !settings.data ? <Loading /> : <div className="grid gap-4 xl:grid-cols-2">
       <Card><CardHeader><CardTitle>Allowlist</CardTitle></CardHeader><CardContent className="grid gap-3">

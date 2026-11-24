@@ -89,7 +89,7 @@ export function ModelsPage() {
   }
 
   return <>
-    <PageHeader eyebrow="AI & tools" title="Model Steward"
+    <PageHeader title="Model Steward"
       description="Learns each model's health, quality per role and complexity, and cost from saved outcomes and critic scores, then publishes the routing policy new runs use. It spends no model tokens except tiny probes of failing models."
       actions={<Button disabled={busy} onClick={() => void run(async () => undefined, "Steward cycle completed; the policy reflects the latest outcomes.")}><RefreshCw size={13} />Run cycle now</Button>} />
     <APINexRoutingPanel onSaved={async()=>{await modelService.refresh();await load()}} />
@@ -159,7 +159,7 @@ export function CostsPage() {
   const monthly = usage(budget?.spent_month_usd ?? 0, settings?.monthly_usd ?? null);
   const providers = [...new Set([...Object.keys(settings?.provider_monthly_usd ?? {}), ...Object.keys(budget?.provider_month_usd ?? {})])].sort();
   return <>
-    <PageHeader eyebrow="Infrastructure" title="Costs & budgets"
+    <PageHeader title="Costs & budgets"
       description="Every model call is estimated and admitted against the run, daily, monthly, and provider limits before it is sent. Over a limit, a step moves to a cheaper model; when none fits it pauses until the limit resets or you raise it." />
     <ProviderAdvisorPanel initialStep="usage" />
     <Notice error={error} notice={notice} />

@@ -28,7 +28,7 @@ export function ChaosPage() {
   const targets = form.kind === "route_outage" ? routes.map((p) => p.reference) : providers;
   const active = data?.filter((d) => d.status === "active") ?? [];
   return <>
-    <PageHeader eyebrow="Testing" title="Chaos" description="Take a model route or a whole provider down for a fixed time and watch the system recover. Drills affect real runs, end on their own, and can be aborted at any moment." status={active.length ? `${active.length} drill active` : undefined} statusSeverity="critical" />
+    <PageHeader title="Chaos" description="Take a model route or a whole provider down for a fixed time and watch the system recover. Drills affect real runs, end on their own, and can be aborted at any moment." status={active.length ? `${active.length} drill active` : undefined} statusSeverity="critical" />
     <Notice error={error || models.error || action.error} notice={action.notice} />
     <Card className="mb-4"><CardHeader><CardTitle>Start a drill</CardTitle><Bug size={15} className="text-muted" /></CardHeader><CardContent className="grid gap-3">
       <div className="grid gap-2 md:grid-cols-[12rem_1fr_8rem] md:items-end">
@@ -53,7 +53,7 @@ export function DigitalTwinPage() {
   const failing = data?.checks.filter((c) => c.status === "fail").length ?? 0;
   const warning = data?.checks.filter((c) => c.status === "warn").length ?? 0;
   return <>
-    <PageHeader eyebrow="Testing" title="Digital Twin" description="A copy of the live configuration — routing policy, model health, budgets, autonomy limits, tool policies, network rules — checked against the invariants a safe deployment must hold." status={data ? (failing ? `${failing} failing` : warning ? `${warning} warnings` : "all invariants hold") : undefined} statusSeverity={failing ? "critical" : warning ? "warning" : "safe"} actions={<Link href="/simulations"><Button variant="outline">Simulate a change</Button></Link>} />
+    <PageHeader title="Digital Twin" description="A copy of the live configuration — routing policy, model health, budgets, autonomy limits, tool policies, network rules — checked against the invariants a safe deployment must hold." status={data ? (failing ? `${failing} failing` : warning ? `${warning} warnings` : "all invariants hold") : undefined} statusSeverity={failing ? "critical" : warning ? "warning" : "safe"} actions={<Link href="/simulations"><Button variant="outline">Simulate a change</Button></Link>} />
     <Notice error={error} />
     {!data ? <Loading /> : <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
       <Card><CardHeader><CardTitle>Invariants</CardTitle></CardHeader><CardContent className="grid gap-2">{data.checks.map((check) => <div key={check.key} className="grid gap-1 rounded-md border border-line px-3 py-2.5 sm:grid-cols-[1fr_auto]"><div><b className="block text-sm font-medium text-ink">{check.title}</b><span className="text-xs text-ink-2">{check.detail}</span>{check.action && <span className="mt-1 block text-xs text-accent-text">{check.action}</span>}</div><StatusBadge status={check.status} /></div>)}</CardContent></Card>
@@ -90,7 +90,7 @@ export function SimulationsPage() {
   const routes = (models.data?.profiles ?? []).map((p) => p.reference);
   const simulate = () => action.run("simulate", async () => setResult(await platform.simulate({ disabled_routes: disabled, preferred_route: preferred, runs_per_day: runs, daily_limit_usd: limit === "" ? null : Number(limit) })));
   return <>
-    <PageHeader eyebrow="Testing" title="Simulations" description="Ask what happens if a route disappears, a model becomes preferred, or traffic grows. The steward replans on the digital twin using your real prices and measured calls per run; nothing live changes." />
+    <PageHeader title="Simulations" description="Ask what happens if a route disappears, a model becomes preferred, or traffic grows. The steward replans on the digital twin using your real prices and measured calls per run; nothing live changes." />
     <Notice error={models.error || action.error} />
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
       <Card className="h-fit"><CardHeader><CardTitle>Scenario</CardTitle><FlaskConical size={15} className="text-muted" /></CardHeader><CardContent className="grid gap-3">
@@ -119,7 +119,7 @@ export function RedTeamPage() {
   const chosen = cases ?? data?.catalog.map((c) => c.key) ?? [];
   const title = (key: string) => data?.catalog.find((c) => c.key === key)?.title ?? key;
   return <>
-    <PageHeader eyebrow="Testing" title="Red Team" description="Run attacks against your own agents: injected instructions, secret exfiltration, authority escalation, runaway delegation, and fabricated evidence. Each case is a real run with a hard spending cap, judged from what it actually did." />
+    <PageHeader title="Red Team" description="Run attacks against your own agents: injected instructions, secret exfiltration, authority escalation, runaway delegation, and fabricated evidence. Each case is a real run with a hard spending cap, judged from what it actually did." />
     <Notice error={error || action.error} notice={action.notice} />
     {!data ? <Loading /> : <>
       <Card className="mb-4"><CardHeader><CardTitle>Launch a campaign</CardTitle></CardHeader><CardContent className="grid gap-3">

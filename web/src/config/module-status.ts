@@ -130,3 +130,20 @@ export function moduleStatusForPath(pathname: string): ModuleStatusRecord {
   const normalized = normalizeModulePath(pathname);
   return moduleStatusRegistry[normalized] ?? planned(normalized, "Unscheduled");
 }
+
+/** Collections whose complete history the record browser can page through. */
+const historyCollections: Record<string, string> = {
+  dashboard: "runs", portfolio: "projects", projects: "projects", "project-overview": "projects", "projects/[projectId]": "work_items",
+  work: "work_items", missions: "runs", agents: "jobs", evidence: "evidence", decisions: "decisions", provenance: "evidence",
+  activity: "events", audit: "events", devices: "devices", traces: "events", replay: "events",
+};
+
+/** Link to the full saved history behind a page that shows only recent records. */
+export function historyHrefForPath(pathname: string) {
+  const record = moduleStatusForPath(pathname);
+  const collection = historyCollections[record.path];
+  if (!collection) return null;
+  const params = new URLSearchParams({ resource: collection });
+  if (record.path === "projects/[projectId]") params.set("project_id", pathname.split("/").filter(Boolean)[1]);
+  return `/records?${params}`;
+}

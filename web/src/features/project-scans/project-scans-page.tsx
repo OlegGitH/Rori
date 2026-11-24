@@ -54,7 +54,7 @@ export function ProjectScansPage() {
   for (const project of projects) names.set(project.id, project.title);
   const save = (config: ProjectScanConfig) => void action.run("save", async () => { await projectScans.save(config, editor?.id); setEditor(null); }, "Scan agent saved.");
   return <>
-    <PageHeader eyebrow="Projects & work" title="Project scan agents" description="Small background watchers inspect saved task health, spending, and project security findings. Configure exactly which projects each watcher checks." actions={<RefreshButton onClick={() => void reload()} />} />
+    <PageHeader title="Project scan agents" description="Small background watchers inspect saved task health, spending, and project security findings. Configure exactly which projects each watcher checks." actions={<RefreshButton onClick={() => void reload()} />} />
     <Notice error={action.error || agents.error || reports.error || role.error || portfolio.error} notice={action.notice} />
     <div className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface-2 p-4 text-xs text-muted"><ShieldCheck size={16} className="text-ok" /><span>Read-only checks · no model calls · 0 scan tokens · $0 model cost</span><CalendarClock size={16} className="ml-auto text-accent-text" /><span>Schedules and reports survive restart</span><Link className="font-semibold text-accent-text hover:underline" href="/docs/project-scans">How scans work</Link></div>
     {editor && <ScanForm key={editor.id ?? "new"} initial={editor.config} projects={projects} busy={!!action.busy} onSave={save} onCancel={() => setEditor(null)} />}

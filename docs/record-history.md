@@ -1,7 +1,8 @@
 # Browse complete saved history
 
 Open **Observe → History**, or **Record history** on the
-Command Center. Derived views link to the same history screen.
+Command Center. Pages that show only recent records link here from
+**About this data** under their title.
 
 The dashboard intentionally loads a recent window of up to 100 records per
 collection. Record History pages through the full matching collection, 25, 50

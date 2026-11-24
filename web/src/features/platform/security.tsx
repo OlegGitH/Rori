@@ -46,7 +46,7 @@ export function SecurityCenterPage() {
   const action = useAction(reload);
   const open = (kind?: string) => Object.entries(data?.findings ?? {}).filter(([k]) => !kind || k === kind).reduce((sum, [, byStatus]) => sum + (byStatus.open ?? 0) + (byStatus.acknowledged ?? 0), 0);
   return <>
-    <PageHeader eyebrow="Security" title="Security Center" description="Findings from the sentinel, the memory firewall, MCP drift checks, and supply-chain scans, with the incidents and quarantines opened in response." actions={<Button onClick={() => void action.run("scan", async () => { const result = await platform.scan(); action.setNotice(`Scan complete: ${result.new_findings} new finding${result.new_findings === 1 ? "" : "s"}.`); })} disabled={action.busy !== ""}><ScanSearch size={13} />Scan now</Button>} />
+    <PageHeader title="Security Center" description="Findings from the sentinel, the memory firewall, MCP drift checks, and supply-chain scans, with the incidents and quarantines opened in response." actions={<Button onClick={() => void action.run("scan", async () => { const result = await platform.scan(); action.setNotice(`Scan complete: ${result.new_findings} new finding${result.new_findings === 1 ? "" : "s"}.`); })} disabled={action.busy !== ""}><ScanSearch size={13} />Scan now</Button>} />
     <Notice error={error || action.error} notice={action.notice} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -75,7 +75,7 @@ export function ThreatsPage() {
   const action = useAction(reload);
   const highest = data?.filter((f) => selection.includes(f.id)).map((f) => f.severity).sort((a, b) => severities.indexOf(a) - severities.indexOf(b))[0] ?? "medium";
   return <>
-    <PageHeader eyebrow="Security" title="Threats" description="Behavior the sentinel flagged from saved records: denied approvals, policy violations, rate-limit and budget breaches, runaway delegation, retry storms, and cost spikes." />
+    <PageHeader title="Threats" description="Behavior the sentinel flagged from saved records: denied approvals, policy violations, rate-limit and budget breaches, runaway delegation, retry storms, and cost spikes." />
     <Notice error={error || action.error} notice={action.notice} />
     <div className="mb-3 flex flex-wrap items-end gap-2">
       <label className={cn(label, "w-48")}>Source<select className={field} value={kind} onChange={(event) => setKind(event.target.value)}><option value="threat,swarm,drift,chaos,red_team">Behavior and drift</option><option value="">Everything</option>{Object.entries(kindLabels).map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>
@@ -121,7 +121,7 @@ export function IncidentsPage() {
   const [selected, setSelected] = useState("");
   const current = selected || data?.[0]?.id || "";
   return <>
-    <PageHeader eyebrow="Security" title="Incidents" description="Open an incident from related findings on the Threats page, contain it with quarantines, and resolve it with a summary. Every step is written to the audit log." />
+    <PageHeader title="Incidents" description="Open an incident from related findings on the Threats page, contain it with quarantines, and resolve it with a summary. Every step is written to the audit log." />
     <Notice error={error} />
     {!data ? <Loading /> : data.length === 0 ? <Empty title="No incidents">Select findings on the <Link className="text-accent-text hover:underline" href="/security/threats">Threats</Link> page to open one.</Empty> :
       <div className="grid gap-4 xl:grid-cols-[320px_1fr]"><Card className="h-fit"><CardContent className="grid gap-1 p-2">{data.map((incident) => <button key={incident.id} type="button" onClick={() => setSelected(incident.id)} aria-pressed={incident.id === current} className={cn("grid gap-1 rounded-md px-3 py-2 text-left transition", incident.id === current ? "bg-accent-soft" : "hover:bg-hover")}><span className="flex items-center justify-between gap-2"><b className="truncate text-sm font-medium text-ink">{incident.title}</b><StatusBadge status={incident.status} /></span><span className="text-[11px] text-muted">{incident.ref} · {incident.severity} · {when(incident.created_at)}</span></button>)}</CardContent></Card>
@@ -141,7 +141,7 @@ export function QuarantinePage() {
   const irreversible = form.type === "run" || form.type === "token";
   const active = data?.filter((q) => q.status === "active") ?? [];
   return <>
-    <PageHeader eyebrow="Security" title="Quarantine" description="Take a model route, tool, computer, or MCP server out of service immediately. Release restores exactly the state it had before." status={data ? `${active.length} active` : undefined} statusSeverity={active.length ? "restricted" : "safe"} />
+    <PageHeader title="Quarantine" description="Take a model route, tool, computer, or MCP server out of service immediately. Release restores exactly the state it had before." status={data ? `${active.length} active` : undefined} statusSeverity={active.length ? "restricted" : "safe"} />
     <Notice error={error || action.error} notice={action.notice} />
     <Card className="mb-4"><CardHeader><CardTitle>Apply a quarantine</CardTitle></CardHeader><CardContent className="grid gap-2 lg:grid-cols-[11rem_1fr_1.5fr_auto] lg:items-end">
       <label className={label}>Subject type<select className={field} value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })}>{quarantineTypes.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</select></label>
@@ -173,7 +173,7 @@ export function MemoryFirewallPage() {
   const [result, setResult] = useState<FirewallTest | null>(null);
   const setMode = (mode: OrganizationSettings["firewall_mode"]) => settings.data && action.run(mode, async () => settings.setData(await platform.updateSettings({ ...settings.data!, firewall_mode: mode })), `Firewall set to ${mode}.`);
   return <>
-    <PageHeader eyebrow="Security" title="Memory Firewall" description="Every tool result, including device file reads and search results, is screened for injected instructions and credentials before it enters a model's context." />
+    <PageHeader title="Memory Firewall" description="Every tool result, including device file reads and search results, is screened for injected instructions and credentials before it enters a model's context." />
     <Notice error={settings.error || findings.error || action.error} notice={action.notice} />
     <div className="mb-4 grid gap-3 md:grid-cols-4">{modes.map((mode) => { const active = settings.data?.firewall_mode === mode.value; return <button key={mode.value} type="button" disabled={!settings.data || action.busy !== ""} onClick={() => void setMode(mode.value)} aria-pressed={active} className={cn("rounded-lg border p-4 text-left transition", active ? "border-accent-line bg-accent-soft" : "border-line bg-surface hover:bg-hover")}><b className={cn("block text-sm font-semibold", active ? "text-accent-text" : "text-ink")}>{mode.title}</b><span className="mt-1 block text-xs text-ink-2">{mode.text}</span></button>; })}</div>
     <div className="grid gap-4 xl:grid-cols-2">
@@ -198,7 +198,7 @@ export function ToolSecurityPage() {
   const tools = [...(data?.tools ?? [])].sort((a, b) => ["high", "medium", "low"].indexOf(a.risk) - ["high", "medium", "low"].indexOf(b.risk));
   const ungated = tools.filter((t) => t.risk !== "low" && t.mode === "auto" && t.name !== "device_run_command");
   return <>
-    <PageHeader eyebrow="Security" title="Tool Security" description="Which tools can change or reveal something, who holds them, how often they are used, and whether a policy gates them." actions={<Link href="/tools"><Button variant="outline">Edit policies</Button></Link>} />
+    <PageHeader title="Tool Security" description="Which tools can change or reveal something, who holds them, how often they are used, and whether a policy gates them." actions={<Link href="/tools"><Button variant="outline">Edit policies</Button></Link>} />
     <Notice error={error} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -221,7 +221,7 @@ export function SupplyChainPage() {
   const outdated = data?.devices?.filter((d) => !d.current) ?? [];
   const components = (data?.components ?? []).filter((c) => !filter || c.name.includes(filter));
   return <>
-    <PageHeader eyebrow="Security" title="Supply Chain" description="The exact modules compiled into this control plane, checked against the OSV.dev vulnerability database, and the agent version each computer runs." actions={<Button disabled={action.busy !== ""} onClick={() => void action.run("scan", async () => { const r = await platform.scanSupplyChain(); action.setNotice(`Checked ${r.advisories === 0 ? "every module: no known advisories" : `every module: ${r.advisories} advisor${r.advisories === 1 ? "y" : "ies"}, ${r.new_findings} new`}.`); })}><ScanSearch size={13} />Check advisories</Button>} />
+    <PageHeader title="Supply Chain" description="The exact modules compiled into this control plane, checked against the OSV.dev vulnerability database, and the agent version each computer runs." actions={<Button disabled={action.busy !== ""} onClick={() => void action.run("scan", async () => { const r = await platform.scanSupplyChain(); action.setNotice(`Checked ${r.advisories === 0 ? "every module: no known advisories" : `every module: ${r.advisories} advisor${r.advisories === 1 ? "y" : "ies"}, ${r.new_findings} new`}.`); })}><ScanSearch size={13} />Check advisories</Button>} />
     <Notice error={error || action.error} notice={action.notice} />
     {!data ? <Loading /> : <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">

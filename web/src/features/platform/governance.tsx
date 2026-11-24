@@ -23,7 +23,7 @@ export function AuthorityPage({ subject: initial, embedded = false }: { subject?
   const { data, error } = useResource(load, 60_000);
   const groups = data ? [...new Set(data.capabilities.map((c) => c.group))] : [];
   return <>
-    {!embedded && <PageHeader eyebrow="Governance" title="Authority" description="What each agent, computer, and human role can do right now, resolved from the run template, autonomy settings, tool policies, and device grants." />}
+    {!embedded && <PageHeader title="Authority" description="What each agent, computer, and human role can do right now, resolved from the run template, autonomy settings, tool policies, and device grants." />}
     <Notice error={error} />
     {!data ? <Loading /> : <div className={cn("grid gap-4", !embedded && "xl:grid-cols-[260px_1fr]")}>
       {!embedded && <Card className="h-fit"><CardHeader><CardTitle>Subject</CardTitle></CardHeader><CardContent className="grid gap-1 p-2">
@@ -58,7 +58,7 @@ export function DelegationPage() {
   const runs = useResource(platform.delegations, 15_000);
   const settings = useResource(platform.settings, 0);
   return <>
-    <PageHeader eyebrow="Governance" title="Delegation" description="How Rori hands work to specialists. Each job shows the tools it was granted and what it actually used; continuations resume a failed job instead of starting over." />
+    <PageHeader title="Delegation" description="How Rori hands work to specialists. Each job shows the tools it was granted and what it actually used; continuations resume a failed job instead of starting over." />
     <Notice error={runs.error || settings.error} />
     {settings.data && <div className="mb-4 grid gap-3 sm:grid-cols-3">
       <MetricCard icon={GitBranch} label="Jobs per run" value={settings.data.max_jobs} caption="Delegation stops at this limit" />
@@ -81,7 +81,7 @@ export function AutonomyPage() {
   const save = () => value && action.run("save", async () => { const saved = await platform.updateSettings(value); setData(saved); setDraft(null); }, "Autonomy limits saved. New runs use them; running runs keep the limits they started with.");
   const number = (key: "max_jobs" | "max_manager_rounds" | "max_specialist_turns", text: string, hint: string, max: number) => value && <label className={label}>{text}<input className={field} type="number" min={1} max={max} value={value[key]} onChange={(event) => update({ [key]: Number(event.target.value) })} /><span className="font-normal text-muted">{hint}</span></label>;
   return <>
-    <PageHeader eyebrow="Governance" title="Autonomy" description="How far agents may go on their own. Limits are frozen into each run when it starts, so a change never alters work in flight." actions={draft && <Button onClick={save} disabled={action.busy !== ""}><Save size={13} />Save changes</Button>} />
+    <PageHeader title="Autonomy" description="How far agents may go on their own. Limits are frozen into each run when it starts, so a change never alters work in flight." actions={draft && <Button onClick={save} disabled={action.busy !== ""}><Save size={13} />Save changes</Button>} />
     <Notice error={error || action.error} notice={action.notice} />
     {!value ? <Loading /> : <div className="grid gap-4 xl:grid-cols-2">
       <Card><CardHeader><CardTitle>Work limits</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-3">
@@ -123,7 +123,7 @@ export function AgentCourtPage() {
   const [open, setOpen] = useState("");
   const pending = data?.filter((item) => !item.ruling).length ?? 0;
   return <>
-    <PageHeader eyebrow="Trust & Evidence" title="Agent Court" description="Review what the critic decided about each specialist job. Uphold it, or overturn it with a corrected score; the model steward learns from your ruling instead of the critic's." status={data ? `${pending} awaiting ruling` : undefined} statusSeverity={pending ? "warning" : "safe"} />
+    <PageHeader title="Agent Court" description="Review what the critic decided about each specialist job. Uphold it, or overturn it with a corrected score; the model steward learns from your ruling instead of the critic's." status={data ? `${pending} awaiting ruling` : undefined} statusSeverity={pending ? "warning" : "safe"} />
     <Notice error={error} />
     {!data ? <Loading /> : data.length === 0 ? <Empty title="No reviewed jobs yet">When the critic reviews a research or engineering job, the case appears here.</Empty> :
       <div className="grid gap-3">{data.map((item) => <Card key={item.job_id}><CardContent className="grid gap-3">

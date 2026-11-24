@@ -41,7 +41,7 @@ export function EvidencePage() {
   const linkage = records.decisions.length ? Math.round((supported / records.decisions.length) * 100) : 0;
 
   return <>
-    <PageHeader eyebrow="Trust & Epistemics" title="Evidence Explorer" description="Inspect persisted supplied material and unverified model knowledge, with links back to the result, specialist job, run, artifact, and decisions that use it." status={`${records.evidence.length} backend records`} />
+    <PageHeader title="Evidence Explorer" description="Inspect persisted supplied material and unverified model knowledge, with links back to the result, specialist job, run, artifact, and decisions that use it." status={`${records.evidence.length} backend records`} />
     <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
       <MetricCard label="Supplied material" value={supplied} icon={BadgeCheck} severity="safe" />
       <MetricCard label="Unverified model knowledge" value={records.evidence.length - supplied} icon={TriangleAlert} severity="warning" />
@@ -93,7 +93,7 @@ export function DecisionsPage() {
   };
 
   return <>
-    <PageHeader eyebrow="Trust & Epistemics" title="Decisions" description="Create durable proposals with supporting result and evidence references. Only an authenticated user operation can adopt, reject, or supersede a decision." status={`${certificates.length} backend decisions`} actions={<Button onClick={() => setOpen((value) => !value)}><Plus size={14} />Propose decision</Button>} />
+    <PageHeader title="Decisions" description="Create durable proposals with supporting result and evidence references. Only an authenticated user operation can adopt, reject, or supersede a decision." status={`${certificates.length} backend decisions`} actions={<Button onClick={() => setOpen((value) => !value)}><Plus size={14} />Propose decision</Button>} />
     <Notice error={decisionAction.error} />
     {open && <Card className="mb-4 border-accent-line"><CardHeader><div><CardTitle>New decision proposal</CardTitle><p className="mt-1 text-xs text-muted">Saving creates a proposed record. It does not adopt the recommendation.</p></div><button onClick={() => setOpen(false)} aria-label="Close decision form"><X size={16} /></button></CardHeader><CardContent><form onSubmit={submit} className="space-y-4">
       {error && <p role="alert" className="rounded border border-bad-line bg-bad-soft p-3 text-xs text-bad">{error}</p>}
@@ -131,7 +131,7 @@ export function ProvenancePage() {
     ["Decision use", decisions.map((item) => item.ref).join(", ") || "Not used", decisions.length ? `${decisions.length} linked decision(s)` : "No decision currently cites this record"],
   ] : [];
   return <>
-    <PageHeader eyebrow="Trust & Epistemics" title="Context Provenance Explorer" description="Trace a persisted evidence record through its result, specialist job, durable run, session, and adopted or proposed decisions." status="Backend relationships" />
+    <PageHeader title="Context Provenance Explorer" description="Trace a persisted evidence record through its result, specialist job, durable run, session, and adopted or proposed decisions." status="Backend relationships" />
     <Card className="mb-4"><CardContent><label className="text-xs font-semibold">Evidence record<select value={evidence?.id ?? ""} onChange={(event) => setSelectedID(event.target.value)} className="ml-3 h-9 max-w-xl rounded border bg-surface px-3 text-xs"><option value="">Select evidence</option>{records.evidence.map((item) => <option key={item.id} value={item.id}>{item.kind} · {short(item.content, 70)}</option>)}</select></label></CardContent></Card>
     <Card><CardHeader><CardTitle>Where did this record come from?</CardTitle><Badge severity={evidence ? "safe" : "inactive"}>{evidence ? "Relations resolved" : "No evidence"}</Badge></CardHeader><CardContent>{stages.length === 0 ? <p className="py-16 text-center text-xs text-muted">No evidence records are available.</p> : <div className="mx-auto max-w-4xl">{stages.map(([title, id, detail], index) => <div key={String(title)} className="flex gap-5"><div className="flex flex-col items-center"><span className="grid size-9 place-items-center rounded-full border-2 border-accent-line bg-accent-soft text-accent-text"><Split size={15} /></span>{index < stages.length - 1 && <div className="h-16 w-px bg-accent-soft" />}</div><div className="flex-1 pb-5"><b>{title}</b><small className="block break-all font-mono text-[9px] text-faint">{id}</small><p className="mt-1 text-xs leading-5 text-ink-2">{detail}</p></div></div>)}</div>}</CardContent></Card>
   </>;

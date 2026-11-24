@@ -49,7 +49,7 @@ export function AgentDetailPage({ id }: { id: string }) {
     void action.run("quarantine", () => platform.quarantine(who.quarantine!.type, who.quarantine!.id, reason.trim()), who.quarantine.type === "device" ? "Computer suspended. Release it on the Quarantine page." : "Run cancelled and recorded as quarantined.");
   };
   return <>
-    <PageHeader eyebrow={`Agent Fleet / ${agent.id}`} title={agent.name} description={`${agent.type}. Values on this page come from durable runs, registered computers, and the backend's trust scoring.`} status={agent.status}
+    <PageHeader eyebrow={agent.id} title={agent.name} description={`${agent.type}. Values on this page come from durable runs, registered computers, and the backend's trust scoring.`} status={agent.status}
       actions={agent.runId && agent.status === "active" ? <Button variant="danger" onClick={() => void cancelRun(agent.runId!)}><Ban size={13} />Cancel run</Button> : undefined} />
     <Notice error={action.error} notice={action.notice} />
     <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-line">{tabs.map((name) => <button key={name} role="tab" aria-selected={tab === name} onClick={() => setTab(name)} className={cn("whitespace-nowrap border-b-2 px-3 py-2 text-xs font-semibold transition", tab === name ? "border-accent text-accent-text" : "border-transparent text-muted hover:text-ink")}>{name}</button>)}</div>

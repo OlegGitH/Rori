@@ -29,7 +29,7 @@ import { ArchitectureGalleryPage } from "@/features/documentation/architecture-g
 import { ExecutionBatchesPage } from "@/features/work/execution-batches-page";
 import { WorkPage } from "@/features/work/work-page";
 import { CostsPage, ModelsPage } from "@/features/models/models-page";
-import { ModuleStatusBanner } from "@/components/module-status-banner";
+import { BackendNotice } from "@/components/backend-notice";
 import { SectionTabs } from "@/components/section-tabs";
 import { retiredRoutes } from "@/config/navigation";
 import { AlienAgentsPage } from "@/features/alien-agents/alien-agents-page";
@@ -105,5 +105,5 @@ export default async function ConsolePage({ params,searchParams }: { params: Pro
   else if (path === "models") content = <ModelsPage />;
   else if (path === "costs") content = <CostsPage />;
   else notFound();
-  return <><SectionTabs path={path} /><ModuleStatusBanner path={path} />{content}</>;
+  return <><SectionTabs path={path} /><BackendNotice path={path} />{content}</>;
 }

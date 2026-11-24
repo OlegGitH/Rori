@@ -187,9 +187,12 @@ than maintained as a second copy, so it cannot drift from the backend.
 
 `web/src/config/module-status.ts` classifies every route as operational,
 derived, demonstration, or planned, with its data source and enforcement API.
-Every visible module is currently operational or derived. Derived pages carry a
-quiet "Read-only view" line; an unreachable backend shows a warning instead of
-substituting sample records.
+Every visible module is currently operational or derived. Each page header has
+an **About this data** disclosure with the page's source, its limits and, for
+pages that show recent records only, a link to the complete history; derived
+pages add "read-only view" to it. Demonstration or planned modules would show a
+visible badge there instead. An unreachable backend shows a warning above the
+page instead of substituting sample records.
 
 Agent risk and trust come from the backend's scoring (`trust` in the
 control-plane snapshot). Trust stays empty until an identity has three judged

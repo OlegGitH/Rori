@@ -93,7 +93,7 @@ export function ProjectPortfolioPage() {
   }
 
   return <>
-    <PageHeader eyebrow="Control / Projects" title="Project Portfolio" description="Switch projects from the left rail, then operate delivery, deployments, missions, and project resources from one durable workspace." status={loading ? "Loading" : `${portfolio.projects.length} persisted projects`} actions={<><Button variant="outline" onClick={() => { setLoading(true); void load(); }} disabled={loading}><RefreshCw size={13} className={loading ? "animate-spin" : ""} />Refresh</Button><Link href="/projects"><Button variant="outline">Manage records</Button></Link><CreateWorkButton kind="project" label="New project" onSaved={() => void load()} /></>} />
+    <PageHeader title="Project Portfolio" description="Switch projects from the left rail, then operate delivery, deployments, missions, and project resources from one durable workspace." status={loading ? "Loading" : `${portfolio.projects.length} persisted projects`} actions={<><Button variant="outline" onClick={() => { setLoading(true); void load(); }} disabled={loading}><RefreshCw size={13} className={loading ? "animate-spin" : ""} />Refresh</Button><Link href="/projects"><Button variant="outline">Manage records</Button></Link><CreateWorkButton kind="project" label="New project" onSaved={() => void load()} /></>} />
     {error && <div role="alert" className="mb-4 rounded-md border border-bad-line bg-bad-soft px-4 py-3 text-xs text-bad">{error}</div>}
     <div className="grid min-h-[680px] gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="overflow-hidden rounded-xl border border-line-strong bg-surface-2 text-ink shadow-sm xl:sticky xl:top-20 xl:h-[calc(100vh-8.5rem)]" aria-label="Project switcher">

@@ -133,7 +133,7 @@ describe("dashboard across all projects", () => {
     models.overview.mockRejectedValue(new Error("down"));
     render(<DashboardPage />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Command Center");
-    expect(screen.getByText("Mission Control")).toBeDefined();
+    expect(screen.queryByText("Mission Control")).toBeNull();
     expect(metric("Runs in progress").textContent).toContain("0 completed · 0 total");
     expect(metric("Waiting on you").textContent).toContain("Nothing needs a decision");
     expect(metric("Spent today").textContent).toContain("—Budget unavailable");

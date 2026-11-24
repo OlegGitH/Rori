@@ -111,7 +111,7 @@ export function MissionsPage() {
     return () => cancelAnimationFrame(frame);
   }, []);
   return <>
-    <PageHeader eyebrow="Control" title="Mission Control" description="Each mission is a durable Rori run with bounded execution, persisted jobs, and restart recovery." status={`${missions.length} runs`} actions={<div className="flex gap-2"><Button onClick={() => setLaunchOpen(true)}><Rocket size={14} />Run now</Button><Link href="/work"><Button variant="outline">Plan in work inbox</Button></Link></div>} />
+    <PageHeader title="Mission Control" description="Each mission is a durable Rori run with bounded execution, persisted jobs, and restart recovery." status={`${missions.length} runs`} actions={<div className="flex gap-2"><Button onClick={() => setLaunchOpen(true)}><Rocket size={14} />Run now</Button><Link href="/work"><Button variant="outline">Plan in work inbox</Button></Link></div>} />
     {launchOpen && <MissionLaunchPanel onClose={() => setLaunchOpen(false)} />}
     {runs.length > 0 && <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
       <MetricCard label="Completed runs" value={completed} icon={CheckCircle2} severity="safe" />

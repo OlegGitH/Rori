@@ -26,7 +26,6 @@ export function DevicesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Control / Execution"
         title="Computer Agents"
         description="Install a resident agent, grant explicit capabilities, and dispatch durable work through its outbound signed HTTPS connection. Results are accepted only with a verified device signature."
       />

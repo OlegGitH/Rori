@@ -22,7 +22,7 @@ export function SharedProjectsPage() {
   }, []);
 
   return <>
-    <PageHeader eyebrow="Overview" title="Shared Projects" description="Projects another organization has chosen to show you. They are read-only: you see their status, not their tasks, code, logs or costs." status={items ? `${items.length} shared` : undefined} />
+    <PageHeader title="Shared Projects" description="Projects another organization has chosen to show you. They are read-only: you see their status, not their tasks, code, logs or costs." status={items ? `${items.length} shared` : undefined} />
     {error && <div role="alert" className="mb-4 rounded-md border border-bad-line bg-bad-soft px-4 py-3 text-xs text-bad">{error}</div>}
     {items?.length === 0 && <Card><CardContent className="py-10 text-center text-sm text-muted"><Share2 className="mx-auto mb-2" size={20} />Nothing has been shared with this organization yet.</CardContent></Card>}
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
