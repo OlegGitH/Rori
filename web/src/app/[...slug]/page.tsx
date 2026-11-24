@@ -31,7 +31,7 @@ import { WorkPage } from "@/features/work/work-page";
 import { CostsPage, ModelsPage } from "@/features/models/models-page";
 import { BackendNotice } from "@/components/backend-notice";
 import { SectionTabs } from "@/components/section-tabs";
-import { retiredRoutes } from "@/config/navigation";
+import { retiredRoute } from "@/config/navigation";
 import { AlienAgentsPage } from "@/features/alien-agents/alien-agents-page";
 import { ProjectScansPage } from "@/features/project-scans/project-scans-page";
 import { MobilePage } from "@/features/mobile/mobile-page";
@@ -40,7 +40,8 @@ import { mobileSections, type MobileSection } from "@/features/mobile/mobile-mod
 export default async function ConsolePage({ params,searchParams }: { params: Promise<{ slug: string[] }>;searchParams:Promise<Record<string,string|string[]|undefined>> }) {
   const { slug } = await params;
   const path = slug.join("/");
-  if (retiredRoutes[path]) redirect(retiredRoutes[path]);
+  const moved = retiredRoute(path);
+  if (moved) redirect(moved);
   let content: React.ReactNode;
   if (slug[0] === "mobile" && slug.length <= 2) {
     const section = slug[1] ?? "overview";

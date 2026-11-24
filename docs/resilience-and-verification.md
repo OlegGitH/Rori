@@ -2,8 +2,12 @@
 
 ## Dashboard observations
 
-The console checks saved records every five seconds and readiness every 30 seconds.
-A slow observation finishes before another timer poll starts. Choosing refresh
+The console checks saved records every five seconds and readiness every 30 seconds
+while the tab is visible. A hidden tab stops checking and catches up as soon as it
+is shown again. While the backend keeps failing, the record checks back off
+(5, 10, 20, 40, then every 60 seconds) so open consoles do not hammer a recovering
+backend; one successful check returns to every five seconds, and choosing refresh
+checks at once. A slow observation finishes before another timer poll starts. Choosing refresh
 cancels an older read, and leaving the page cancels its outstanding requests.
 Each observation has a 20-second deadline. An outage preserves existing records
 with an unavailable indication; a later successful check restores connection

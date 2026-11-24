@@ -54,7 +54,7 @@ Installation does not install a computer agent on the phone. Computer agents rem
 
 ## Connectivity, background work and notifications
 
-The control-plane snapshot refreshes every five seconds while the page is active; saved work refreshes every ten seconds when visible. Returning to visible work or reconnecting refreshes its records. Phones may suspend background tabs, so these intervals are not background delivery guarantees. Use the last successful check time to assess freshness.
+The control-plane snapshot refreshes every five seconds while the page is visible (backing off to once a minute during an outage); saved work refreshes every ten seconds when visible. Returning to visible work or reconnecting refreshes its records. Phones may suspend background tabs, so these intervals are not background delivery guarantees. Use the last successful check time to assess freshness.
 
 The page shows offline or stale state and disables its mobile mutations until a live snapshot checked within 15 seconds and the browser connection are available. It never substitutes demonstration records. A recent computer heartbeat means contact within two minutes, not proof that a command completed or that all tools work. Deployment states come from saved project records.
 

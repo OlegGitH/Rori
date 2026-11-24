@@ -61,7 +61,7 @@ make web-check     # lint, strict types, production build
 
 `make web-dev` loads `RORI_API_URL` from the root `.env`. The Compose console
 connects to the private `api` service name. Live data refreshes
-every five seconds. Run cancellation and decision acceptance/rejection call the
+every five seconds while the tab is visible (less often during an outage). Run cancellation and decision acceptance/rejection call the
 authenticated Go API; UI modules without a v0.2 backend domain say so explicitly.
 On the first browser visit, a guided product tour explains navigation, search,
 backend health, investigation views, fleet controls, and provider setup. Tour

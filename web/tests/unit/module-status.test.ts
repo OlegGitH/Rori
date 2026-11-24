@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allNavPages, canSee, locate, navigation, retiredRoutes } from "@/config/navigation";
+import { allNavPages, canSee, locate, navigation, retiredRoute, retiredRoutes } from "@/config/navigation";
 import { moduleStatusForPath, moduleStatusRegistry, normalizeModulePath } from "@/config/module-status";
 
 describe("module truth registry", () => {
@@ -38,7 +38,12 @@ describe("navigation", () => {
       expect(allNavPages.some((page) => page.href === `/${path}`)).toBe(false);
       expect(moduleStatusRegistry[path]).toBeUndefined();
       expect(allNavPages.some((page) => page.href === target)).toBe(true);
+      expect(retiredRoute(path)).toBe(target);
     }
+  });
+
+  it("does not treat built-in object names as retired routes", () => {
+    for (const path of ["constructor", "toString", "hasOwnProperty", "__proto__"]) expect(retiredRoute(path)).toBeUndefined();
   });
 
   it.each([

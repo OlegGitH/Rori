@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { ControlPlaneProvider, useControlPlane } from "@/hooks/use-control-plane";
+import { ControlPlaneProvider, snapshotPollDelay, useControlPlane } from "@/hooks/use-control-plane";
 import { emptyControlPlaneSnapshot } from "@/services/empty-control-plane";
 import type { BackendProjectRecord, BackendRunRecord } from "@/types/control-plane";
 
@@ -105,6 +105,38 @@ describe("actual rendered control-plane provider", () => {
     expect(backend.getSnapshot).toHaveBeenCalledTimes(7); expect(readiness).toHaveBeenCalledTimes(2);
     hook.unmount(); await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
     expect(backend.getSnapshot).toHaveBeenCalledTimes(7); expect(readiness).toHaveBeenCalledTimes(2);
+  });
+
+  it("backs off while the backend keeps failing and returns to 5 s after one success", async () => {
+    expect([0, 1, 2, 3, 4, 5, 9].map(snapshotPollDelay)).toEqual([5000, 5000, 10_000, 20_000, 40_000, 60_000, 60_000]);
+    backend.getSnapshot.mockRejectedValue(new Error("down"));
+    await initialize();
+    // Failures at 0 s and 5 s, then waits of 10 s and 20 s: calls at 0, 5, 15, 35.
+    await act(async () => { await vi.advanceTimersByTimeAsync(34_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(3);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(4);
+    backend.getSnapshot.mockResolvedValue(snapshot());
+    await act(async () => { await vi.advanceTimersByTimeAsync(40_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(5);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(6);
+  });
+
+  it("stops polling in a hidden tab and catches up when it is shown", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    await initialize();
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(1);
+    visibility.mockReturnValue("hidden"); document.dispatchEvent(new Event("visibilitychange"));
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(1);
+    expect(readiness).toHaveBeenCalledTimes(1);
+    visibility.mockReturnValue("visible");
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); await vi.advanceTimersByTimeAsync(0); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(2);
+    expect(readiness).toHaveBeenCalledTimes(2);
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+    expect(backend.getSnapshot).toHaveBeenCalledTimes(3);
   });
 
   it("keeps readiness errors separate from snapshot health and clears them after recovery", async () => {

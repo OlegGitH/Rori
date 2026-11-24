@@ -15,6 +15,13 @@ import { fetchReadiness } from "@/services/readiness";
 const connectingSnapshot = emptyControlPlaneSnapshot();
 const activeRunStatuses = new Set(["queued", "running", "waiting_provider"]);
 
+/** Wait before the next snapshot poll. Every open console polls, so an outage
+ * backs off (5 s, 5 s, 10 s, 20 s, 40 s, then 60 s) instead of every tab
+ * hammering a recovering backend; one success returns to 5 s. */
+export function snapshotPollDelay(consecutiveFailures: number) {
+  return Math.min(60_000, 5_000 * 2 ** Math.max(0, consecutiveFailures - 1));
+}
+
 interface ControlPlaneContextValue {
   snapshot: ControlPlaneSnapshot;
   loading: boolean;
@@ -66,12 +73,14 @@ export function ControlPlaneProvider({ children }: { children: React.ReactNode }
   const [error, setError] = useState<string | null>(null);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
   const [selectedProjectID, setSelectedProjectID] = useState("");
+  const failures = useRef(0);
   const refresh = useCallback(async () => {
     if (!mounted.current) return;
     const request = snapshotRequests.current.begin(20_000);
     try {
       const next = await request.run(browserControlPlaneService.getSnapshot);
       if (!mounted.current || !request.isCurrent()) return;
+      failures.current = 0;
       setSnapshot(next); setSnapshotError(null);
       let saved = "";
       try { saved = window.localStorage.getItem("jarvis:project-scope") ?? ""; } catch { /* Project scope still works without browser storage. */ }
@@ -81,6 +90,7 @@ export function ControlPlaneProvider({ children }: { children: React.ReactNode }
       });
     } catch (reason) {
       if (!mounted.current || !request.isCurrent()) return;
+      failures.current += 1;
       setSnapshotError(reason instanceof Error ? reason.message : "Backend unavailable");
       setSnapshot((current) => ({ ...current, backendStatus: "unavailable" }));
     } finally { if (mounted.current && request.isCurrent()) setLoading(false); request.finish(); }
@@ -92,10 +102,20 @@ export function ControlPlaneProvider({ children }: { children: React.ReactNode }
   }, []);
   useEffect(() => {
     mounted.current = true;
-    const initial = window.setTimeout(() => { void refresh(); void refreshReadiness(); }, 0);
-    const timer = window.setInterval(() => { if (!snapshotRequests.current.pending) void refresh(); }, 5000);
-    const readinessTimer = window.setInterval(() => { if (!readinessRequests.current.pending) void refreshReadiness(); }, 30_000);
-    return () => { invalidatePendingRequests(); window.clearTimeout(initial); window.clearInterval(timer); window.clearInterval(readinessTimer); };
+    let stopped = false, timer: number | undefined;
+    // A hidden tab stops polling and catches up the moment it is shown again.
+    const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
+    const schedule = (delay: number) => { window.clearTimeout(timer); if (!stopped) timer = window.setTimeout(() => void poll(), delay); };
+    const poll = async () => {
+      if (stopped || hidden()) return;
+      if (!snapshotRequests.current.pending) await refresh();
+      schedule(snapshotPollDelay(failures.current));
+    };
+    const shown = () => { if (!hidden()) { schedule(0); void refreshReadiness(); } };
+    document.addEventListener("visibilitychange", shown);
+    const initial = window.setTimeout(() => { void poll(); void refreshReadiness(); }, 0);
+    const readinessTimer = window.setInterval(() => { if (!hidden() && !readinessRequests.current.pending) void refreshReadiness(); }, 30_000);
+    return () => { stopped = true; invalidatePendingRequests(); document.removeEventListener("visibilitychange", shown); window.clearTimeout(initial); window.clearTimeout(timer); window.clearInterval(readinessTimer); };
   }, [refresh, refreshReadiness, invalidatePendingRequests]);
   const selectProject = useCallback((id: string) => {
     setSelectedProjectID(id);

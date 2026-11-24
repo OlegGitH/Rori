@@ -114,6 +114,11 @@ export const retiredRoutes: Record<string, string> = {
   network: "/topology",
 };
 
+/** Where a retired path now lives. Own keys only: "constructor" or "toString" are not routes. */
+export function retiredRoute(path: string): string | undefined {
+  return Object.hasOwn(retiredRoutes, path) ? retiredRoutes[path] : undefined;
+}
+
 export interface Viewer { role?: string; platform?: boolean }
 
 export function canSee(access: NavAccess | undefined, viewer: Viewer | null) {

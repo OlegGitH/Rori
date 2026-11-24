@@ -19,8 +19,9 @@ evidence, artifacts, devices, device jobs, signed device receipts, and events. A
 records into shared view types used by Home, Agents, Missions, Approvals,
 Decisions, Evidence, Provenance, Traces, Replay and Audit.
 
-The provider polls every five seconds. Mutations call a typed server route and
-then refresh the snapshot.
+The provider polls every five seconds while the tab is visible, pauses in a
+hidden tab, and backs off to at most once a minute while the backend keeps
+failing. Mutations call a typed server route and then refresh the snapshot.
 
 Before the first successful response, every record collection and total is
 empty. An unavailable backend keeps the last saved snapshot and clearly marks
