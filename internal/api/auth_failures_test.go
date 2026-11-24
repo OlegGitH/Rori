@@ -37,21 +37,21 @@ func TestAuthFailureBudgetsSpareSharedPrivateAddresses(t *testing.T) {
 	}
 }
 
-func TestPenaltyBoxExpiresAndStaysBounded(t *testing.T) {
-	var box penaltyBox
+func TestExpiringSetExpiresAndStaysBounded(t *testing.T) {
+	var box expiringSet
 	now := time.Unix(1000, 0)
 	box.add("k", now.Add(3*time.Second), now)
-	if wait, blocked := box.blocked("k", now.Add(time.Second)); !blocked || wait != 2*time.Second {
+	if wait, blocked := box.active("k", now.Add(time.Second)); !blocked || wait != 2*time.Second {
 		t.Fatal("penalty not served", wait, blocked)
 	}
-	if _, blocked := box.blocked("k", now.Add(3*time.Second)); blocked {
+	if _, blocked := box.active("k", now.Add(3*time.Second)); blocked {
 		t.Fatal("penalty outlived its time")
 	}
-	for i := range penaltyEntries {
+	for i := range expiringEntries {
 		box.add("expired"+string(rune(i)), now, now)
 	}
 	box.add("fresh", now.Add(time.Minute), now.Add(time.Second))
-	if _, blocked := box.blocked("fresh", now.Add(2*time.Second)); !blocked || len(box.until) > penaltyEntries {
+	if _, blocked := box.active("fresh", now.Add(2*time.Second)); !blocked || len(box.until) > expiringEntries {
 		t.Fatal("a full box of expired penalties was not pruned", len(box.until))
 	}
 }
@@ -69,14 +69,14 @@ func TestExhaustedFailureBudgetRefusesBeforeAuthenticating(t *testing.T) {
 		r.RemoteAddr = "127.0.0.1:5000"
 		return r
 	}
-	if s.countAuthFailure(request()) || len(asked) != 1 {
+	if s.countAuthFailure(request(), false) || len(asked) != 1 {
 		t.Fatal("a failure within budget was refused", asked)
 	}
 	if s.refuseFailingCaller(httptest.NewRecorder(), request()) {
 		t.Fatal("refused while within budget")
 	}
 	allowed = false
-	if !s.countAuthFailure(request()) {
+	if !s.countAuthFailure(request(), false) {
 		t.Fatal("an exhausted budget was not reported")
 	}
 	w := httptest.NewRecorder()
@@ -86,7 +86,7 @@ func TestExhaustedFailureBudgetRefusesBeforeAuthenticating(t *testing.T) {
 	}
 	flood := httptest.NewRequest(http.MethodGet, "/v1/projects", nil)
 	flood.RemoteAddr = "203.0.113.9:1234"
-	s.countAuthFailure(flood)
+	s.countAuthFailure(flood, false)
 	w = httptest.NewRecorder()
 	if !s.refuseFailingCaller(w, flood) || w.Code != http.StatusTooManyRequests {
 		t.Fatal("a flooding public address was not throttled", w.Code)
@@ -95,5 +95,35 @@ func TestExhaustedFailureBudgetRefusesBeforeAuthenticating(t *testing.T) {
 	other.Header.Set("Authorization", "Bearer jv_pat_valid")
 	if s.refuseFailingCaller(httptest.NewRecorder(), other) {
 		t.Fatal("another token from the same shared address was refused")
+	}
+}
+
+func TestHoneytokensAndSignedInTokensPassTheirPenalties(t *testing.T) {
+	s := &Server{Limiter: batchLimiterFunc(func(context.Context, string, ratelimit.Policy) (ratelimit.Result, error) {
+		return ratelimit.Result{Allowed: false, RetryAfter: 5 * time.Second}, nil
+	})}
+	request := func(token string) *http.Request {
+		r := httptest.NewRequest(http.MethodGet, "/v1/projects", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		r.RemoteAddr = "203.0.113.9:1234" // a frontend reaching the API from a public address
+		return r
+	}
+	// A honeytoken never spends its own token budget, so its next use is still
+	// authenticated and recorded; only the flooding address is penalized.
+	s.countAuthFailure(request("jv_pat_decoy"), true)
+	if _, held := s.authPenalty.active(tokenKey("jv_pat_decoy"), time.Now()); held {
+		t.Fatal("a honeytoken was penalized by its own budget")
+	}
+	if _, held := s.authPenalty.active("address:203.0.113.9", time.Now()); !held {
+		t.Fatal("the flooding address was not penalized")
+	}
+	// A token that signed in recently passes the address penalty; others do not.
+	s.noteSignIn(request("jv_pat_signed_in"))
+	if s.refuseFailingCaller(httptest.NewRecorder(), request("jv_pat_signed_in")) {
+		t.Fatal("a signed-in user behind a penalized address was refused")
+	}
+	w := httptest.NewRecorder()
+	if !s.refuseFailingCaller(w, request("jv_pat_unknown")) || w.Code != http.StatusTooManyRequests {
+		t.Fatal("an unknown token from a penalized address was let through", w.Code)
 	}
 }

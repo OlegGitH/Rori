@@ -105,6 +105,8 @@ export function ArticleWorkspace({id,board,canMutate}:{id:string;board:Board;can
  },[body,format]);
 
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty.current){e.preventDefault()}};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[]);
+ // Coming back to the tab (perhaps after signing in again elsewhere) retries an unsaved draft at once.
+ useEffect(()=>{const back=()=>{if(dirty.current&&!saving.current&&document.visibilityState==="visible")void flushRef.current()};window.addEventListener("focus",back);document.addEventListener("visibilitychange",back);return()=>{window.removeEventListener("focus",back);document.removeEventListener("visibilitychange",back)}},[]);
  useEffect(()=>{const keys=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key==="s"){e.preventDefault();void flush()}};window.addEventListener("keydown",keys);return()=>window.removeEventListener("keydown",keys)},[flush]);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
 

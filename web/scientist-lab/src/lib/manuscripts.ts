@@ -88,16 +88,17 @@ export function equationSnippet(format:ArticleFormat){return format==="latex"?"\
 
 export function tableSnippet(format:ArticleFormat){return format==="latex"?"\\begin{table}[htbp]\n  \\centering\n  \\caption{Caption.}\\label{tbl:name}\n  \\begin{tabular}{lr}\n    \\toprule\n    Condition & Value \\\\\n    \\midrule\n    A & 0 \\\\\n    \\bottomrule\n  \\end{tabular}\n\\end{table}\n":"| Condition | Value |\n|-----------|------:|\n| A         | 0     |\n\nTable: Caption. {#tbl:name}\n"}
 
-/** Insert snippet over the selection, on its own lines when it is a block. */
 /** How long autosave waits before resending a draft that failed to save, or
  * null when resending the same text cannot succeed (the server refused it as
- * invalid, too large or forbidden). Network failures, timeouts, rate limits
- * and server errors back off: 2 s, 4 s, 8 s … at most 30 s. */
+ * invalid, too large or forbidden). Network failures, timeouts, rate limits,
+ * server errors and an expired session (401: the person may sign in again in
+ * another tab) back off: 2 s, 4 s, 8 s … at most 30 s. */
 export function saveRetryDelay(error:unknown,failures:number):number|null{
- if(error instanceof ResearchAPIError&&error.status>=400&&error.status<500&&error.status!==408&&error.status!==429)return null;
+ if(error instanceof ResearchAPIError&&error.status>=400&&error.status<500&&![401,408,429].includes(error.status))return null;
  return Math.min(30_000,2_000*2**Math.max(0,failures-1));
 }
 
+/** Insert snippet over the selection, on its own lines when it is a block. */
 export function insertText(text:string,start:number,end:number,snippet:string){
  const block=snippet.endsWith("\n");
  const before=text.slice(0,start),after=text.slice(end);let insert=snippet;

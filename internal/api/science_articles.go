@@ -397,8 +397,13 @@ func (g *buildGate) enter(organization string) (leave func(), refused string) {
 	}, ""
 }
 
-// A LaTeX run takes a core and a few hundred MB, so allow half the cores, 1-4.
-var scienceBuilds = &buildGate{total: max(1, min(4, runtime.NumCPU()/2)), busy: map[string]bool{}}
+// A LaTeX run takes a core and a few hundred MB, so latexmk builds use half
+// the cores, 1-4, each in its own folder. Every tectonic run shares one
+// package cache that it fills on demand, so tectonic builds go one at a time.
+var (
+	scienceBuilds  = &buildGate{total: max(1, min(4, runtime.NumCPU()/2)), busy: map[string]bool{}}
+	tectonicBuilds = &buildGate{total: 1, busy: map[string]bool{}}
+)
 
 func (s *Server) buildScienceArticle(w http.ResponseWriter, r *http.Request) {
 	builder, ok := scienceBuilder()
@@ -435,7 +440,11 @@ func (s *Server) buildScienceArticle(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	leave, refused := scienceBuilds.enter(state.OrganizationID(r.Context()))
+	gate := scienceBuilds
+	if builder.Kind == "tectonic" {
+		gate = tectonicBuilds
+	}
+	leave, refused := gate.enter(state.OrganizationID(r.Context()))
 	if leave == nil {
 		w.Header().Set("Retry-After", "10")
 		write(w, 429, map[string]string{"error": refused})

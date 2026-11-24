@@ -331,9 +331,15 @@ func TestBuilderFailureAndTimeout(t *testing.T) {
 }
 
 func TestScanLaTeXReadsOnlyCitationCommandsAsCitations(t *testing.T) {
-	src := "\\documentclass{article}\n\\citestyle{plain}\\citetext{see below}\n\\begin{document}\n\\citet{a}\\Citep{b}\\parencite[p.~2]{c}\\footcite{d}\\nocite{*}\n\\end{document}\n"
-	doc := ScanLaTeX(src, Known{Keys: map[string]bool{"a": true, "b": true, "c": true, "d": true}})
-	if strings.Join(doc.Citations, ",") != "a,b,c,d" {
+	src := "\\documentclass{article}\n\\citestyle{plain}\\citetext{see below}\n\\begin{document}\n\\citet{a}\\Citep{b}\\parencite[p.~2]{c}\\footcite{d}\\nocite{*}\n" +
+		// apacite, and biblatex multicites with global and per-key notes
+		"\\citeA{e}\\citeNP{f}\\cites[p.~1][]{g}{h, i}\\parencites(see)()[2]{j}[3]{k} \\excited{x}\n\\end{document}\n"
+	known := map[string]bool{}
+	for _, k := range strings.Split("a,b,c,d,e,f,g,h,i,j,k", ",") {
+		known[k] = true
+	}
+	doc := ScanLaTeX(src, Known{Keys: known})
+	if strings.Join(doc.Citations, ",") != "a,b,c,d,e,f,g,h,i,j,k" {
 		t.Fatal("citations", doc.Citations)
 	}
 	if m := messages(doc); strings.Contains(m, "Unknown citation") {

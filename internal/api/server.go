@@ -59,7 +59,8 @@ type Server struct {
 	TrustProxy     bool // Deprecated: use explicit TrustedProxies; this flag alone grants no trust.
 	TrustedProxies []netip.Prefix
 	originSeen     sync.Map
-	authPenalty    penaltyBox
+	authPenalty    expiringSet // tokens and addresses over their failure budget
+	authRecent     expiringSet // tokens that signed in recently
 	// HTTPClient makes control-plane egress (MCP discovery, OSV, webhooks).
 	HTTPClient *http.Client
 	// CrossrefURL overrides https://api.crossref.org for DOI lookups (tests).
@@ -413,7 +414,9 @@ func (s *Server) Handler() http.Handler {
 			identity, err := s.authenticate(r)
 			if err != nil {
 				if errors.Is(err, state.ErrNotFound) {
-					if !s.countAuthFailure(r) && !errors.Is(err, errHoneytoken) {
+					// The honeytoken path recorded its own use already.
+					honeytoken := errors.Is(err, errHoneytoken)
+					if !s.countAuthFailure(r, honeytoken) && !honeytoken {
 						s.noteAuthFailure(r, bearerToken(r), authMethodOf(r), "unauthorized")
 					}
 					write(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
@@ -426,6 +429,7 @@ func (s *Server) Handler() http.Handler {
 				}
 				return
 			}
+			s.noteSignIn(r)
 			identity.Platform = s.platformAccess(r, identity)
 			s.noteTokenOrigin(r, identity)
 			if !authorized(identity, r) {
@@ -499,7 +503,7 @@ func (s *Server) allowRequest(w http.ResponseWriter, r *http.Request) bool {
 				w.Header().Set(name, value)
 			}
 			if item.audit {
-				_ = s.Store.RecordRateLimitRejection(r.Context(), item.policy.Name, item.key)
+				s.auditRejection(r, item)
 			}
 			write(w, http.StatusTooManyRequests, map[string]string{"error": "rate limit exceeded"})
 			return false
@@ -518,6 +522,27 @@ func (s *Server) allowRequest(w http.ResponseWriter, r *http.Request) bool {
 		}
 	}
 	return true
+}
+
+// auditRejection records a rate-limited request under its tenant. Device
+// requests are limited before the device signature is checked, so their
+// tenant comes from the device record; a request whose tenant cannot be
+// established is not recorded rather than filed under another tenant.
+func (s *Server) auditRejection(r *http.Request, item appliedLimit) {
+	ctx := r.Context()
+	if !state.OrganizationBound(ctx) {
+		if item.policy.Name != "device" {
+			return
+		}
+		_, _, organizationID, err := s.Store.DevicePublicKey(ctx, r.Header.Get(device.HeaderDevice))
+		if err != nil || organizationID == "" {
+			return
+		}
+		ctx = state.WithOrganization(ctx, organizationID)
+	}
+	if err := s.Store.RecordRateLimitRejection(ctx, item.policy.Name, item.key); err != nil && s.Log != nil {
+		s.Log.Warn("rate_limit.rejection_not_recorded", "policy", item.policy.Name, "error", err)
+	}
 }
 
 type appliedLimit struct {

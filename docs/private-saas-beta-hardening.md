@@ -51,9 +51,13 @@ implemented as local authentication protocols.
   20 a minute per presented token (a token over budget keeps getting 401, so
   clients still ask the person to sign in again) and 300 a minute per public
   address (then 429). Loopback and private addresses, where the console and
-  lab proxies call from, get no address budget, so expired sessions cannot
-  lock out their valid users. At most 16 refused sign-ins are recorded at
-  once; extra records are dropped, except honeytoken uses.
+  lab proxies call from, get no address budget, and a token that signed in
+  within ten minutes passes an address penalty, so expired sessions cannot
+  lock out valid users. Honeytoken uses count only toward the address budget,
+  so a decoy is never silenced by its own. At most 16 refused sign-ins are
+  recorded at once; extra records are dropped, except honeytoken uses.
+- Rate-limited computer (device) requests are recorded under the device's
+  organization, looked up from the device record.
 - Mutations fail closed when Redis is unavailable. Reads use a conservative
   process-local fallback and emit an operational warning.
 - PostgreSQL atomically enforces 5 active runs per user, 10 per organization,

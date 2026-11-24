@@ -21,12 +21,21 @@ import (
 // stops a stuck client without touching anyone else. Each public address may
 // fail 300 times a minute, which bounds random-token floods. Loopback and
 // private addresses get no address budget: the console and the lab call the
-// API from their own server, so all their users share one address there, and
-// expired sessions must not lock out the valid ones.
+// API from their own server, so all their users share one address there. A
+// token that signed in within the last ten minutes passes an address penalty,
+// so a frontend reaching the API from a public address keeps serving its
+// signed-in users while expired sessions or a flood spend that address's
+// budget.
+//
+// Honeytoken uses count only toward the address budget. A honeytoken is never
+// refused by its own token budget, so each use from a fresh address is still
+// recorded as evidence.
 var (
 	tokenFailures   = ratelimit.Policy{Name: "auth-failure-token", Limit: 20, Window: time.Minute}
 	addressFailures = ratelimit.Policy{Name: "auth-failure-address", Limit: 300, Window: time.Minute}
 )
+
+const recentSignIn = 10 * time.Minute
 
 type failureKey struct {
 	key    string
@@ -38,11 +47,15 @@ type failureKey struct {
 	status int
 }
 
+func tokenKey(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return "token:" + hex.EncodeToString(sum[:12])
+}
+
 func authFailureKeys(token, address string) []failureKey {
 	var keys []failureKey
 	if token != "" {
-		sum := sha256.Sum256([]byte(token))
-		keys = append(keys, failureKey{"token:" + hex.EncodeToString(sum[:12]), tokenFailures, http.StatusUnauthorized})
+		keys = append(keys, failureKey{tokenKey(token), tokenFailures, http.StatusUnauthorized})
 	}
 	if addr, err := netip.ParseAddr(address); err == nil && !addr.IsLoopback() && !addr.IsPrivate() && !addr.IsLinkLocalUnicast() && !addr.IsUnspecified() {
 		keys = append(keys, failureKey{"address:" + addr.String(), addressFailures, http.StatusTooManyRequests})
@@ -50,78 +63,90 @@ func authFailureKeys(token, address string) []failureKey {
 	return keys
 }
 
-// penaltyBox remembers, in this process, which tokens and addresses spent
-// their failure budget and until when, so their requests are refused before
-// any database work. It holds at most penaltyEntries keys.
-type penaltyBox struct {
+// expiringSet holds keys until a time, in this process: the tokens and
+// addresses serving a failure penalty, and the tokens that signed in
+// recently. It holds at most expiringEntries keys; a zero value is ready.
+type expiringSet struct {
 	mu    sync.Mutex
 	until map[string]time.Time
 }
 
-const penaltyEntries = 10000
+const expiringEntries = 10000
 
-func (b *penaltyBox) blocked(key string, now time.Time) (time.Duration, bool) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	until, ok := b.until[key]
+// active reports whether key is held at now, and for how much longer.
+func (e *expiringSet) active(key string, now time.Time) (time.Duration, bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	until, ok := e.until[key]
 	if !ok {
 		return 0, false
 	}
 	if !now.Before(until) {
-		delete(b.until, key)
+		delete(e.until, key)
 		return 0, false
 	}
 	return until.Sub(now), true
 }
 
-func (b *penaltyBox) add(key string, until, now time.Time) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.until == nil {
-		b.until = map[string]time.Time{}
+func (e *expiringSet) add(key string, until, now time.Time) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.until == nil {
+		e.until = map[string]time.Time{}
 	}
-	if len(b.until) >= penaltyEntries {
-		for k, t := range b.until {
+	if _, present := e.until[key]; !present && len(e.until) >= expiringEntries {
+		for k, t := range e.until {
 			if !now.Before(t) {
-				delete(b.until, k)
+				delete(e.until, k)
 			}
 		}
-		if len(b.until) >= penaltyEntries {
-			return // Full of live penalties: the shared limiter still counts.
+		if len(e.until) >= expiringEntries {
+			return // Full of live keys: the shared limiter still counts.
 		}
 	}
-	b.until[key] = until
+	e.until[key] = until
 }
 
 // refuseFailingCaller answers when this request's token or address is
 // serving a penalty, and reports whether it did.
 func (s *Server) refuseFailingCaller(w http.ResponseWriter, r *http.Request) bool {
 	now := time.Now()
-	for _, k := range authFailureKeys(bearerToken(r), s.clientAddress(r)) {
-		if wait, blocked := s.authPenalty.blocked(k.key, now); blocked {
-			w.Header().Set("Retry-After", strconv.Itoa(max(1, int(wait.Round(time.Second).Seconds()))))
-			if k.status == http.StatusUnauthorized {
-				write(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
-			} else {
-				write(w, http.StatusTooManyRequests, map[string]string{"error": "too many failed sign-ins; try again shortly"})
-			}
-			return true
+	token := bearerToken(r)
+	for _, k := range authFailureKeys(token, s.clientAddress(r)) {
+		wait, blocked := s.authPenalty.active(k.key, now)
+		if !blocked {
+			continue
 		}
+		if k.status == http.StatusTooManyRequests && token != "" {
+			if _, signedIn := s.authRecent.active(tokenKey(token), now); signedIn {
+				continue
+			}
+		}
+		w.Header().Set("Retry-After", strconv.Itoa(max(1, int(wait.Round(time.Second).Seconds()))))
+		if k.status == http.StatusUnauthorized {
+			write(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		} else {
+			write(w, http.StatusTooManyRequests, map[string]string{"error": "too many failed sign-ins; try again shortly"})
+		}
+		return true
 	}
 	return false
 }
 
-// countAuthFailure spends one unit of each failure budget and starts a
-// penalty for any budget that is exhausted. It reports whether one was, so
-// the caller can skip recording failures that are already being refused.
+// countAuthFailure spends one unit of each failure budget that applies and
+// starts a penalty for any budget that is exhausted. It reports whether one
+// was, so the caller can skip recording failures that are being refused.
 // When the limiter is unavailable the failure is not counted: the request is
 // refused either way, and an outage must not lock everyone out.
-func (s *Server) countAuthFailure(r *http.Request) (exhausted bool) {
+func (s *Server) countAuthFailure(r *http.Request, honeytoken bool) (exhausted bool) {
 	if s.Limiter == nil {
 		return false
 	}
 	now := time.Now()
 	for _, k := range authFailureKeys(bearerToken(r), s.clientAddress(r)) {
+		if honeytoken && k.policy.Name == tokenFailures.Name {
+			continue
+		}
 		result, err := s.Limiter.Allow(r.Context(), k.key, k.policy)
 		if err != nil || result.Allowed {
 			continue
@@ -132,6 +157,16 @@ func (s *Server) countAuthFailure(r *http.Request) (exhausted bool) {
 	return exhausted
 }
 
+// noteSignIn remembers that the request's token authenticated, so an address
+// penalty does not refuse it.
+func (s *Server) noteSignIn(r *http.Request) {
+	if token := bearerToken(r); token != "" {
+		now := time.Now()
+		s.authRecent.add(tokenKey(token), now.Add(recentSignIn), now)
+	}
+}
+
 // authFailureWriters bounds concurrent records of refused sign-ins. When all
-// are busy the record is dropped: the failure is still refused and counted.
+// are busy an ordinary record is dropped: the failure is still refused and
+// counted.
 var authFailureWriters = make(chan struct{}, 16)

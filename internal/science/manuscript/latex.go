@@ -299,7 +299,7 @@ func (w *latexWriter) inline(nodes []*Node) string {
 
 var (
 	texComment  = regexp.MustCompile(`(^|[^\\])%.*`)
-	texCite     = regexp.MustCompile(`\\(?:` + citeCommands + `)\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}`)
+	texCite     = regexp.MustCompile(`\\([A-Za-z]*[Cc]ite[A-Za-z]*)\*?`)
 	texGraphics = regexp.MustCompile(`\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)\}`)
 	texInput    = regexp.MustCompile(`\\(input|include|lstinputlisting|verbatiminput)(?:\[[^\]]*\])?\{([^}]*)\}`)
 	texSection  = regexp.MustCompile(`\\(part|chapter|section|subsection|subsubsection)\*?(?:\[[^\]]*\])?\{([^}]*)\}`)
@@ -309,9 +309,57 @@ var (
 	texCommand  = regexp.MustCompile(`\\[A-Za-z]+\*?\s*`)
 )
 
-// citeCommands are the natbib and biblatex commands whose argument is citation
-// keys. A prefix match would read \citestyle{plain} as citing "plain".
-const citeCommands = `[Cc]ite|[Cc]itep|[Cc]itet|[Cc]itealp|[Cc]itealt|[Cc]iteauthor|citeyear|citeyearpar|citenum|citetitle|citedate|citeurl|[Pp]arencite|[Tt]extcite|[Aa]utocite|[Ss]martcite|[Ff]ootcite|footcitetext|supercite|fullcite|footfullcite|nocite`
+// notCitations are \cite… commands whose argument is not citation keys:
+// natbib's \citestyle{plain} must not read as citing "plain".
+var notCitations = map[string]bool{"citestyle": true, "citetext": true}
+
+// otherCitations take keys without starting with "cite" (biblatex).
+var otherCitations = map[string]bool{"parencite": true, "Parencite": true, "textcite": true, "Textcite": true, "autocite": true, "Autocite": true,
+	"smartcite": true, "Smartcite": true, "footcite": true, "Footcite": true, "footcitetext": true, "supercite": true, "fullcite": true, "footfullcite": true, "nocite": true}
+
+// citationGroups returns the key lists of every citation command in a line:
+// natbib (\citep), apacite (\citeA, \citeNP), biblatex (\parencite) and
+// biblatex multicites (\cites[pre][post]{a}{b}), each key list unsplit.
+func citationGroups(text string) []string {
+	var groups []string
+	for _, at := range texCite.FindAllStringSubmatchIndex(text, -1) {
+		name := text[at[2]:at[3]]
+		base := strings.TrimSuffix(name, "s")
+		if notCitations[name] || !(strings.HasPrefix(strings.ToLower(name), "cite") || otherCitations[base]) {
+			continue
+		}
+		multi := name != base && (strings.HasPrefix(strings.ToLower(base), "cite") || otherCitations[base])
+		i := at[1]
+		skip := func(open, close byte, most int) {
+			for n := 0; n < most && i < len(text) && text[i] == open; n++ {
+				end := strings.IndexByte(text[i:], close)
+				if end < 0 {
+					return
+				}
+				i += end + 1
+			}
+		}
+		if multi {
+			skip('(', ')', 2) // global pre- and postnote
+		}
+		for {
+			skip('[', ']', 2)
+			if i >= len(text) || text[i] != '{' {
+				break
+			}
+			end := strings.IndexByte(text[i:], '}')
+			if end < 0 {
+				break
+			}
+			groups = append(groups, text[i+1:i+end])
+			i += end + 1
+			if !multi {
+				break
+			}
+		}
+	}
+	return groups
+}
 
 var graphicExtensions = []string{"", ".pdf", ".png", ".jpg", ".jpeg", ".eps"}
 
@@ -361,8 +409,8 @@ func ScanLaTeX(source string, known Known) *Document {
 		if m := texDanger.FindString(text); m != "" {
 			warn(line, "error", strings.TrimSpace(m)+" needs shell escape or Lua, which the PDF builder turns off.")
 		}
-		for _, m := range texCite.FindAllStringSubmatch(text, -1) {
-			for _, key := range strings.Split(m[1], ",") {
+		for _, group := range citationGroups(text) {
+			for _, key := range strings.Split(group, ",") {
 				key = strings.TrimSpace(key)
 				if key == "" || key == "*" {
 					continue

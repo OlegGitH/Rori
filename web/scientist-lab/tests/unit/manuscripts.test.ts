@@ -114,6 +114,7 @@ describe("autosave retry policy",()=>{
   expect(saveRetryDelay(new ResearchAPIError(503,"down"),3)).toBe(8000);
   expect(saveRetryDelay(new ResearchAPIError(429,"slow down"),10)).toBe(30_000);
   expect(saveRetryDelay(new ResearchAPIError(408,"timeout"),1)).toBe(2000);
+  expect(saveRetryDelay(new ResearchAPIError(401,"signed out"),2)).toBe(4000);
   for(const status of [400,403,404,413])expect(saveRetryDelay(new ResearchAPIError(status,"no"),1)).toBeNull();
  });
 });
