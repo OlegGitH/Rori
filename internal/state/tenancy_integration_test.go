@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -100,5 +101,100 @@ func TestIntegrationForcedRLSIsolation(t *testing.T) {
 	}
 	if missing != 0 {
 		t.Fatalf("%d private tables lack forced RLS", missing)
+	}
+}
+
+// globalTables are the only migrated tables without tenant row-level
+// security. Each is either the identity registry that authentication reads
+// before a tenant is known, platform-level data reached only through narrow
+// SECURITY DEFINER functions, or shared reference data. Adding a table here is
+// a security decision; every other table must isolate tenants.
+var globalTables = map[string]string{
+	"users":                    "identity registry; read during authentication before a tenant is bound",
+	"organizations":            "identity registry; tenants themselves",
+	"organization_memberships": "identity registry; maps users to tenants",
+	"platform_admins":          "installation operators, above any tenant",
+	"project_grants":           "cross-tenant sharing; tenants read it only through jarvis_shared_projects()",
+	"auth_failures":            "refused logins, often before any tenant is known; read through jarvis_auth_failures()",
+	"identity_webhook_events":  "signed identity-provider deliveries, before a tenant is resolved",
+	"radar_domains":            "world radar reference data seeded by migrations, identical for every tenant",
+	"radar_entities":           "world radar reference data",
+	"radar_event_entities":     "world radar reference data",
+	"radar_event_sources":      "world radar reference data",
+	"radar_events":             "world radar reference data",
+	"radar_forecast_events":    "world radar reference data",
+	"radar_forecast_evidence":  "world radar reference data",
+	"radar_forecast_outcomes":  "world radar reference data",
+	"radar_forecast_signals":   "world radar reference data",
+	"radar_forecast_trends":    "world radar reference data",
+	"radar_forecast_updates":   "world radar reference data",
+	"radar_forecasts":          "world radar reference data",
+	"radar_signal_events":      "world radar reference data",
+	"radar_signals":            "world radar reference data",
+	"radar_sources":            "world radar reference data",
+	"radar_trend_signals":      "world radar reference data",
+	"radar_trends":             "world radar reference data",
+}
+
+// The hardcoded list above TestIntegrationForcedRLSIsolation covers the
+// original tables only. This checks every table the migrations create, so a
+// new table cannot ship without tenant isolation unnoticed.
+func TestIntegrationEveryMigratedTableIsolatesTenantsOrIsDeclaredGlobal(t *testing.T) {
+	admin := integrationStore(t)
+	ctx := context.Background()
+	// Tables owned by the migration role, which owns goose_db_version. Fixture
+	// tables other packages' tests create under other roles are not schema.
+	rows, err := admin.Pool.Query(ctx, `SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,
+	 EXISTS(SELECT 1 FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attname='organization_id' AND NOT a.attisdropped),
+	 COALESCE(array_agg(COALESCE(pg_get_expr(p.polqual,p.polrelid),'')||' | '||COALESCE(pg_get_expr(p.polwithcheck,p.polrelid),'')) FILTER (WHERE p.oid IS NOT NULL),'{}')
+	 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+	 LEFT JOIN pg_policy p ON p.polrelid=c.oid
+	 WHERE n.nspname='public' AND c.relkind IN ('r','p') AND c.relname<>'goose_db_version'
+	  AND c.relowner=(SELECT relowner FROM pg_class WHERE oid='public.goose_db_version'::regclass)
+	 GROUP BY c.oid,c.relname,c.relrowsecurity,c.relforcerowsecurity ORDER BY c.relname`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	seen := map[string]bool{}
+	tenant := 0
+	for rows.Next() {
+		var name string
+		var enabled, forced, hasOrganization bool
+		var policies []string
+		if err := rows.Scan(&name, &enabled, &forced, &hasOrganization, &policies); err != nil {
+			t.Fatal(err)
+		}
+		seen[name] = true
+		if _, global := globalTables[name]; global {
+			continue
+		}
+		tenant++
+		switch {
+		case !hasOrganization:
+			t.Errorf("%s has no organization_id: add one with forced RLS, or declare it in globalTables with a reason", name)
+		case !enabled || !forced:
+			t.Errorf("%s holds tenant rows without forced row-level security (enabled=%v forced=%v)", name, enabled, forced)
+		case len(policies) == 0:
+			t.Errorf("%s has row-level security but no policy", name)
+		}
+		// Policies are permissive and OR together: one that ignores the
+		// tenant would open the table to every tenant.
+		for _, policy := range policies {
+			if !strings.Contains(policy, "jarvis_current_organization()") {
+				t.Errorf("%s has a policy that does not filter by tenant: %s", name, policy)
+			}
+		}
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	for name := range globalTables {
+		if !seen[name] {
+			t.Errorf("globalTables lists %s, which the migrations no longer create; remove it", name)
+		}
+	}
+	if tenant < 100 {
+		t.Fatalf("only %d tenant tables found; the query no longer sees the schema", tenant)
 	}
 }

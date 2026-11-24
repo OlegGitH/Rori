@@ -80,6 +80,25 @@ purpose: a custom permission editor would be a second rule set to keep consisten
 with the first. Personal and service tokens can be narrowed with scopes, never
 widened beyond the role.
 
+## What is shared between tenants
+
+Every table holds one tenant's rows under forced row-level security, except:
+
+- the identity registry (`users`, `organizations`, `organization_memberships`),
+  which sign-in reads before a tenant is known;
+- platform data (`platform_admins`, `project_grants`) and refused sign-ins
+  (`auth_failures`), which tenants reach only through narrow database functions
+  that filter by organization;
+- signed identity-provider deliveries (`identity_webhook_events`);
+- the world radar reference data (`radar_domains`, `radar_events`,
+  `radar_forecasts` and the other tables of migration 00011), which is the same
+  for everyone and read-only to the API.
+
+An integration test checks every migrated table against this list, so a new
+table without tenant isolation fails CI until it is isolated or deliberately
+added here. Rate limits apply per user and per organization, and PDF builds
+allow one at a time per organization, so a busy tenant slows only itself.
+
 ## Going live checklist
 
 1. Set `RORI_PLATFORM_ADMIN_EMAILS` and confirm the log line
@@ -98,6 +117,8 @@ widened beyond the role.
   organization see all of that organization's projects.
 - Cross-tenant write access or shared tasks; sharing is read-only by design.
 - Sending the first token by email; the platform administrator delivers it.
+- One Scientist Lab deployment serves one research project (`SCIENCE_PROJECT_ID`);
+  each tenant's lab is a separate deployment pointed at that tenant's project.
 
 ## API summary
 

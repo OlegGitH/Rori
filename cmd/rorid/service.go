@@ -41,6 +41,9 @@ const databaseGrants = `GRANT USAGE ON SCHEMA public TO jarvis;
  REVOKE UPDATE,DELETE,TRUNCATE ON events FROM jarvis;
  REVOKE UPDATE,DELETE,TRUNCATE ON alien_entries,alien_project_context FROM jarvis;
  REVOKE UPDATE,DELETE,TRUNCATE ON identity_webhook_events FROM jarvis;
+ -- Refused logins of every tenant: the API reads and writes them only through
+ -- the jarvis_*auth_failure* functions, which scope by organization.
+ REVOKE ALL ON auth_failures FROM jarvis;
  REVOKE ALL ON goose_db_version FROM jarvis;`
 
 func runService(ctx context.Context, log *slog.Logger, config startupConfig, lookup environmentLookup, dependencies serviceDependencies) error {
