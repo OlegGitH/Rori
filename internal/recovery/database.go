@@ -185,15 +185,28 @@ func validateTable(name string, want, got Table) error {
 	if len(want.PolicyHash) != 64 || got.PolicyHash != want.PolicyHash || got.RLSEnabled != want.RLSEnabled || got.ForcedRLS != want.ForcedRLS {
 		return fmt.Errorf("restore RLS policy differs for %s", name)
 	}
-	if got.Private && (got.Unscoped != 0 || want.Unscoped != 0) {
+	unscopedAllowed, shared := sharedTables[name]
+	if got.Private && !unscopedAllowed && (got.Unscoped != 0 || want.Unscoped != 0) {
 		return fmt.Errorf("restore contains unscoped rows in %s", name)
 	}
-	// Memberships are the explicitly global identity registry. Only this exact
-	// relation is exempt; an identically named table elsewhere is private.
-	if got.Private && name != (pgx.Identifier{"public", "organization_memberships"}).Sanitize() && (!got.RLSEnabled || !got.ForcedRLS) {
+	if got.Private && !shared && (!got.RLSEnabled || !got.ForcedRLS) {
 		return fmt.Errorf("forced RLS missing for %s", name)
 	}
 	return nil
+}
+
+// sharedTables are the tables that carry organization_id but are global by
+// design, so they have no tenant policy; the value says whether rows without
+// an organization are expected. Only these exact relations are exempt: an
+// identically named table in another schema is private. This must agree with
+// globalTables in internal/state/tenancy_integration_test.go.
+var sharedTables = map[string]bool{
+	// The identity registry: which user belongs to which organization.
+	pgx.Identifier{"public", "organization_memberships"}.Sanitize(): false,
+	// Failed sign-ins, written only by a SECURITY DEFINER function and
+	// unreadable by the application role. A token that matches no one has
+	// no organization.
+	pgx.Identifier{"public", "auth_failures"}.Sanitize(): true,
 }
 
 func equalParents(a, b []string) bool {

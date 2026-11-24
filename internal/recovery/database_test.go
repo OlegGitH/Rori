@@ -141,6 +141,25 @@ func TestMembershipRLSExemptionIsSchemaSpecific(t *testing.T) {
 	}
 }
 
+func TestFailedSignInsRestoreWithoutTenantPolicy(t *testing.T) {
+	b, r := fixture(), fixture()
+	r.Database = "rori_restore_fixture"
+	failures := b.Tables[tableKey("runs")]
+	failures.ForcedRLS, failures.RLSEnabled, failures.Unscoped = false, false, 3
+	b.Tables[tableKey("auth_failures")] = failures
+	r.Tables[tableKey("auth_failures")] = failures
+	if err := Validate(b, r, r.Database); err != nil {
+		t.Fatal("failed sign-ins from unknown tokens must restore:", err)
+	}
+	// Memberships are shared, but a membership without an organization is not.
+	members := failures
+	b.Tables[tableKey("organization_memberships")] = members
+	r.Tables[tableKey("organization_memberships")] = members
+	if Validate(b, r, r.Database) == nil {
+		t.Fatal("a membership without an organization was accepted")
+	}
+}
+
 func TestParentInventoryComparesEveryParent(t *testing.T) {
 	if !equalParents(nil, []string{}) || !equalParents([]string{"a", "b"}, []string{"a", "b"}) || equalParents([]string{"a", "b"}, []string{"a", "c"}) || equalParents([]string{"a"}, nil) {
 		t.Fatal("incorrect parent comparison")
