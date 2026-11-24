@@ -109,7 +109,7 @@ func deviceActionKey(runID, step string) string { return "jarvis/" + runID + "/"
 
 func (a *Activities) StartSpecialistJob(ctx context.Context, in JobSpec) (JobStart, error) {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	r, err := a.Store.Run(ctx, in.RunID)
 	if err != nil {
 		return JobStart{}, classify(err)
@@ -173,7 +173,7 @@ func (a *Activities) StartSpecialistJob(ctx context.Context, in JobSpec) (JobSta
 
 func (a *Activities) SpecialistTurn(ctx context.Context, in TurnSpec) (TurnResult, error) {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	r, err := a.Store.Run(ctx, in.RunID)
 	if err != nil {
 		return TurnResult{}, classify(err)
@@ -542,7 +542,7 @@ func (a *Activities) turnCall(ctx context.Context, runID, step string, index int
 // key and return Pending until AwaitSpecialistTool observes their outcome.
 func (a *Activities) SpecialistTool(ctx context.Context, in CallSpec) (CallResult, error) {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	step := callStep(in.Step, in.Index)
 	if _, err := a.Store.ToolOutput(ctx, in.RunID, step); err == nil {
 		return CallResult{}, nil
@@ -702,7 +702,7 @@ func (a *Activities) webFetch(ctx context.Context, call model.Call, mode string)
 // completes, fails, is denied, or its approval expires. It holds no state of its own, so
 // a redelivery on another worker continues the same wait.
 func (a *Activities) AwaitSpecialistTool(ctx context.Context, in CallSpec) error {
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	step := callStep(in.Step, in.Index)
 	call, err := a.turnCall(ctx, in.RunID, in.Step, in.Index)
 	if err != nil {
@@ -889,14 +889,14 @@ func (a *Activities) guard(ctx context.Context, runID string, job state.Speciali
 
 func (a *Activities) FailSpecialistJob(ctx context.Context, in JobFailure) error {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	return classify(a.Store.FailJob(ctx, in.RunID, in.JobID, in.Reason))
 }
 
 // AwaitProvider waits until a parked step may retry: its park expired or an
 // operator resumed the run. Cancellation ends the wait.
 func (a *Activities) AwaitProvider(ctx context.Context, in ProviderWait) error {
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	for {
 		activity.RecordHeartbeat(ctx, in.Step)
 		r, err := a.Store.Run(ctx, in.RunID)

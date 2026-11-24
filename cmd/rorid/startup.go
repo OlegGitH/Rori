@@ -20,6 +20,10 @@ type startupConfig struct {
 	Environment    string
 	DatabaseURL    string
 	BootstrapToken string
+	// StrictTenancy makes store calls without an explicit organization fail
+	// instead of using the bootstrap organization (RORI_TENANCY_STRICT; on by
+	// default in production).
+	StrictTenancy bool
 }
 
 func value(lookup environmentLookup, key, fallback string) string {
@@ -27,6 +31,20 @@ func value(lookup environmentLookup, key, fallback string) string {
 		return configured
 	}
 	return fallback
+}
+
+// tenancyStrict reads RORI_TENANCY_STRICT. Production refuses the bootstrap
+// fallback unless an operator turns it off explicitly; elsewhere it is opt-in.
+func tenancyStrict(lookup environmentLookup, environment string) (bool, error) {
+	raw := lookup("RORI_TENANCY_STRICT")
+	if raw == "" {
+		return environment == "production", nil
+	}
+	strict, err := strconv.ParseBool(raw)
+	if err != nil {
+		return false, errors.New("RORI_TENANCY_STRICT must be true or false")
+	}
+	return strict, nil
 }
 
 func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, error) {
@@ -40,6 +58,11 @@ func loadStartupConfig(args []string, lookup environmentLookup) (startupConfig, 
 	if config.Environment != "development" && config.Environment != "test" && config.Environment != "production" {
 		return startupConfig{}, errors.New("RORI_ENV must be development, test or production")
 	}
+	strict, err := tenancyStrict(lookup, config.Environment)
+	if err != nil {
+		return startupConfig{}, err
+	}
+	config.StrictTenancy = strict
 	switch config.Mode {
 	case "health":
 		return config, nil

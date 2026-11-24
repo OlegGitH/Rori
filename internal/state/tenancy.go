@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync/atomic"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -24,13 +25,36 @@ func WithOrganization(ctx context.Context, organizationID string) context.Contex
 	return context.WithValue(ctx, organizationKey{}, strings.TrimSpace(organizationID))
 }
 
+// ErrNoOrganization is returned when a repository call's context names no
+// organization and RequireOrganization is on.
+var ErrNoOrganization = errors.New("organization context is required")
+
+var requireOrganization atomic.Bool
+
+// RequireOrganization turns the bootstrap fallback off. With it on, a
+// repository call whose context binds no organization fails with
+// ErrNoOrganization instead of silently reading and writing the bootstrap
+// organization. Multi-tenant production API and worker processes turn it on
+// at startup (RORI_TENANCY_STRICT); single-tenant local installs keep it off.
+func RequireOrganization(on bool) { requireOrganization.Store(on) }
+
+// OrganizationBound reports whether ctx names an organization itself, rather
+// than falling back to the bootstrap organization.
+func OrganizationBound(ctx context.Context) bool {
+	id, ok := ctx.Value(organizationKey{}).(string)
+	return ok && id != ""
+}
+
 func OrganizationID(ctx context.Context) string {
 	if id, ok := ctx.Value(organizationKey{}).(string); ok && id != "" {
 		return id
 	}
-	// Local v0.2 callers and legacy workflows belong to the migrated bootstrap
-	// organization. Production disables bootstrap authentication and all new
-	// HTTP/workflow paths bind an explicit organization.
+	if requireOrganization.Load() {
+		return ""
+	}
+	// Local v0.2 callers belong to the migrated bootstrap organization. Every
+	// HTTP, background and workflow path binds an explicit organization; with
+	// RequireOrganization on, a path that forgets fails instead of landing here.
 	return BootstrapOrganizationID
 }
 
@@ -54,7 +78,7 @@ type Membership struct {
 func bindOrganization(ctx context.Context, tx pgx.Tx) error {
 	id := OrganizationID(ctx)
 	if id == "" {
-		return errors.New("organization context is required")
+		return ErrNoOrganization
 	}
 	_, err := tx.Exec(ctx, "SELECT set_config('jarvis.organization_id',$1,true)", id)
 	return err

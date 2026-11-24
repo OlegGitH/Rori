@@ -125,7 +125,30 @@ func heartbeat(ctx context.Context) func() {
 	}()
 	return func() { close(done) }
 }
+
+// tenant binds the organization a workflow step belongs to. Steps of
+// workflows started before tenancy (JarvisRunV1, DeviceJobV1) carry none, and
+// every one of those belongs to the bootstrap organization; that is said
+// explicitly so they keep working when the store refuses unbound calls. V2+
+// workflows always carry one: their prepare step refuses an empty one.
+func tenant(ctx context.Context, organizationID string) context.Context {
+	if organizationID == "" {
+		organizationID = state.BootstrapOrganizationID
+	}
+	return state.WithOrganization(ctx, organizationID)
+}
+
+// legacyTenant binds the bootstrap organization for a V1 activity that
+// Temporal called directly, and keeps the organization a V2 wrapper bound.
+func legacyTenant(ctx context.Context) context.Context {
+	if state.OrganizationBound(ctx) {
+		return ctx
+	}
+	return tenant(ctx, "")
+}
+
 func (a *Activities) PrepareRun(ctx context.Context, id string) (Limits, error) {
+	ctx = legacyTenant(ctx)
 	defer heartbeat(ctx)()
 	if err := a.Store.StartRun(ctx, id); err != nil {
 		return Limits{}, classify(err)
@@ -145,6 +168,7 @@ func (a *Activities) PrepareRunV2(ctx context.Context, input RunInput) (Limits, 
 }
 
 func (a *Activities) PrepareDeviceJob(ctx context.Context, id string) (device.JobSpec, error) {
+	ctx = legacyTenant(ctx)
 	defer heartbeat(ctx)()
 	spec, err := a.Store.PrepareDeviceJob(ctx, id)
 	return spec, classify(err)
@@ -159,7 +183,7 @@ func (a *Activities) PrepareDeviceJobV2(ctx context.Context, input DeviceInput) 
 
 func (a *Activities) FinalizeDeviceJob(ctx context.Context, in DeviceFinishSpec) error {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	if in.Receipt != nil {
 		return classify(a.Store.CompleteDeviceJob(ctx, *in.Receipt))
 	}
@@ -170,6 +194,7 @@ func (a *Activities) FinalizeDeviceJob(ctx context.Context, in DeviceFinishSpec)
 // activity observes PostgreSQL while recording heartbeats; the workflow remains
 // durable without exposing the Temporal frontend to a computer agent.
 func (a *Activities) WaitForHTTPDeviceJob(ctx context.Context, id string) (string, error) {
+	ctx = legacyTenant(ctx)
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 	for {
@@ -229,7 +254,7 @@ type generateFunc func(context.Context, state.Run, string, string, string, model
 
 func (a *Activities) manager(ctx context.Context, in ManagerSpec, generate generateFunc, parallel bool) (ManagerResult, error) {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	var result ManagerResult
 	r, err := a.Store.Run(ctx, in.RunID)
 	if err != nil {
@@ -307,7 +332,7 @@ func strict(text string, v any) error {
 }
 func (a *Activities) Work(ctx context.Context, in WorkSpec) (WorkResult, error) {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	var result WorkResult
 	r, err := a.Store.Run(ctx, in.RunID)
 	if err != nil {
@@ -371,7 +396,7 @@ func encode(v any) json.RawMessage {
 
 func (a *Activities) Tool(ctx context.Context, in ToolSpec) error {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	step := toolStep(in.Round, in.Index)
 	if _, err := a.Store.ToolOutput(ctx, in.RunID, step); err == nil {
 		return nil
@@ -497,7 +522,7 @@ func (a *Activities) memory(ctx context.Context, runID, step string, call model.
 }
 func (a *Activities) Finalize(ctx context.Context, in FinishSpec) error {
 	defer heartbeat(ctx)()
-	ctx = state.WithOrganization(ctx, in.OrganizationID)
+	ctx = tenant(ctx, in.OrganizationID)
 	answer := ""
 	if in.Status == "completed" {
 		g, err := a.Store.Generation(ctx, in.RunID, managerStep(in.FinalRound))

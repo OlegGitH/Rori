@@ -111,6 +111,9 @@ func (d *Dispatcher) deliverDevice(ctx context.Context, command state.DeviceComm
 		}
 		input := any(command.JobID)
 		if workflowName == DeviceWorkflowNameV2 || workflowName == DeviceHTTPWorkflowNameV2 {
+			if !state.OrganizationBound(ctx) {
+				return state.ErrNoOrganization
+			}
 			input = DeviceInput{OrganizationID: state.OrganizationID(ctx), JobID: command.JobID}
 		}
 		_, err := d.Client.ExecuteWorkflow(ctx, client.StartWorkflowOptions{ID: command.WorkflowID, TaskQueue: d.Queue,
@@ -142,6 +145,11 @@ func (d *Dispatcher) deliver(ctx context.Context, c state.Command) error {
 		}
 		input := any(c.RunID)
 		if workflowName == WorkflowNameV2 || workflowName == WorkflowNameV3 {
+			// The workflow carries its tenant in history; starting one without
+			// an explicit organization would file its work under bootstrap.
+			if !state.OrganizationBound(ctx) {
+				return state.ErrNoOrganization
+			}
 			input = RunInput{OrganizationID: state.OrganizationID(ctx), RunID: c.RunID}
 		}
 		_, err := d.Client.ExecuteWorkflow(ctx, client.StartWorkflowOptions{ID: c.WorkflowID, TaskQueue: d.Queue,

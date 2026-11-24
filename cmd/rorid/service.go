@@ -58,6 +58,13 @@ func runService(ctx context.Context, log *slog.Logger, config startupConfig, loo
 		return err
 	}
 	defer store.Close()
+	// API and worker processes serve tenants: a store call that names no
+	// organization is a bug, and must fail rather than use the bootstrap one.
+	if config.StrictTenancy && (config.Mode == "api" || config.Mode == "worker") {
+		state.RequireOrganization(true)
+		defer state.RequireOrganization(false)
+		log.Info("tenancy.strict", "mode", config.Mode)
+	}
 	if config.Environment == "production" && (config.Mode == "api" || config.Mode == "worker") {
 		if err := verifyRuntimeDatabaseRole(ctx, store); err != nil {
 			return err

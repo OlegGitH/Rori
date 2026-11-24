@@ -67,6 +67,29 @@ func TestLoadStartupConfigValidatesAllModes(t *testing.T) {
 	}
 }
 
+func TestTenancyStrictDefaultsOnInProductionOnly(t *testing.T) {
+	for _, test := range []struct {
+		raw, environment string
+		want             bool
+	}{
+		{"", "production", true}, {"", "development", false}, {"", "test", false},
+		{"false", "production", false}, {"true", "development", true}, {"1", "development", true},
+	} {
+		got, err := tenancyStrict(func(key string) string {
+			if key == "RORI_TENANCY_STRICT" {
+				return test.raw
+			}
+			return ""
+		}, test.environment)
+		if err != nil || got != test.want {
+			t.Errorf("RORI_TENANCY_STRICT=%q in %s: %v %v", test.raw, test.environment, got, err)
+		}
+	}
+	if _, err := tenancyStrict(func(string) string { return "maybe" }, "production"); err == nil {
+		t.Fatal("an unreadable setting was accepted")
+	}
+}
+
 func TestBootstrapTokenPolicy(t *testing.T) {
 	tests := []struct {
 		name, environment string

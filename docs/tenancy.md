@@ -94,6 +94,14 @@ Every table holds one tenant's rows under forced row-level security, except:
   `radar_forecasts` and the other tables of migration 00011), which is the same
   for everyone and read-only to the API.
 
+In production the API and worker also refuse any database call that names no
+organization (`RORI_TENANCY_STRICT`, on by default there). Without it, code
+that forgot to set a tenant would quietly use the bootstrap organization; with
+it, the call fails and the log shows `organization context is required`. Runs
+and computer jobs started before tenancy existed still belong to the bootstrap
+organization explicitly. Setting `RORI_TENANCY_STRICT=false` restores the old
+fallback while a failing path is fixed.
+
 An integration test checks every migrated table against this list, so a new
 table without tenant isolation fails CI until it is isolated or deliberately
 added here. Rate limits apply per user and per organization, and PDF builds
@@ -104,7 +112,8 @@ allow one at a time per organization, so a busy tenant slows only itself.
 1. Set `RORI_PLATFORM_ADMIN_EMAILS` and confirm the log line
    `platform.admins_seeded … granted=1`.
 2. Production: bootstrap token off, personal tokens or WorkOS sign-in on
-   ([security and authority](security-and-authority.md)).
+   ([security and authority](security-and-authority.md)). Leave
+   `RORI_TENANCY_STRICT` unset (on) and confirm the log line `tenancy.strict`.
 3. Create each tenant, set limits, hand over the first token.
 4. Share only the projects each tenant should see, then sign in as that tenant's
    administrator and open **Shared Projects** to check what they see.

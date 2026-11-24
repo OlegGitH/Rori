@@ -237,3 +237,31 @@ func TestDispatcherPropagatesRepositoryFailuresAndServeStops(t *testing.T) {
 		t.Fatal("dispatcher did not stop")
 	}
 }
+
+func TestDispatcherRefusesToStartATenantWorkflowWithoutAnOrganization(t *testing.T) {
+	// No ExecuteWorkflow expectation: the mock fails the test if one is made.
+	dispatcher := testDispatcher(&dispatcherRepositoryFake{}, mocks.NewClient(t))
+	if err := dispatcher.deliver(context.Background(), state.Command{RunID: "run", Command: "start", WorkflowID: "workflow", WorkflowName: WorkflowNameV3}); !errors.Is(err, state.ErrNoOrganization) {
+		t.Fatal("run workflow started without a tenant:", err)
+	}
+	if err := dispatcher.deliverDevice(context.Background(), state.DeviceCommand{JobID: "job", Command: "start", WorkflowID: "workflow", WorkflowName: DeviceHTTPWorkflowNameV2}); !errors.Is(err, state.ErrNoOrganization) {
+		t.Fatal("device workflow started without a tenant:", err)
+	}
+}
+
+func TestLegacyWorkflowStepsBelongToTheBootstrapOrganizationEvenWhenStrict(t *testing.T) {
+	state.RequireOrganization(true)
+	t.Cleanup(func() { state.RequireOrganization(false) })
+	if got := state.OrganizationID(tenant(context.Background(), "")); got != state.BootstrapOrganizationID {
+		t.Fatal("a pre-tenancy step lost its organization:", got)
+	}
+	if got := state.OrganizationID(tenant(context.Background(), "org-1")); got != "org-1" {
+		t.Fatal(got)
+	}
+	if got := state.OrganizationID(legacyTenant(state.WithOrganization(context.Background(), "org-2"))); got != "org-2" {
+		t.Fatal("a V2 wrapper's organization was replaced:", got)
+	}
+	if got := state.OrganizationID(legacyTenant(context.Background())); got != state.BootstrapOrganizationID {
+		t.Fatal(got)
+	}
+}
