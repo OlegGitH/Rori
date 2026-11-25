@@ -35,7 +35,7 @@ The same day the local stack was recovered after a disk-full event (PostgreSQL W
 
 ## Latest local fixes — 24 October
 
-The console candidate is **0.2.26**. The shared runtime is patched to **Next.js 16.4.3**; the clean-install npm audit reports no known advisories in either production dependencies or the complete development dependency tree. This audit is not a penetration test. The earlier rendered-component tests reproduced three problems and verified their fixes:
+The console candidate is **0.2.26**. The shared runtime is patched to **Next.js 16.4.6** (from 16.4.3 on 25 November 2026, for seven moderate advisories in caching, image optimization and response handling); the production npm audit reports no known advisories. This audit is not a penetration test. The earlier rendered-component tests reproduced three problems and verified their fixes:
 
 - An older backend poll could replace newer records or mark a recovered connection offline. Snapshot and readiness requests now discard stale responses and stop publishing after unmount.
 - A typed rotation key could appear when selecting a different credential. Changing or closing credential controls clears the rotation draft.
