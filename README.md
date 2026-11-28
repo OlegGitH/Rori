@@ -300,7 +300,9 @@ together.
 
 Read the full [architecture](docs/architecture.md), the
 [domain model](docs/domain-model.md) and
-[execution and recovery](docs/execution-and-recovery.md).
+[execution and recovery](docs/execution-and-recovery.md). For the whole system
+on one page, see the [architecture atlas](docs/architecture/README.md), and for
+the applications built on Rori, the [projects overview](docs/projects/README.md).
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -336,7 +338,8 @@ They have no browser or login automation. Every console screen is labelled
 **Operational**, **Derived**, **Demonstration** or **Planned**, so you can see
 which data is live. Release blockers and the evidence still required are tracked
 in [P0 release hardening](docs/p0-release-hardening.md) and the
-[completion plan](docs/completion-plan.md).
+[completion plan](docs/completion-plan.md). What changed in each version is in
+the [changelog](CHANGELOG.md).
 
 ## Roadmap
 
@@ -357,12 +360,14 @@ in [P0 release hardening](docs/p0-release-hardening.md) and the
 | Topic | Read |
 | --- | --- |
 | Install, operate and upgrade | [Operator guide](docs/operator-guide.md) · [Operations](docs/operations.md) |
-| How it is built | [Architecture](docs/architecture.md) · [Domain model](docs/domain-model.md) · [Execution and recovery](docs/execution-and-recovery.md) |
+| How it is built | [Architecture](docs/architecture.md) · [Architecture atlas](docs/architecture/README.md) · [Domain model](docs/domain-model.md) · [Execution and recovery](docs/execution-and-recovery.md) |
+| Applications | [Projects overview](docs/projects/README.md) |
 | Security model | [Security and authority](docs/security-and-authority.md) · [Threat model](docs/security/threat-model.md) |
 | Clients and API | [API and clients](docs/api-and-clients.md) · [Web console](docs/web-console.md) |
 | Agents and computers | [Computer agents](docs/computer-agents.md) · [Alien agents](docs/alien-agents.md) · [Model providers](docs/model-providers-and-token-efficiency.md) |
 | Teams | [Tenants, roles and shared projects](docs/tenancy.md) · [Notifications](docs/notifications.md) |
 | Quality | [Testing](docs/testing.md) |
+| Help and changes | [Support](SUPPORT.md) · [Changelog](CHANGELOG.md) · [Production roadmap](docs/production-roadmap.md) |
 | Everything else | [Documentation index](docs/README.md) |
 
 The same documentation is built into the console under **Settings → Docs**.

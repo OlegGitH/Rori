@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+  <title id="t">Rori</title>
+  <desc id="d">Rori, the self-hosted control plane for durable, reviewed AI agent work under exact human authority. Social preview image, 1280 by 640.</desc>
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.1" fill="#2a332c"/>
+    </pattern>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 150) scale(640 460)">
+      <stop offset="0" stop-color="#a87955" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#a87955" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#111612" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#111612" stop-opacity=".0"/>
+      <stop offset="1" stop-color="#111612" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="#111612"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <rect width="1280" height="640" fill="url(#fade)"/>
+
+  <!-- Banner content (docs/assets/readme/banner.svg), centered -->
+  <g transform="translate(0 104)">
+    <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <!-- Logo and wordmark -->
+      <rect x="64" y="68" width="68" height="68" rx="17" fill="#a87955"/>
+      <path transform="translate(78 82) scale(1.667)" d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" fill="none" stroke="#fbf6ee" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="152" y="123" font-size="58" font-weight="700" fill="#f5f0e7" letter-spacing="-1">Rori</text>
+  
+      <text x="66" y="190" font-size="13" font-weight="700" fill="#d9ab83" letter-spacing="2.6">SELF-HOSTED CONTROL PLANE FOR AI AGENTS</text>
+      <text x="64" y="232" font-size="31" font-weight="650" fill="#f5f0e7" letter-spacing="-.4">Durable, reviewed agent work</text>
+      <text x="64" y="270" font-size="31" font-weight="650" fill="#c7c0b5" letter-spacing="-.4">under exact human authority.</text>
+  
+      <!-- Capability chips -->
+      <g font-size="13" font-weight="600">
+        <rect x="64" y="304" width="164" height="32" rx="16" fill="#1c3026" stroke="#355f45"/>
+        <text x="146" y="325" text-anchor="middle" fill="#8fc7a2">Temporal-backed runs</text>
+        <rect x="238" y="304" width="148" height="32" rx="16" fill="#322a23" stroke="#6f5743"/>
+        <text x="312" y="325" text-anchor="middle" fill="#d9ab83">Independent critic</text>
+        <rect x="396" y="304" width="132" height="32" rx="16" fill="#342a1c" stroke="#6f5934"/>
+        <text x="462" y="325" text-anchor="middle" fill="#e0b675">Exact approvals</text>
+        <rect x="538" y="304" width="184" height="32" rx="16" fill="#1c2a31" stroke="#3c5866"/>
+        <text x="630" y="325" text-anchor="middle" fill="#9cc3d6">Signed computer agents</text>
+      </g>
+  
+      <!-- Run timeline panel -->
+      <rect x="772" y="44" width="452" height="312" rx="16" fill="#181e1a" stroke="#323c34"/>
+      <text x="798" y="80" font-size="11" font-weight="700" fill="#8a847b" letter-spacing="1.8">MISSION · DURABLE RUN</text>
+      <rect x="1104" y="63" width="96" height="24" rx="12" fill="#1c3026" stroke="#355f45"/>
+      <text x="1152" y="79" font-size="10.5" font-weight="700" text-anchor="middle" fill="#8fc7a2" letter-spacing="1">COMPLETED</text>
+      <line x1="772" y1="100" x2="1224" y2="100" stroke="#2c352e"/>
+  
+      <line x1="806" y1="128" x2="806" y2="328" stroke="#374139" stroke-width="2"/>
+  
+      <g font-size="14.5" fill="#f5f0e7">
+        <circle cx="806" cy="128" r="7" fill="#1c2a31" stroke="#9cc3d6" stroke-width="2"/>
+        <text x="828" y="133">Objective received</text>
+        <circle cx="806" cy="168" r="7" fill="#2b2632" stroke="#c6b0d2" stroke-width="2"/>
+        <text x="828" y="173">Executive delegated 4 bounded jobs</text>
+        <circle cx="806" cy="208" r="7" fill="#1c2a31" stroke="#9cc3d6" stroke-width="2"/>
+        <text x="828" y="213">Research + engineering within budget</text>
+        <circle cx="806" cy="248" r="7" fill="#322a23" stroke="#d9ab83" stroke-width="2"/>
+        <text x="828" y="253">Critic: revise → accepted</text>
+        <circle cx="806" cy="288" r="7" fill="#342a1c" stroke="#e0b675" stroke-width="2"/>
+        <text x="828" y="293">command.run approved once</text>
+        <circle cx="806" cy="328" r="7" fill="#5f8d6c" stroke="#8fc7a2" stroke-width="2"/>
+        <path d="M802.5 328l2.5 2.5 4.5-5" fill="none" stroke="#111612" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="828" y="333">Signed receipt · result saved</text>
+      </g>
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8a847b" text-anchor="end">
+        <text x="1200" y="133">console</text>
+        <text x="1200" y="173">temporal</text>
+        <text x="1200" y="213">$0.62/$25</text>
+        <text x="1200" y="253">JOB-059</text>
+        <text x="1200" y="293">APR-014</text>
+        <text x="1200" y="333">DEV-003</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Footer -->
+  <line x1="64" y1="540" x2="1216" y2="540" stroke="#2c352e"/>
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600">
+    <text x="64" y="580" fill="#8a847b">Go · Next.js · Temporal · PostgreSQL · Apache-2.0</text>
+    <text x="1216" y="580" fill="#c7c0b5" text-anchor="end">github.com/OlegGitH/Rori</text>
+  </g>
+</svg>
