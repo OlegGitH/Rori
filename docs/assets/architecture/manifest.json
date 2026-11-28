@@ -1,0 +1,58 @@
+{
+  "title": "Rori architecture atlas",
+  "review_date": "2026-11-24",
+  "source_revision": "f811e40",
+  "width": 2400,
+  "height": 6311,
+  "poster": "rori-architecture-infographic.svg",
+  "views": [
+    {
+      "file": "01-system-context.svg",
+      "title": "System context \u00b7 who delegates, decides and executes",
+      "width": 2400,
+      "height": 510
+    },
+    {
+      "file": "02-runtime-containers.svg",
+      "title": "Runtime containers \u00b7 the durable control plane",
+      "width": 2400,
+      "height": 1130
+    },
+    {
+      "file": "03-durable-execution.svg",
+      "title": "Dynamic view \u00b7 one objective becomes reviewed work",
+      "width": 2400,
+      "height": 710
+    },
+    {
+      "file": "04-authority-and-tools.svg",
+      "title": "Trust and authority \u00b7 a model request is never permission",
+      "width": 2400,
+      "height": 735
+    },
+    {
+      "file": "05-data-and-components.svg",
+      "title": "Data and component view \u00b7 ownership, lineage and controls",
+      "width": 2400,
+      "height": 645
+    },
+    {
+      "file": "06-collaborators-and-applications.svg",
+      "title": "Collaborators and product boundary \u00b7 shared control, scoped work",
+      "width": 2400,
+      "height": 660
+    },
+    {
+      "file": "07-deployment.svg",
+      "title": "Deployment view \u00b7 local topology and the defined cloud target",
+      "width": 2400,
+      "height": 700
+    },
+    {
+      "file": "08-architecture-review.svg",
+      "title": "Architecture review \u00b7 preserve the boundaries, close the evidence gaps",
+      "width": 2400,
+      "height": 455
+    }
+  ]
+}

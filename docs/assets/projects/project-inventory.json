@@ -1,0 +1,222 @@
+{
+  "title": "Rori — created projects overview",
+  "review_date": "2026-11-24",
+  "revision": "f811e40",
+  "width": 2800,
+  "height": 2240,
+  "poster": "rori-projects-overview.svg",
+  "created_project_count": 11,
+  "groups": [
+    {
+      "id": "research",
+      "title": "Research & intelligence",
+      "color": "#347775",
+      "summary": "Observe, investigate and develop evidence"
+    },
+    {
+      "id": "build",
+      "title": "Capture & build",
+      "color": "#ac6543",
+      "summary": "Turn information and ideas into useful work"
+    },
+    {
+      "id": "govern",
+      "title": "Protect & execute",
+      "color": "#596b91",
+      "summary": "Investigate risk and verify external effects"
+    }
+  ],
+  "projects": [
+    {
+      "ref": "PRJ-001",
+      "name": "Rori v1.0",
+      "group": "platform",
+      "source": "web/package.json",
+      "version_kind": "console",
+      "purpose": "Shared control plane for durable, reviewed agent work.",
+      "built": [
+        "Project context · tasks · models · budgets",
+        "Human approvals · Alien handoffs · audit"
+      ],
+      "saved_stage": "testing",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "README.md",
+      "code_version": "0.2.38",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-003",
+      "name": "World Future Radar",
+      "group": "research",
+      "source": "web/radar/package.json",
+      "purpose": "Follow science, technology and emerging developments.",
+      "built": [
+        "Science library, source checks and editorial reviews",
+        "Forecast catalog, revisions and publication controls"
+      ],
+      "saved_stage": "review",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/world-future-radar.md",
+      "code_version": "0.2.0",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-004",
+      "name": "Fly-Brain NeuroAI",
+      "group": "research",
+      "source": "web/fly-brain/server.mjs",
+      "purpose": "Map neuroscience and AI ideas in a shared workspace.",
+      "built": [
+        "Persisted ideas, editing, import and export",
+        "Version checks and continuation across browsers"
+      ],
+      "saved_stage": "ready",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/fly-brain.md",
+      "code_version": "0.1.2",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-006",
+      "name": "Investment Idea Lab",
+      "group": "research",
+      "source": "web/investment-lab/package.json",
+      "purpose": "Examine investment hypotheses, evidence and downside.",
+      "built": [
+        "Strategy library, market/news views and idea cards",
+        "Read-only adapters and tracked research tasks"
+      ],
+      "saved_stage": "review",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/investment-idea-lab.md",
+      "code_version": "0.2.7",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-010",
+      "name": "Citizen Scientist Lab",
+      "group": "research",
+      "source": "web/scientist-lab/package.json",
+      "purpose": "Develop reproducible studies and research outputs.",
+      "built": [
+        "Research records, protocols and local experiments",
+        "Markdown / LaTeX writing, files and bibliography"
+      ],
+      "saved_stage": "ready",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/citizen-scientist-lab.md",
+      "code_version": "0.3.0",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-005",
+      "name": "Telegram Intelligence Inbox",
+      "group": "build",
+      "source": "web/inbox/package.json",
+      "purpose": "Keep useful Telegram messages searchable and traceable.",
+      "built": [
+        "Polling bot, source history and manual tags",
+        "Keyword search and frozen Markdown exports"
+      ],
+      "saved_stage": "development",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/telegram-inbox-pilot.md",
+      "code_version": "0.2.0",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-009",
+      "name": "IncomeManager",
+      "group": "build",
+      "source": "web/income-manager/package.json",
+      "purpose": "Turn income opportunities into reviewable experiments.",
+      "built": [
+        "Opportunity scenarios, tasks and pilot evidence",
+        "Gated digital storefront and payment integration"
+      ],
+      "saved_stage": "ready",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/income-manager.md",
+      "code_version": "0.2.1",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-012",
+      "name": "Mobile App Studio",
+      "group": "build",
+      "source": "web/mobile-studio/package.json",
+      "purpose": "Assess mobile ideas and hand off approved prototypes.",
+      "built": [
+        "Saved ideas, scoped assessments and exact decisions",
+        "Implementation handoffs and release prerequisites"
+      ],
+      "saved_stage": "review",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/mobile-app-studio.md",
+      "code_version": "0.1.3",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-013",
+      "name": "Agent Plugin Studio",
+      "group": "build",
+      "source": "web/plugin-studio/package.json",
+      "purpose": "Shape agent skills, connectors and plugin projects.",
+      "built": [
+        "Idea board, reviewed prompts and tracked work",
+        "Deployment plans and Health Sentinel library"
+      ],
+      "saved_stage": "review",
+      "saved_deployment": "online",
+      "saved_date": "2026-11-11",
+      "documentation": "docs/agent-plugin-studio.md",
+      "code_version": "0.1.2",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    },
+    {
+      "ref": "PRJ-023",
+      "name": "CyberGuard",
+      "group": "govern",
+      "source": "web/cyberguard/server.mjs",
+      "purpose": "Investigate security observations and scoped protection.",
+      "built": [
+        "Events, cases, evidence and agent investigations",
+        "Approved gateway policies and signed receipts"
+      ],
+      "saved_stage": null,
+      "saved_deployment": null,
+      "saved_date": "2026-11-15",
+      "evidence_label": "Evidence: local operational foundation · 15 Nov",
+      "creation_evidence": "artifacts/cyberguard-20261114/summary.json",
+      "documentation": "docs/cyberguard.md",
+      "code_version": "0.2.0"
+    },
+    {
+      "ref": "PRJ-014",
+      "name": "AgentReconcile",
+      "group": "govern",
+      "source": "agentreconcile/cmd/agentreconcile/main.go",
+      "purpose": "Establish whether an agent's business action happened.",
+      "built": [
+        "Durable operation journal and outcome verification",
+        "GitHub ticket / Stripe refund connector code"
+      ],
+      "saved_stage": "review",
+      "saved_deployment": "not_deployed",
+      "saved_date": "2026-11-11",
+      "documentation": "agentreconcile/README.md",
+      "code_version": "0.2.0",
+      "creation_evidence": ".paro/restart-20261111/projects.json"
+    }
+  ],
+  "evidence_basis": "10 active records in saved snapshot of 2026-11-11 plus CyberGuard PRJ-023 creation/delivery evidence of 2026-11-14/15; source reviewed 2026-11-24",
+  "live_status": "Project records were not refreshed from a live API; current project uptime is not asserted."
+}

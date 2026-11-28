@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="710" viewBox="0 0 2400 710" role="img" aria-labelledby="title description">
+<title id="title">Rori — Dynamic view · one objective becomes reviewed work</title>
+<desc id="description">Source-reviewed architecture. Dynamic view · one objective becomes reviewed work</desc>
+<defs>
+<style>
+text { font-family: 'Arial', 'Helvetica Neue', sans-serif; fill: #193735; }
+.overline { font-size: 18px; font-weight: 700; letter-spacing: 2.8px; fill: #626e67; }
+.hero { font-size: 78px; font-weight: 700; letter-spacing: -2px; }
+.dek { font-size: 27px; fill: #53635c; }
+.section { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+.sub { font-size: 22px; fill: #53635c; }
+.type { font-size: 16px; font-weight: 700; letter-spacing: 1px; fill: #466e67; }
+.name { font-size: 27px; font-weight: 700; }
+.body { font-size: 22px; }
+.small { font-size: 19px; fill: #53635c; }
+.edge-label { font-size: 19px; font-weight: 700; }
+.boundary-label { font-size: 18px; font-weight: 700; letter-spacing: 1.2px; }
+.line { fill: none; stroke: #56716a; stroke-width: 2.4; }
+.async { stroke-dasharray: 9 6; }
+.authority { stroke: #b35c36; }
+.rule { stroke: #d3d9cf; stroke-width: 1.5; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#56716a" stroke-width="1.6"/></marker>
+<marker id="approval-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#b35c36" stroke-width="1.6"/></marker>
+</defs>
+<rect width="2400" height="710" fill="#f8f8f2"/>
+<text x="64" y="48" class="overline">03</text>
+<text x="125" y="50" class="section">Dynamic view · one objective becomes reviewed work</text>
+<text x="64" y="90" class="sub">V3 is the default for resumable specialists. Workflow code orchestrates deterministically; activities perform I/O.</text>
+<text x="64" y="690" class="small">Evidence: S03–S06 · These are logical steps inside API/worker processes. Defaults are frozen per run and can be configured.</text>
+<g data-node="03-durable-execution-submit"><rect x="64" y="140" width="490" height="175" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="88" y="169" class="type">1 · API TRANSACTION</text>
+<text x="88" y="206" class="name">Accept a durable run</text>
+<text x="88" y="241" class="body">Validate Idempotency-Key and scope</text>
+<text x="88" y="271" class="body">Freeze tools, roles, routes and budgets</text>
+<text x="88" y="301" class="body">Commit run + event + start outbox</text>
+</g>
+<g data-node="03-durable-execution-dispatch"><rect x="645" y="140" width="490" height="175" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="669" y="169" class="type">2 · API → TEMPORAL</text>
+<text x="669" y="206" class="name">Dispatch / resume</text>
+<text x="669" y="241" class="body">Retry delivery with stable workflow ID</text>
+<text x="669" y="271" class="body">PrepareRunV2 → ManagerV3</text>
+<text x="669" y="301" class="body">Workflow waits survive restarts</text>
+</g>
+<g data-node="03-durable-execution-delegate"><rect x="1226" y="140" width="490" height="175" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="1250" y="169" class="type">3 · WORKER ACTIVITIES</text>
+<text x="1250" y="206" class="name">Executive delegates</text>
+<text x="1250" y="241" class="body">Research and engineering in parallel</text>
+<text x="1250" y="271" class="body">Independent critic follows each job</text>
+<text x="1250" y="301" class="body">Reviews return to executive context</text>
+</g>
+<g data-node="03-durable-execution-finish"><rect x="1807" y="140" width="490" height="175" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="1831" y="169" class="type">4 · WORKER → POSTGRESQL</text>
+<text x="1831" y="206" class="name">Synthesize and finalize</text>
+<text x="1831" y="241" class="body">Commit final state and answer</text>
+<text x="1831" y="271" class="body">Save results, evidence and events</text>
+<text x="1831" y="301" class="body">Client polls run / ordered events</text>
+</g>
+<path d="M554,235 L645,235" class="line async" marker-end="url(#arrow)"/>
+<rect x="510.25" y="329" width="177.5" height="28" rx="5" fill="#f8f8f2"/>
+<text x="599" y="350" class="edge-label" text-anchor="middle">outbox delivery</text>
+<path d="M1135,235 L1226,235" class="line async" marker-end="url(#arrow)"/>
+<rect x="1096.5" y="329" width="167.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="1180" y="350" class="edge-label" text-anchor="middle">activity tasks</text>
+<path d="M1716,235 L1807,235" class="line" marker-end="url(#arrow)"/>
+<rect x="1667.0" y="329" width="188.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="1761" y="350" class="edge-label" text-anchor="middle">reviewed results</text>
+<rect x="40" y="397" width="1660" height="245" rx="18" fill="none" stroke="#9aaa9f" stroke-width="1.8" stroke-dasharray="3 7"/>
+<text x="62" y="427" class="boundary-label">SPECIALIST TURN LOOP · POSTGRESQL CHECKPOINTS</text>
+<g data-node="03-durable-execution-turn"><rect x="64" y="455" width="450" height="150" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="88" y="484" class="type">WORKER · SPECIALISTTURN</text>
+<text x="88" y="521" class="name">Rebuild and generate</text>
+<text x="88" y="556" class="body">Assignment + checkpoint + later turns</text>
+<text x="88" y="586" class="body">Budget admission before provider call</text>
+</g>
+<g data-node="03-durable-execution-tool"><rect x="645" y="455" width="450" height="150" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="669" y="484" class="type">WORKER · SPECIALISTTOOL</text>
+<text x="669" y="521" class="name">Run / await one tool</text>
+<text x="669" y="556" class="body">Save output by deterministic call step</text>
+<text x="669" y="586" class="body">Approval or device wait heartbeats</text>
+</g>
+<g data-node="03-durable-execution-report"><rect x="1226" y="455" width="450" height="150" rx="12" fill="#edf4ef" stroke="#82a99b" stroke-width="1.8"/>
+<text x="1250" y="484" class="type">WORKER · STRUCTURED CONTRACT</text>
+<text x="1250" y="521" class="name">submit_report</text>
+<text x="1250" y="556" class="body">Ends job; persist observed evidence</text>
+<text x="1250" y="586" class="body">Failed job can continue via resume_job</text>
+</g>
+<path d="M514,530 L645,530" class="line" marker-end="url(#arrow)"/>
+<rect x="517.5" y="491" width="125.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="580" y="512" class="edge-label" text-anchor="middle">tool calls</text>
+<path d="M1095,530 L1226,530" class="line" marker-end="url(#arrow)"/>
+<rect x="1087.0" y="491" width="146.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="1160" y="512" class="edge-label" text-anchor="middle">report ready</text>
+<path d="M870,605 L870,625 L280,625 L280,605" class="line async" marker-end="url(#arrow)"/>
+<rect x="392.5" y="604" width="335.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="560" y="625" class="edge-label" text-anchor="middle">saved tool results → next turn</text>
+<line x1="1770" y1="417" x2="1770" y2="572" stroke="#c48c6b" stroke-width="4"/>
+<text x="1790" y="440" class="name">Recovery contract</text>
+<text x="1790" y="477" class="body">Retry activities; reuse saved steps.</text>
+<text x="1790" y="507" class="body">Park on provider / budget exhaustion.</text>
+<text x="1790" y="537" class="body">Unknown external effects need review.</text>
+<text x="1790" y="567" class="body">No universal exactly-once guarantee.</text>
+</svg>

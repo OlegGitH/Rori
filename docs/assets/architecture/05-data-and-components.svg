@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="645" viewBox="0 0 2400 645" role="img" aria-labelledby="title description">
+<title id="title">Rori — Data and component view · ownership, lineage and controls</title>
+<desc id="description">Source-reviewed architecture. Data and component view · ownership, lineage and controls</desc>
+<defs>
+<style>
+text { font-family: 'Arial', 'Helvetica Neue', sans-serif; fill: #193735; }
+.overline { font-size: 18px; font-weight: 700; letter-spacing: 2.8px; fill: #626e67; }
+.hero { font-size: 78px; font-weight: 700; letter-spacing: -2px; }
+.dek { font-size: 27px; fill: #53635c; }
+.section { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+.sub { font-size: 22px; fill: #53635c; }
+.type { font-size: 16px; font-weight: 700; letter-spacing: 1px; fill: #466e67; }
+.name { font-size: 27px; font-weight: 700; }
+.body { font-size: 22px; }
+.small { font-size: 19px; fill: #53635c; }
+.edge-label { font-size: 19px; font-weight: 700; }
+.boundary-label { font-size: 18px; font-weight: 700; letter-spacing: 1.2px; }
+.line { fill: none; stroke: #56716a; stroke-width: 2.4; }
+.async { stroke-dasharray: 9 6; }
+.authority { stroke: #b35c36; }
+.rule { stroke: #d3d9cf; stroke-width: 1.5; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#56716a" stroke-width="1.6"/></marker>
+<marker id="approval-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#b35c36" stroke-width="1.6"/></marker>
+</defs>
+<rect width="2400" height="645" fill="#f8f8f2"/>
+<text x="64" y="48" class="overline">05</text>
+<text x="125" y="50" class="section">Data and component view · ownership, lineage and controls</text>
+<text x="64" y="90" class="sub">The API and activities call typed repositories. Private records are tenant-scoped; shared identity and reference data have explicit exceptions.</text>
+<text x="64" y="625" class="small">Evidence: S03, S06–S08, S12–S14 · Relationships are conceptual; the evidence notebook lists schema and source locations.</text>
+<g data-node="05-data-and-components-project"><rect x="64" y="145" width="390" height="145" rx="12" fill="#eaf1f3" stroke="#90a9b4" stroke-width="1.8"/>
+<text x="88" y="174" class="type">APPLICATION RECORD · POSTGRESQL</text>
+<text x="88" y="211" class="name">Project / objective</text>
+<text x="88" y="246" class="body">Owns bounded work and inputs</text>
+<text x="88" y="276" class="body">Versioned Alien project context</text>
+</g>
+<g data-node="05-data-and-components-run"><rect x="645" y="145" width="390" height="145" rx="12" fill="#eaf1f3" stroke="#90a9b4" stroke-width="1.8"/>
+<text x="669" y="174" class="type">APPLICATION RECORD · POSTGRESQL</text>
+<text x="669" y="211" class="name">Session / run</text>
+<text x="669" y="246" class="body">Frozen config and conversation</text>
+<text x="669" y="276" class="body">Checkpoints; model attempts</text>
+</g>
+<g data-node="05-data-and-components-job"><rect x="1226" y="145" width="390" height="145" rx="12" fill="#eaf1f3" stroke="#90a9b4" stroke-width="1.8"/>
+<text x="1250" y="174" class="type">APPLICATION RECORD · POSTGRESQL</text>
+<text x="1250" y="211" class="name">Job / result / evidence</text>
+<text x="1250" y="246" class="body">Delegation, review, continuation</text>
+<text x="1250" y="276" class="body">Observed vs model-authored</text>
+</g>
+<g data-node="05-data-and-components-decision"><rect x="1807" y="145" width="490" height="145" rx="12" fill="#eaf1f3" stroke="#90a9b4" stroke-width="1.8"/>
+<text x="1831" y="174" class="type">APPLICATION RECORD · POSTGRESQL</text>
+<text x="1831" y="211" class="name">Decision / approval / action</text>
+<text x="1831" y="246" class="body">Human adoption or exact authority</text>
+<text x="1831" y="276" class="body">Immutable accepted / settled content</text>
+</g>
+<path d="M454,220 L645,220" class="line" marker-end="url(#arrow)"/>
+<rect x="482.25" y="308" width="135.5" height="28" rx="5" fill="#f8f8f2"/>
+<text x="550" y="329" class="edge-label" text-anchor="middle">scopes work</text>
+<path d="M1035,220 L1226,220" class="line" marker-end="url(#arrow)"/>
+<rect x="1051.75" y="308" width="156.5" height="28" rx="5" fill="#f8f8f2"/>
+<text x="1130" y="329" class="edge-label" text-anchor="middle">produces jobs</text>
+<path d="M1616,220 L1807,220" class="line" marker-end="url(#arrow)"/>
+<rect x="1607.5" y="308" width="209.0" height="28" rx="5" fill="#f8f8f2"/>
+<text x="1712" y="329" class="edge-label" text-anchor="middle">supports proposals</text>
+<line x1="64" y1="382" x2="64" y2="507" stroke="#90a9b4" stroke-width="4"/>
+<text x="84" y="405" class="name">Application truth · PostgreSQL</text>
+<text x="84" y="442" class="body">Organizations, projects, runs, jobs and evidence</text>
+<text x="84" y="472" class="body">Outboxes, approvals and external-action journal</text>
+<text x="84" y="502" class="body">Encrypted credentials; append-only audit events</text>
+<line x1="855" y1="382" x2="855" y2="507" stroke="#90a9b4" stroke-width="4"/>
+<text x="875" y="405" class="name">Execution truth · Temporal</text>
+<text x="875" y="442" class="body">Schedules what remains pending or retryable</text>
+<text x="875" y="472" class="body">History and visibility are separate databases</text>
+<text x="875" y="502" class="body">Workflow replay is not model-output replay</text>
+<line x1="1646" y1="382" x2="1646" y2="507" stroke="#82a99b" stroke-width="4"/>
+<text x="1666" y="405" class="name">Runtime controls · Go packages</text>
+<text x="1666" y="442" class="body">Model Steward → routes and outcome learning</text>
+<text x="1666" y="472" class="body">Sentinel → findings, incidents, quarantine</text>
+<text x="1666" y="502" class="body">Maintenance → scans, hooks, notifications</text>
+<text x="64" y="592" class="sub">Redis coordinates admission; JSON logs diagnose behavior. Neither replaces durable application records.</text>
+</svg>

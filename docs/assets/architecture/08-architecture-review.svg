@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="455" viewBox="0 0 2400 455" role="img" aria-labelledby="title description">
+<title id="title">Rori — Architecture review · preserve the boundaries, close the evidence gaps</title>
+<desc id="description">Source-reviewed architecture. Architecture review · preserve the boundaries, close the evidence gaps</desc>
+<defs>
+<style>
+text { font-family: 'Arial', 'Helvetica Neue', sans-serif; fill: #193735; }
+.overline { font-size: 18px; font-weight: 700; letter-spacing: 2.8px; fill: #626e67; }
+.hero { font-size: 78px; font-weight: 700; letter-spacing: -2px; }
+.dek { font-size: 27px; fill: #53635c; }
+.section { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+.sub { font-size: 22px; fill: #53635c; }
+.type { font-size: 16px; font-weight: 700; letter-spacing: 1px; fill: #466e67; }
+.name { font-size: 27px; font-weight: 700; }
+.body { font-size: 22px; }
+.small { font-size: 19px; fill: #53635c; }
+.edge-label { font-size: 19px; font-weight: 700; }
+.boundary-label { font-size: 18px; font-weight: 700; letter-spacing: 1.2px; }
+.line { fill: none; stroke: #56716a; stroke-width: 2.4; }
+.async { stroke-dasharray: 9 6; }
+.authority { stroke: #b35c36; }
+.rule { stroke: #d3d9cf; stroke-width: 1.5; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#56716a" stroke-width="1.6"/></marker>
+<marker id="approval-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#b35c36" stroke-width="1.6"/></marker>
+</defs>
+<rect width="2400" height="455" fill="#f8f8f2"/>
+<text x="64" y="48" class="overline">08</text>
+<text x="125" y="50" class="section">Architecture review · preserve the boundaries, close the evidence gaps</text>
+<text x="64" y="90" class="sub">Recommendations from source inspection, separate from implemented controls and the infrastructure target.</text>
+<text x="64" y="435" class="small">Reviewed 24 Nov 2026 · Repository f811e40 · C4 notation + transactional outbox references are linked in docs/architecture/README.md.</text>
+<line x1="64" y1="137" x2="64" y2="292" stroke="#82a99b" stroke-width="4"/>
+<text x="84" y="160" class="name">Preserve</text>
+<text x="84" y="197" class="body">Separate API, orchestration and effect execution.</text>
+<text x="84" y="227" class="body">Commit application state and outbox together.</text>
+<text x="84" y="257" class="body">Keep policy, scope and budgets frozen per run.</text>
+<text x="84" y="287" class="body">Treat untrusted tool results as data.</text>
+<line x1="855" y1="137" x2="855" y2="292" stroke="#c48c6b" stroke-width="4"/>
+<text x="875" y="160" class="name">Make guarantees explicit</text>
+<text x="875" y="197" class="body">Retries can occur; persist and reuse results.</text>
+<text x="875" y="227" class="body">Distinguish response from verified effect.</text>
+<text x="875" y="257" class="body">Unknown effects require operator investigation.</text>
+<text x="875" y="287" class="body">Audit append-only ≠ signed tamper-proof chain.</text>
+<line x1="1646" y1="137" x2="1646" y2="292" stroke="#a9956a" stroke-width="4"/>
+<text x="1666" y="160" class="name">Next engineering priorities</text>
+<text x="1666" y="197" class="body">Measure queue, outbox and approval-wait age.</text>
+<text x="1666" y="227" class="body">Exercise restore and regional failover.</text>
+<text x="1666" y="257" class="body">Audit API / worker decrypt privileges by purpose.</text>
+<text x="1666" y="287" class="body">Refresh older diagrams and truth registries.</text>
+<text x="64" y="382" class="sub">Scope: architecture and configuration scan; no secrets read, services changed, deployments performed, or runtime certification asserted.</text>
+</svg>

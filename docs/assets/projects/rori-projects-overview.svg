@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="2240" viewBox="0 0 2800 2240" role="img" aria-labelledby="title description">
+<title id="title">Rori — overview of 11 created projects</title>
+<desc id="description">Rori is the shared control plane. Research projects are World Future Radar, Fly-Brain NeuroAI, Investment Idea Lab and Citizen Scientist Lab. Capture and build projects are Telegram Intelligence Inbox, IncomeManager, Mobile App Studio and Agent Plugin Studio. Protection and execution projects are CyberGuard and AgentReconcile. Each project lists implemented features, source-code version and dated recorded status.</desc>
+<defs><style>
+text { font-family: Arial, 'Helvetica Neue', sans-serif; fill: #193735; }
+.eyebrow { font-size: 22px; font-weight: 700; letter-spacing: 3px; fill: #5c6e64; }
+.hero { font-size: 78px; font-weight: 700; letter-spacing: -1.8px; }
+.subtitle { font-size: 28px; fill: #53675d; }
+.hub-ref { font-size: 21px; font-weight: 700; letter-spacing: 1.3px; fill: #c1dcd0; }
+.hub-title { font-size: 43px; font-weight: 700; fill: #ffffff; }
+.hub-body { font-size: 28px; fill: #edf4ef; }
+.group-name { font-size: 35px; font-weight: 700; }
+.group-sub { font-size: 24px; fill: #53675d; }
+.ref { font-size: 20px; font-weight: 700; letter-spacing: 1.5px; fill: #5c6e64; }
+.version { font-size: 20px; font-weight: 700; letter-spacing: .6px; fill: #53675d; }
+.project-title { font-size: 34px; font-weight: 700; letter-spacing: -.3px; }
+.purpose { font-size: 26px; fill: #435f54; }
+.feature { font-size: 25px; }
+.saved { font-size: 22px; fill: #53675d; }
+.note-title { font-size: 32px; font-weight: 700; }
+.note { font-size: 26px; fill: #435f54; }
+.footer { font-size: 23px; fill: #53675d; }
+.line { stroke: #8aa497; stroke-width: 2.6; fill: none; }
+</style><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#8aa497" stroke-width="1.7"/></marker></defs>
+<rect width="2800" height="2240" fill="#f8f8f2"/>
+<rect x="0" y="0" width="2800" height="220" rx="0" fill="#eaf0e7" stroke="none" stroke-width="1.6"/>
+<text x="72" y="52" class="eyebrow">RORI  /  CREATED PROJECTS</text>
+<text x="72" y="138" class="hero">11 created projects. One connected portfolio.</text>
+<text x="74" y="190" class="subtitle">An overview of the products, research workspaces and execution services already created · reviewed 24 November 2026</text>
+<g data-node="PRJ-001">
+<rect x="740" y="260" width="1320" height="228" rx="12" fill="#214f45" stroke="#214f45" stroke-width="1.6"/>
+<text x="778" y="299" class="hub-ref">PRJ-001  ·  CONSOLE CODE v0.2.38  ·  SAVED STAGE: TESTING</text>
+<text x="778" y="354" class="hub-title">Rori · the shared agent control plane</text>
+<text x="778" y="402" class="hub-body">Durable work · reviewed handoffs · human approvals</text>
+<text x="778" y="446" class="hub-body">Project context · model routing · budgets · tenant records · audit</text>
+</g>
+<path d="M1400 488 V570 M504 570 H2296" class="line"/>
+<text x="1025" y="545" class="ref">PROJECT-SCOPED WORK AND RECORDS</text>
+<path d="M504 570 V607" class="line" marker-end="url(#arrow)"/>
+<path d="M1400 570 V607" class="line" marker-end="url(#arrow)"/>
+<path d="M2296 570 V607" class="line" marker-end="url(#arrow)"/>
+<rect x="72" y="631" width="7" height="49" rx="1" fill="#347775" stroke="none" stroke-width="1.6"/>
+<text x="95" y="655" class="group-name">Research &amp; intelligence</text>
+<text x="95" y="691" class="group-sub">Observe, investigate and develop evidence</text>
+<g data-node="PRJ-003">
+<rect x="72" y="729" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="73" y="730" width="862" height="5" rx="2" fill="#347775" stroke="none" stroke-width="1.6"/>
+<text x="98" y="764" class="ref">PRJ-003</text>
+<text x="910" y="764" class="version" text-anchor="end">CODE v0.2.0</text>
+<text x="98" y="812" class="project-title">World Future Radar</text>
+<text x="98" y="854" class="purpose">Follow science, technology and emerging developments.</text>
+<text x="98" y="902" class="feature">Science library, source checks and editorial reviews</text>
+<text x="98" y="936" class="feature">Forecast catalog, revisions and publication controls</text>
+<line x1="98" y1="959" x2="910" y2="959" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="98" y="992" class="saved">Saved stage: review · local online</text>
+</g>
+<g data-node="PRJ-004">
+<rect x="72" y="1037" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="73" y="1038" width="862" height="5" rx="2" fill="#347775" stroke="none" stroke-width="1.6"/>
+<text x="98" y="1072" class="ref">PRJ-004</text>
+<text x="910" y="1072" class="version" text-anchor="end">CODE v0.1.2</text>
+<text x="98" y="1120" class="project-title">Fly-Brain NeuroAI</text>
+<text x="98" y="1162" class="purpose">Map neuroscience and AI ideas in a shared workspace.</text>
+<text x="98" y="1210" class="feature">Persisted ideas, editing, import and export</text>
+<text x="98" y="1244" class="feature">Version checks and continuation across browsers</text>
+<line x1="98" y1="1267" x2="910" y2="1267" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="98" y="1300" class="saved">Saved stage: ready · local online</text>
+</g>
+<g data-node="PRJ-006">
+<rect x="72" y="1345" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="73" y="1346" width="862" height="5" rx="2" fill="#347775" stroke="none" stroke-width="1.6"/>
+<text x="98" y="1380" class="ref">PRJ-006</text>
+<text x="910" y="1380" class="version" text-anchor="end">CODE v0.2.7</text>
+<text x="98" y="1428" class="project-title">Investment Idea Lab</text>
+<text x="98" y="1470" class="purpose">Examine investment hypotheses, evidence and downside.</text>
+<text x="98" y="1518" class="feature">Strategy library, market/news views and idea cards</text>
+<text x="98" y="1552" class="feature">Read-only adapters and tracked research tasks</text>
+<line x1="98" y1="1575" x2="910" y2="1575" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="98" y="1608" class="saved">Saved stage: review · local online</text>
+</g>
+<g data-node="PRJ-010">
+<rect x="72" y="1653" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="73" y="1654" width="862" height="5" rx="2" fill="#347775" stroke="none" stroke-width="1.6"/>
+<text x="98" y="1688" class="ref">PRJ-010</text>
+<text x="910" y="1688" class="version" text-anchor="end">CODE v0.3.0</text>
+<text x="98" y="1736" class="project-title">Citizen Scientist Lab</text>
+<text x="98" y="1778" class="purpose">Develop reproducible studies and research outputs.</text>
+<text x="98" y="1826" class="feature">Research records, protocols and local experiments</text>
+<text x="98" y="1860" class="feature">Markdown / LaTeX writing, files and bibliography</text>
+<line x1="98" y1="1883" x2="910" y2="1883" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="98" y="1916" class="saved">Saved stage: ready · local online</text>
+</g>
+<rect x="968" y="631" width="7" height="49" rx="1" fill="#ac6543" stroke="none" stroke-width="1.6"/>
+<text x="991" y="655" class="group-name">Capture &amp; build</text>
+<text x="991" y="691" class="group-sub">Turn information and ideas into useful work</text>
+<g data-node="PRJ-005">
+<rect x="968" y="729" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="969" y="730" width="862" height="5" rx="2" fill="#ac6543" stroke="none" stroke-width="1.6"/>
+<text x="994" y="764" class="ref">PRJ-005</text>
+<text x="1806" y="764" class="version" text-anchor="end">CODE v0.2.0</text>
+<text x="994" y="812" class="project-title">Telegram Intelligence Inbox</text>
+<text x="994" y="854" class="purpose">Keep useful Telegram messages searchable and traceable.</text>
+<text x="994" y="902" class="feature">Polling bot, source history and manual tags</text>
+<text x="994" y="936" class="feature">Keyword search and frozen Markdown exports</text>
+<line x1="994" y1="959" x2="1806" y2="959" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="994" y="992" class="saved">Saved stage: development · local online</text>
+</g>
+<g data-node="PRJ-009">
+<rect x="968" y="1037" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="969" y="1038" width="862" height="5" rx="2" fill="#ac6543" stroke="none" stroke-width="1.6"/>
+<text x="994" y="1072" class="ref">PRJ-009</text>
+<text x="1806" y="1072" class="version" text-anchor="end">CODE v0.2.1</text>
+<text x="994" y="1120" class="project-title">IncomeManager</text>
+<text x="994" y="1162" class="purpose">Turn income opportunities into reviewable experiments.</text>
+<text x="994" y="1210" class="feature">Opportunity scenarios, tasks and pilot evidence</text>
+<text x="994" y="1244" class="feature">Gated digital storefront and payment integration</text>
+<line x1="994" y1="1267" x2="1806" y2="1267" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="994" y="1300" class="saved">Saved stage: ready · local online</text>
+</g>
+<g data-node="PRJ-012">
+<rect x="968" y="1345" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="969" y="1346" width="862" height="5" rx="2" fill="#ac6543" stroke="none" stroke-width="1.6"/>
+<text x="994" y="1380" class="ref">PRJ-012</text>
+<text x="1806" y="1380" class="version" text-anchor="end">CODE v0.1.3</text>
+<text x="994" y="1428" class="project-title">Mobile App Studio</text>
+<text x="994" y="1470" class="purpose">Assess mobile ideas and hand off approved prototypes.</text>
+<text x="994" y="1518" class="feature">Saved ideas, scoped assessments and exact decisions</text>
+<text x="994" y="1552" class="feature">Implementation handoffs and release prerequisites</text>
+<line x1="994" y1="1575" x2="1806" y2="1575" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="994" y="1608" class="saved">Saved stage: review · local online</text>
+</g>
+<g data-node="PRJ-013">
+<rect x="968" y="1653" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="969" y="1654" width="862" height="5" rx="2" fill="#ac6543" stroke="none" stroke-width="1.6"/>
+<text x="994" y="1688" class="ref">PRJ-013</text>
+<text x="1806" y="1688" class="version" text-anchor="end">CODE v0.1.2</text>
+<text x="994" y="1736" class="project-title">Agent Plugin Studio</text>
+<text x="994" y="1778" class="purpose">Shape agent skills, connectors and plugin projects.</text>
+<text x="994" y="1826" class="feature">Idea board, reviewed prompts and tracked work</text>
+<text x="994" y="1860" class="feature">Deployment plans and Health Sentinel library</text>
+<line x1="994" y1="1883" x2="1806" y2="1883" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="994" y="1916" class="saved">Saved stage: review · local online</text>
+</g>
+<rect x="1864" y="631" width="7" height="49" rx="1" fill="#596b91" stroke="none" stroke-width="1.6"/>
+<text x="1887" y="655" class="group-name">Protect &amp; execute</text>
+<text x="1887" y="691" class="group-sub">Investigate risk and verify external effects</text>
+<g data-node="PRJ-023">
+<rect x="1864" y="729" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="1865" y="730" width="862" height="5" rx="2" fill="#596b91" stroke="none" stroke-width="1.6"/>
+<text x="1890" y="764" class="ref">PRJ-023</text>
+<text x="2702" y="764" class="version" text-anchor="end">CODE v0.2.0</text>
+<text x="1890" y="812" class="project-title">CyberGuard</text>
+<text x="1890" y="854" class="purpose">Investigate security observations and scoped protection.</text>
+<text x="1890" y="902" class="feature">Events, cases, evidence and agent investigations</text>
+<text x="1890" y="936" class="feature">Approved gateway policies and signed receipts</text>
+<line x1="1890" y1="959" x2="2702" y2="959" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="1890" y="992" class="saved">Evidence: local operational foundation · 15 Nov</text>
+</g>
+<g data-node="PRJ-014">
+<rect x="1864" y="1037" width="864" height="284" rx="12" fill="#ffffff" stroke="#d1d9ce" stroke-width="1.6"/>
+<rect x="1865" y="1038" width="862" height="5" rx="2" fill="#596b91" stroke="none" stroke-width="1.6"/>
+<text x="1890" y="1072" class="ref">PRJ-014</text>
+<text x="2702" y="1072" class="version" text-anchor="end">CODE v0.2.0</text>
+<text x="1890" y="1120" class="project-title">AgentReconcile</text>
+<text x="1890" y="1162" class="purpose">Establish whether an agent&#x27;s business action happened.</text>
+<text x="1890" y="1210" class="feature">Durable operation journal and outcome verification</text>
+<text x="1890" y="1244" class="feature">GitHub ticket / Stripe refund connector code</text>
+<line x1="1890" y1="1267" x2="2702" y2="1267" stroke="#e0e5dc" stroke-width="1.4"/>
+<text x="1890" y="1300" class="saved">Saved stage: review · not deployed</text>
+</g>
+<line x1="1864" y1="1390" x2="1864" y2="1655" stroke="#9aac9d" stroke-width="4"/>
+<text x="1888" y="1415" class="note-title">One common operating layer</text>
+<text x="1888" y="1468" class="note">Each project keeps its own purpose and scope.</text>
+<text x="1888" y="1506" class="note">Rori tracks context, work and review.</text>
+<text x="1888" y="1544" class="note">Project apps use authenticated records.</text>
+<text x="1888" y="1582" class="note">AgentReconcile is an optional action service.</text>
+<text x="1888" y="1620" class="note">CyberGuard uses configured observations.</text>
+<line x1="1864" y1="1740" x2="1864" y2="1967" stroke="#9aac9d" stroke-width="4"/>
+<text x="1888" y="1765" class="note-title">Evidence behind this overview</text>
+<text x="1888" y="1818" class="note">Versions come from the checked-out code.</text>
+<text x="1888" y="1856" class="note">Saved stages are from 11 November 2026.</text>
+<text x="1888" y="1894" class="note">CyberGuard records were added 14–15 Nov.</text>
+<text x="1888" y="1932" class="note">Live project status could not be refreshed.</text>
+<line x1="72" y1="2021" x2="2728" y2="2021" stroke="#cdd8cc" stroke-width="1.7"/>
+<text x="72" y="2073" class="eyebrow">INVENTORY</text>
+<text x="285" y="2073" class="footer">1 shared platform  +  4 research projects  +  4 capture/build projects  +  2 protection/execution projects</text>
+<text x="72" y="2122" class="footer">Created-project evidence: 10 active records in the 11 Nov snapshot + CyberGuard PRJ-023 in the 14–15 Nov delivery records.</text>
+<text x="72" y="2163" class="footer">Archived acceptance fixtures are excluded. Saved ‘ready’ and ‘online’ labels describe dated project records, not production certification or current uptime.</text>
+<text x="2728" y="2210" class="ref" text-anchor="end">RORI  ·  PROJECT OVERVIEW  ·  2026-11-24  ·  f811e40</text>
+</svg>
