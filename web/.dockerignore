@@ -1,0 +1,18 @@
+node_modules
+.next
+**/.next
+**/*.tsbuildinfo
+playwright-report*
+test-results
+npm-debug.log
+
+# Build output, local dependencies and test artifacts are not source.
+**/.next-build-*
+**/node_modules
+**/playwright-report*
+**/test-results
+.env*
+!.env.example
+**/.env*
+!**/.env.example
+**/.next*

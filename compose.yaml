@@ -1,0 +1,219 @@
+# The project name is part of the volume names, so changing it would hide the data
+# of existing installations.
+name: paro
+
+# Images. With RORI_VERSION unset, both images are built from this checkout and
+# tagged "local"; nothing is published under that tag. Set RORI_VERSION to a
+# released version to download prebuilt images instead (./setup.sh does that when
+# the setting is present). See .env.example.
+x-backend: &backend
+  image: ghcr.io/oleggith/rori/backend:${RORI_VERSION:-local}
+  build: .
+
+# Settings that the API and the worker must agree on. Model defaults live here
+# and nowhere else in the installation.
+x-shared-environment: &shared-environment
+  DATABASE_URL: postgres://jarvis:${RORI_DB_PASSWORD:?run ./setup.sh or make configure first}@postgres:5432/paro?sslmode=disable
+  REDIS_URL: redis://redis:6379/0
+  TEMPORAL_ADDRESS: temporal:7233
+  TEMPORAL_NAMESPACE: jarvis
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.6-terra}
+  RORI_QUICK_MODEL: ${RORI_QUICK_MODEL:-openai::gpt-5.6-luna}
+  RORI_STANDARD_MODEL: ${RORI_STANDARD_MODEL:-openai::gpt-5.6-terra}
+  RORI_HARD_MODEL: ${RORI_HARD_MODEL:-openai::gpt-5.6-sol}
+  RORI_RESEARCH_MODEL: ${RORI_RESEARCH_MODEL:-google-gemini::gemini-3.5-flash-lite}
+  RORI_ENGINEERING_MODEL: ${RORI_ENGINEERING_MODEL:-anthropic::claude-sonnet-4-6}
+  RORI_CRITIC_MODEL: ${RORI_CRITIC_MODEL:-anthropic::claude-sonnet-4-6}
+  RORI_FALLBACK_MODELS: ${RORI_FALLBACK_MODELS:-}
+  RORI_RESEARCH_FALLBACK_MODELS: ${RORI_RESEARCH_FALLBACK_MODELS:-}
+  RORI_ENGINEERING_FALLBACK_MODELS: ${RORI_ENGINEERING_FALLBACK_MODELS:-}
+  RORI_CRITIC_FALLBACK_MODELS: ${RORI_CRITIC_FALLBACK_MODELS:-}
+  RORI_WEB_READ: ${RORI_WEB_READ:-allowlist}
+  RORI_GITHUB_TOKEN: ${RORI_GITHUB_TOKEN:-}
+  RORI_MCP_CALLS: ${RORI_MCP_CALLS:-on}
+  RORI_TENANCY_STRICT: ${RORI_TENANCY_STRICT:-}
+  RORI_VAULT_KEY_FILE: /run/secrets/vault_key
+
+services:
+  console:
+    image: ghcr.io/oleggith/rori/console:${RORI_VERSION:-local}
+    build: ./web
+    restart: unless-stopped
+    ports: ["127.0.0.1:${RORI_CONSOLE_PORT:-3000}:3000"]
+    environment:
+      RORI_API_URL: http://api:8080
+      RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:3000/login]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  postgres:
+    image: postgres:16.10-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./setup.sh or make configure first}
+      RORI_DB_PASSWORD: ${RORI_DB_PASSWORD:?run ./setup.sh or make configure first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-paro.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4.5-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, "yes", --maxmemory-policy, noeviction]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  temporal-schema:
+    image: temporalio/admin-tools:1.31.0
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      SQL_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/temporal-schema.sh:/setup.sh:ro
+    entrypoint: [/bin/sh, /setup.sh]
+    restart: on-failure
+  temporal:
+    image: temporalio/server:1.31.0
+    restart: unless-stopped
+    ports: ["${TEMPORAL_BIND_ADDRESS:-127.0.0.1}:${RORI_TEMPORAL_PORT:-7233}:7233"]
+    depends_on:
+      temporal-schema: {condition: service_completed_successfully}
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: postgres
+      DBNAME: temporal
+      VISIBILITY_DBNAME: temporal_visibility
+      BIND_ON_IP: 0.0.0.0
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
+    volumes:
+      - ./deploy/dynamicconfig:/etc/temporal/config/dynamicconfig:ro
+    healthcheck:
+      test: [CMD, nc, -z, localhost, "7233"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 60
+  temporal-namespace:
+    image: temporalio/admin-tools:1.31.0
+    depends_on:
+      temporal: {condition: service_healthy}
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - temporal operator namespace describe --address temporal:7233 --namespace jarvis || temporal operator namespace create --address temporal:7233 --namespace jarvis --retention 720h
+    restart: on-failure
+  migrate:
+    <<: *backend
+    command: [migrate]
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/paro?sslmode=disable
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: on-failure
+  api:
+    <<: *backend
+    command: [api]
+    # The vault key is readable only by its owner, so the process needs that ID.
+    user: "${RORI_UID:-65532}:${RORI_GID:-65532}"
+    restart: unless-stopped
+    ports: ["127.0.0.1:${RORI_API_PORT:-8080}:8080"]
+    environment:
+      <<: *shared-environment
+      RORI_LISTEN: :8080
+      # Whether a key is set for the worker, never the key: the API routes runs
+      # and reports readiness from it.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:+set}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:+set}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:+set}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:+set}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:+set}
+      GROQ_API_KEY: ${GROQ_API_KEY:+set}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:+set}
+      HF_TOKEN: ${HF_TOKEN:+set}
+      RORI_API_TOKEN: ${RORI_API_TOKEN:?run ./setup.sh or make configure first}
+      RORI_DISABLE_BOOTSTRAP_TOKEN: ${RORI_DISABLE_BOOTSTRAP_TOKEN:-false}
+      RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN: ${RORI_ALLOW_SHORT_BOOTSTRAP_TOKEN:-false}
+      RORI_INSTALLER_DIR: /app/installers
+      MISSION_CONTROL_PUBLIC_URL: ${MISSION_CONTROL_PUBLIC_URL:-http://127.0.0.1:${RORI_CONSOLE_PORT:-3000}}
+      RORI_PLATFORM_ADMIN_EMAILS: ${RORI_PLATFORM_ADMIN_EMAILS:-}
+      RORI_TRUSTED_PROXIES: ${RORI_TRUSTED_PROXIES:-}
+      RORI_SMTP_HOST: ${RORI_SMTP_HOST:-}
+      RORI_SMTP_PORT: ${RORI_SMTP_PORT:-587}
+      RORI_SMTP_SECURITY: ${RORI_SMTP_SECURITY:-starttls}
+      RORI_SMTP_USERNAME: ${RORI_SMTP_USERNAME:-}
+      RORI_SMTP_PASSWORD: ${RORI_SMTP_PASSWORD:-}
+      RORI_SMTP_FROM: ${RORI_SMTP_FROM:-}
+      RORI_RESUMABLE_SPECIALISTS: ${RORI_RESUMABLE_SPECIALISTS:-true}
+      RORI_RUN_BUDGET_USD: ${RORI_RUN_BUDGET_USD:-2}
+      RORI_RUN_BUDGET_TOKENS: ${RORI_RUN_BUDGET_TOKENS:-3000000}
+      RORI_DAILY_BUDGET_USD: ${RORI_DAILY_BUDGET_USD:-25}
+      RORI_MONTHLY_BUDGET_USD: ${RORI_MONTHLY_BUDGET_USD:-300}
+      RORI_PROVIDER_MONTHLY_BUDGETS: ${RORI_PROVIDER_MONTHLY_BUDGETS:-}
+      RORI_EXPLORATION_RATE: ${RORI_EXPLORATION_RATE:-0.10}
+      RORI_MODEL_STEWARD: ${RORI_MODEL_STEWARD:-true}
+      RORI_LOCAL_MODEL_URL: ${RORI_LOCAL_MODEL_URL:-}
+    secrets:
+      - vault_key
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      temporal-namespace: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /app/rorid, health]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  worker:
+    <<: *backend
+    command: [worker]
+    user: "${RORI_UID:-65532}:${RORI_GID:-65532}"
+    restart: unless-stopped
+    environment:
+      <<: *shared-environment
+      DATABASE_URL: postgres://jarvis:${RORI_DB_PASSWORD}@postgres:5432/paro?sslmode=disable
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1/responses}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      PERPLEXITY_BASE_URL: ${PERPLEXITY_BASE_URL:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_BASE_URL: ${MISTRAL_BASE_URL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HUGGINGFACE_BASE_URL: ${HUGGINGFACE_BASE_URL:-}
+      RORI_LOCAL_MODEL_KEY: ${RORI_LOCAL_MODEL_KEY:-}
+    # "local-model" is this computer, or the address in RORI_LOCAL_MODEL_HOST.
+    extra_hosts: ["local-model:${RORI_LOCAL_MODEL_HOST:-host-gateway}"]
+    secrets:
+      - vault_key
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      temporal-namespace: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+volumes:
+  postgres-data:
+  redis-data:
+secrets:
+  vault_key:
+    file: ./.paro/vault.key

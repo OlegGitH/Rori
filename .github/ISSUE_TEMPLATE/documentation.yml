@@ -1,0 +1,22 @@
+name: Documentation problem
+description: Something in the documentation is wrong, missing or hard to follow.
+labels: ["documentation", "triage"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: A link or a file name.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: If you got stuck, say what you were trying to do.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text

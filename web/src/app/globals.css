@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --background: #f4f6f8;
+  --foreground: #172033;
+  --navy: #0b1424;
+  --navy-soft: #162338;
+  --border: #dfe4ea;
+  --muted: #64748b;
+  --blue: #2563eb;
+}
+
+/* Graphite console tokens: the single source of console color. Text tokens
+   meet WCAG AA (>= 4.5:1) on every surface token; status colors always ship
+   with an icon and a label, never color alone. */
+:root {
+  --jv-bg: #111612;
+  --jv-surface: #1b211d;
+  --jv-surface-2: #202720;
+  --jv-surface-3: #283029;
+  --jv-hover: #252d27;
+  --jv-line: #374139;
+  --jv-line-strong: #465149;
+  --jv-ink: #f5f0e7;
+  --jv-ink-2: #c7c0b5;
+  --jv-muted: #a39c92;
+  --jv-faint: #8a847b;
+  --jv-accent: #a87955;
+  --jv-accent-fill: #8f6544;
+  --jv-accent-fill-hover: #7d573a;
+  --jv-accent-text: #d9ab83;
+  --jv-accent-soft: #322a23;
+  --jv-accent-line: #6f5743;
+  --jv-ok: #8fc7a2;
+  --jv-ok-fill: #5f8d6c;
+  --jv-ok-soft: #1c3026;
+  --jv-ok-line: #355f45;
+  --jv-warn: #e0b675;
+  --jv-warn-fill: #b8893e;
+  --jv-warn-soft: #342a1c;
+  --jv-warn-line: #6f5934;
+  --jv-bad: #eb968c;
+  --jv-bad-fill: #a8473e;
+  --jv-bad-soft: #352020;
+  --jv-bad-line: #70403d;
+  --jv-info: #9cc3d6;
+  --jv-info-soft: #1c2a31;
+  --jv-info-line: #3c5866;
+  --jv-violet: #c6b0d2;
+  --jv-violet-soft: #2b2632;
+  --jv-violet-line: #604f68;
+}
+
+@theme inline {
+  --color-canvas: var(--jv-bg);
+  --color-surface: var(--jv-surface);
+  --color-surface-2: var(--jv-surface-2);
+  --color-surface-3: var(--jv-surface-3);
+  --color-hover: var(--jv-hover);
+  --color-line: var(--jv-line);
+  --color-line-strong: var(--jv-line-strong);
+  --color-ink: var(--jv-ink);
+  --color-ink-2: var(--jv-ink-2);
+  --color-muted: var(--jv-muted);
+  --color-faint: var(--jv-faint);
+  --color-accent: var(--jv-accent);
+  --color-accent-fill: var(--jv-accent-fill);
+  --color-accent-fill-hover: var(--jv-accent-fill-hover);
+  --color-accent-text: var(--jv-accent-text);
+  --color-accent-soft: var(--jv-accent-soft);
+  --color-accent-line: var(--jv-accent-line);
+  --color-ok: var(--jv-ok);
+  --color-ok-fill: var(--jv-ok-fill);
+  --color-ok-soft: var(--jv-ok-soft);
+  --color-ok-line: var(--jv-ok-line);
+  --color-warn: var(--jv-warn);
+  --color-warn-fill: var(--jv-warn-fill);
+  --color-warn-soft: var(--jv-warn-soft);
+  --color-warn-line: var(--jv-warn-line);
+  --color-bad: var(--jv-bad);
+  --color-bad-fill: var(--jv-bad-fill);
+  --color-bad-soft: var(--jv-bad-soft);
+  --color-bad-line: var(--jv-bad-line);
+  --color-info: var(--jv-info);
+  --color-info-soft: var(--jv-info-soft);
+  --color-info-line: var(--jv-info-line);
+  --color-violet: var(--jv-violet);
+  --color-violet-soft: var(--jv-violet-soft);
+  --color-violet-line: var(--jv-violet-line);
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-size: 14px;
+}
+button, input, select, textarea { font: inherit; }
+code, pre, kbd, samp { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+button { cursor: pointer; }
+
+.mobile-navigation { padding-bottom: max(.35rem, env(safe-area-inset-bottom)); padding-left: max(.5rem, env(safe-area-inset-left)); padding-right: max(.5rem, env(safe-area-inset-right)); }
+.mobile-dialog { overscroll-behavior: contain; }
+@media (max-width: 1023px) {
+  .mobile-console-header { height: calc(4rem + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
+  .mobile-workspace { padding-top: calc(5rem + env(safe-area-inset-top)); padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  .jarvis-console aside { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .jarvis-console button, .mobile-dialog button { min-height: 44px; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  .mobile-console-header button { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-control *, .mobile-navigation * { animation: none !important; transition: none !important; }
+}
+::selection { background: #bfdbfe; color: #172033; }
+
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+.control-grid { background-image: linear-gradient(var(--jv-line) 1px, transparent 1px), linear-gradient(90deg, var(--jv-line) 1px, transparent 1px); background-size: 28px 28px; }
+.pulse-edge { animation: edgePulse 2.2s ease-in-out infinite; }
+@keyframes edgePulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.live-heartbeat { animation: liveHeartbeat 2.4s ease-in-out infinite; transform-origin: center; }
+.live-status-dot::after { position: absolute; inset: -4px; border: 1px solid currentColor; border-radius: 9999px; content: ""; animation: liveRing 2.2s ease-out infinite; }
+@keyframes liveHeartbeat { 0%, 65%, 100% { transform: scale(1); } 72% { transform: scale(1.18); } 80% { transform: scale(1); } 88% { transform: scale(1.12); } }
+@keyframes liveRing { 0% { opacity: .7; transform: scale(.55); } 70%, 100% { opacity: 0; transform: scale(1.55); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* Console theme. Components use the semantic token classes defined in
+   @theme above; these rules only set base defaults that no class covers.
+   copper=control, green=healthy, amber=review, red=critical, violet=governed. */
+.jarvis-console { background: var(--jv-bg); color: var(--jv-ink); }
+.jarvis-console main { background: var(--jv-bg); }
+@layer base {
+  /* Tailwind v4 borders default to currentColor; the console's hairlines use the line token. */
+  *, ::before, ::after { border-color: var(--jv-line); }
+  :root { accent-color: var(--jv-accent-fill); }
+  .jarvis-console input, .jarvis-console select, .jarvis-console textarea { border-color: var(--jv-line-strong); background-color: var(--jv-surface); color: var(--jv-ink); }
+  .jarvis-console input::placeholder, .jarvis-console textarea::placeholder { color: var(--jv-faint); }
+  .jarvis-console option { background: var(--jv-surface); color: var(--jv-ink); }
+}
+.jarvis-console .react-flow__controls button { border-color: var(--jv-line-strong); background: var(--jv-surface-2); color: var(--jv-ink-2); }
+.jarvis-console .react-flow__attribution { color: var(--jv-faint); }
+.jarvis-console .documentation-prose { color: var(--jv-ink-2); }
+.jarvis-console .documentation-prose h2, .jarvis-console .documentation-prose h3, .jarvis-console .documentation-prose h4,
+.jarvis-console .documentation-prose strong { color: var(--jv-ink); }
+.jarvis-console .documentation-prose h2 { border-color: var(--jv-line); }
+.jarvis-console .documentation-prose a { color: var(--jv-accent-text); text-decoration-color: var(--jv-accent-line); }
+.jarvis-console .documentation-prose code { border-color: var(--jv-line-strong); background: var(--jv-hover); color: var(--jv-bad); }
+.jarvis-console .documentation-prose blockquote { border-color: var(--jv-accent); background: var(--jv-accent-soft); color: var(--jv-ink-2); }
+.jarvis-console .documentation-prose th { background: var(--jv-hover); color: var(--jv-ink); }
+.jarvis-console .documentation-prose td, .jarvis-console .documentation-prose table { border-color: var(--jv-line); }
+.jarvis-console .documentation-prose tr:nth-child(even) td { background: var(--jv-surface-2); }
+
+.documentation-prose { color: #334155; font-size: 14px; line-height: 1.75; }
+.documentation-prose > :first-child { margin-top: 0; }
+.documentation-prose h1 { display: none; }
+.documentation-prose h2 { margin: 2.25rem 0 .75rem; scroll-margin-top: 5.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .55rem; color: #0f172a; font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; }
+.documentation-prose h3 { margin: 1.75rem 0 .55rem; scroll-margin-top: 5.5rem; color: #0f172a; font-size: 1.05rem; font-weight: 650; }
+.documentation-prose h4 { margin: 1.4rem 0 .45rem; color: #1e293b; font-weight: 650; }
+.documentation-prose p { margin: .7rem 0; }
+.documentation-prose strong { color: #1e293b; font-weight: 650; }
+.documentation-prose a { color: #2563eb; font-weight: 550; text-decoration: underline; text-decoration-color: #bfdbfe; text-underline-offset: 3px; }
+.documentation-prose a:hover { color: #1d4ed8; text-decoration-color: #2563eb; }
+.documentation-prose ul, .documentation-prose ol { margin: .75rem 0; padding-left: 1.4rem; }
+.documentation-prose ul { list-style: disc; }
+.documentation-prose ol { list-style: decimal; }
+.documentation-prose li { margin: .3rem 0; padding-left: .2rem; }
+.documentation-prose li::marker { color: #94a3b8; }
+.documentation-prose blockquote { margin: 1rem 0; border-left: 3px solid #3b82f6; border-radius: 0 .4rem .4rem 0; background: #eff6ff; padding: .75rem 1rem; color: #1e3a8a; }
+.documentation-prose code { border: 1px solid #e2e8f0; border-radius: .25rem; background: #f1f5f9; padding: .12rem .3rem; color: #be123c; font-size: .86em; }
+.documentation-prose pre { margin: 1rem 0; overflow-x: auto; border: 1px solid #1e293b; border-radius: .55rem; background: #0f172a; padding: 1rem; color: #dbeafe; box-shadow: inset 0 1px rgba(255,255,255,.05); }
+.documentation-prose pre code { border: 0; background: transparent; padding: 0; color: inherit; font-size: 12px; line-height: 1.65; }
+.documentation-prose table { margin: 1rem 0; width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid #dbe2ea; border-radius: .5rem; font-size: 12px; }
+.documentation-prose th { background: #f1f5f9; padding: .65rem .75rem; text-align: left; color: #334155; font-weight: 650; }
+.documentation-prose td { border-top: 1px solid #e2e8f0; padding: .65rem .75rem; vertical-align: top; }
+.documentation-prose tr:nth-child(even) td { background: #f8fafc; }
+.documentation-prose hr { margin: 2rem 0; border: 0; border-top: 1px solid #e2e8f0; }
+@media (max-width: 640px) { .documentation-prose table { display: block; overflow-x: auto; white-space: nowrap; } }

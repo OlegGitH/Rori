@@ -1,0 +1,45 @@
+/bin/
+/.backup/
+/.env
+/.paro/
+/.demo/
+/dist/
+*.test
+*.py[cod]
+*.tsbuildinfo
+__pycache__/
+coverage.out
+coverage-unit.out
+/test-results/
+/web/node_modules/
+/web/.next/
+/web/out/
+/web/coverage/
+/web/playwright-report/
+/web/test-results/
+/artifacts/
+.DS_Store
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+/deploy/terraform/*.tfvars
+/deploy/terraform/*.tfplan
+
+# Next.js builds kept beside the active one.
+**/.next-build-*/
+
+# Local secrets and generated output, at any depth.
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/.next*/
+**/node_modules/
+**/coverage/
+**/playwright-report*/
+**/test-results/
+**/*.tfbackend
+**/*.tfbackend.json
+
+# Next regenerates route/environment declarations for the selected build directory.
+**/next-env.d.ts

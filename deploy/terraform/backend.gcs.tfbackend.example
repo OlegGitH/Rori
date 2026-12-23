@@ -1,0 +1,5 @@
+# Copy privately to a .tfbackend file after approving/provisioning the bootstrap.
+# Use ADC or workload identity. Never put credentials/access_token in this file.
+bucket             = "REPLACE_WITH_APPROVED_PRIVATE_STATE_BUCKET"
+prefix             = "rori/platform/beta"
+kms_encryption_key = "projects/PROJECT/locations/europe/keyRings/rori-state/cryptoKeys/state"

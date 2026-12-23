@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: If you use Rori in research, please cite it as below.
+title: "Rori: a self-hosted control plane for AI agents with exact human approval"
+type: software
+authors:
+  - name: The Rori Authors
+version: 0.3.0
+license: Apache-2.0
+repository-code: https://github.com/OlegGitH/Rori

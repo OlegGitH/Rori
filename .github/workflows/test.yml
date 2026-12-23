@@ -1,0 +1,136 @@
+name: Test
+
+# Everything here works in a pull request from a fork: no secrets, and a token
+# that can only read.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.10', cache: true }
+      - run: make vet
+      - run: make test
+      - name: Build the CLI and computer agent for every platform
+        run: ./scripts/build_release.sh dev
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.22.1', cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - run: make web-check
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - run: python3 scripts/check_ci_pins.py
+      - run: python3 -m unittest discover -s scripts/tests
+      - name: Compose files are valid on a clean clone
+        run: |
+          ./scripts/configure.sh
+          docker compose config --quiet
+          docker compose -f compose.yaml -f compose.test.yaml config --quiet
+          docker compose -f compose.yaml -f compose.local-dev.yaml config --quiet
+          ./scripts/configure.sh .demo
+          docker compose --env-file .demo/.env -f compose.yaml -f compose.demo.yaml config --quiet
+
+  coverage:
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.10', cache: true }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.22.1', cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - name: Dependency licences are allowed and recorded
+        run: python3 scripts/third_party_licenses.py --check
+      - run: make coverage
+
+  demo:
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: One simulated mission from submission to reviewed result
+        run: make demo
+      - if: failure()
+        run: docker compose --project-name rori-demo logs --tail=200
+      - if: always()
+        run: make demo-stop
+
+  full-report:
+    needs: [go, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.10', cache: true }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.22.1', cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: ./setup.sh --no-open
+      - run: make test-all
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rori-test-report-${{ github.run_number }}
+          path: artifacts/test-reports/
+          retention-days: 30
+      - if: always()
+        run: docker compose down --volumes --remove-orphans
+
+  terraform:
+    name: experimental Terraform (validate and mock plans)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        directory: [deploy/terraform, deploy/terraform/state-bootstrap]
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with: { terraform_version: 1.9.8 }
+      - run: terraform init -backend=false -input=false
+      - run: terraform fmt -check
+      - run: terraform validate
+      - run: terraform test

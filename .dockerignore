@@ -1,0 +1,29 @@
+# Closed context for the Go runtime. The console builds from web/.
+**
+!Dockerfile
+!go.mod
+!go.sum
+!LICENSE
+!NOTICE
+!THIRD_PARTY_LICENSES.txt
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+
+# Private/generated material remains excluded even under a source directory.
+**/.env
+**/.env.*
+**/.paro/**
+**/.backup/**
+**/node_modules/**
+**/.terraform/**
+**/*.tfstate*
+**/*.tfbackend*
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/__pycache__/**
+**/coverage/**
+**/.next*/**

@@ -1,0 +1,6 @@
+import type {BudgetStatus,ModelProfile} from "@/types/models";
+import type {APINexConfig} from "./apinex";
+export interface ProviderUsage {provider:string;attempts:number;completed:number;failed:number;running:number;input_tokens:number;output_tokens:number;total_tokens:number;priced_cost_usd:number;conservative_cost_usd:number;unpriced_tokens:number;missing_usage_attempts:number;last_attempt_at:string|null}
+export interface ProviderReadiness {provider:string;configured:boolean;source:"vault"|"environment";last_test_status:"connected"|"failed"|null;last_test_model:string;last_tested_at:string|null}
+export interface ProviderAdvisor {usage:{days:number;from:string;as_of:string;providers:ProviderUsage[];totals:ProviderUsage;note:string};connections:ProviderReadiness[];profiles:ModelProfile[];budget:BudgetStatus;apinex:APINexConfig;guidance_version:string;recommendations_are_advisory:true}
+export async function loadProviderAdvisor(days=30, signal?:AbortSignal):Promise<ProviderAdvisor>{const response=await fetch(`/api/control-plane/models/advisor?days=${days}`,{cache:"no-store",signal});const body=await response.json();if(!response.ok)throw new Error(body.error??"Provider guidance unavailable");return body}

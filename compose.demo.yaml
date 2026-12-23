@@ -1,0 +1,52 @@
+# Keyless demo: the real services with SIMULATED model output. `make demo` runs it
+# as the separate project "rori-demo", with its own volumes, credentials (.demo/)
+# and port, so it never touches an installation. Do not use it for real work.
+x-simulated-models: &simulated-models
+  RORI_ENV: test
+  RORI_EGRESS_LOCAL_ENDPOINTS: http://mock-openai:8090
+  RORI_MODEL_STEWARD: "false"
+  OPENAI_MODEL: mock
+  RORI_QUICK_MODEL: mock
+  RORI_STANDARD_MODEL: mock
+  RORI_HARD_MODEL: mock
+  RORI_RESEARCH_MODEL: mock
+  RORI_ENGINEERING_MODEL: mock
+  RORI_CRITIC_MODEL: mock
+services:
+  console:
+    image: rori-demo-console:local
+  temporal:
+    ports: !reset []
+  migrate:
+    image: rori-demo-backend:local
+  api:
+    image: rori-demo-backend:local
+    ports: !reset []
+    environment:
+      <<: *simulated-models
+      OPENAI_API_KEY: set
+  mock-openai:
+    image: rori-demo-simulated-model:local
+    build:
+      context: .
+      target: integration-test
+    restart: unless-stopped
+    environment:
+      MOCK_LISTEN: :8090
+      MOCK_DELAY: 1s
+    healthcheck:
+      test: [CMD, /app/mockopenai, health]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+  worker:
+    image: rori-demo-backend:local
+    environment:
+      <<: *simulated-models
+      OPENAI_API_KEY: simulated
+      OPENAI_BASE_URL: http://mock-openai:8090/v1/responses
+    depends_on:
+      mock-openai: {condition: service_healthy}
+secrets:
+  vault_key:
+    file: ./.demo/.paro/vault.key

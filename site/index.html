@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rori: AI agents that ask before they touch your computer</title>
+<meta name="description" content="Rori is an open-source, self-hosted control plane for AI agents. They work for hours, survive crashes, and wait for your approval of the exact command.">
+<meta property="og:title" content="Rori: AI agents that ask before they touch your computer">
+<meta property="og:description" content="Open source and self-hosted. You approve the exact command, and it runs once.">
+<meta property="og:image" content="https://oleggith.github.io/Rori/social-preview.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23a87955'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white'%3E%E2%8C%98%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Plex;src:url(plex-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:PlexMono;src:url(plex-mono.woff2) format("woff2");font-display:swap}
+:root{--bg:#101511;--panel:#192019;--line:#2d372f;--ink:#f3f1ea;--soft:#b9c0b6;--copper:#d9a57c;--fill:#8f6343;--ok:#9fd3aa;--amber:#e6bf80}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Plex,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:var(--copper);text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:2px solid var(--copper);outline-offset:3px;border-radius:4px}
+header{display:flex;align-items:center;gap:28px;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.logo span{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#a87955;color:#fff;font-size:18px}
+header nav a{color:var(--soft);text-decoration:none;font-size:15px;margin-left:24px}header nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:56px 0 72px}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.06;letter-spacing:-.03em;font-weight:650;margin:0 0 22px;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.15;letter-spacing:-.02em;font-weight:620;margin:0 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;font-weight:620}
+p{margin:0 0 16px}.lead{font-size:20px;color:var(--soft);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font:600 16px Plex,system-ui,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer}
+.btn.main{background:var(--fill);border-color:var(--fill);color:#fff}.btn:hover{border-color:var(--copper)}
+.gate{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 24px 60px #0007}
+.gate small{display:block;color:var(--soft);font-size:14px}
+.gate pre,.code{font:15px/1.6 PlexMono,ui-monospace,monospace;background:#0b0f0c;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:8px 0 14px;overflow-x:auto}
+.hash{font:12.5px/1.5 PlexMono,ui-monospace,monospace;color:var(--soft);word-break:break-all;margin-bottom:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.state{min-height:76px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.state b{color:var(--ok);font-weight:600}.state.no b{color:var(--amber)}
+section{padding:72px 0;border-top:1px solid var(--line)}
+video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#0b0f0c}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 56px;margin-top:36px}.cols p{color:var(--soft);margin:0}
+.hero>*,.split>*{min-width:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.limits{padding:0;margin:0;list-style:none}.limits li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft)}.limits b{color:var(--ink);font-weight:600}
+.cap{font-size:14px;color:var(--soft);margin-top:12px}footer{border-top:1px solid var(--line);padding:32px 0 56px;color:var(--soft);font-size:15px}footer a{margin-right:20px}
+@media(max-width:860px){.hero,.split,.cols{grid-template-columns:1fr;gap:36px}.hero{padding:28px 0 56px}section{padding:56px 0}header nav a:not(:last-child){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#top"><span aria-hidden="true">⌘</span>Rori</a>
+  <nav aria-label="Main"><a href="#demo">Demo</a><a href="#install">Install</a><a href="https://github.com/OlegGitH/Rori/blob/main/docs/README.md">Docs</a><a href="https://github.com/OlegGitH/Rori">GitHub</a></nav>
+</header>
+<main id="top">
+<div class="hero">
+  <div>
+    <h1>AI agents that ask before they touch your computer</h1>
+    <p class="lead">Rori runs agents on your own server. They plan, do the work and get reviewed. When one needs to run a command, it stops until you approve that exact command.</p>
+    <div class="cta"><a class="btn main" href="#install">Try the demo</a><a class="btn" href="https://github.com/OlegGitH/Rori">View on GitHub</a></div>
+    <p class="cap">Open source under Apache 2.0. The demo needs Docker and no API key.</p>
+  </div>
+  <div class="gate" aria-label="Example of an approval">
+    <small>An agent wants to run this on build-box</small>
+    <pre>git push origin fix/retry-logic</pre>
+    <div class="hash" id="hash">SHA-256</div>
+    <div class="row"><button class="btn main" id="yes">Approve once</button><button class="btn" id="no">Deny</button><button class="btn" id="change">Change the command</button></div>
+    <div class="state" id="state" role="status">Nothing has run. This is an example, so go ahead and press a button.</div>
+  </div>
+</div>
+
+<section id="demo">
+  <h2>From an objective to a signed receipt</h2>
+  <p class="lead">Half a minute in the real console, slightly sped up. The model's answers are simulated.</p>
+  <video controls muted playsinline preload="metadata" poster="poster.jpg" width="1280" height="800" aria-label="Recording: a mission is launched and reviewed, then a command is approved and returns a signed receipt"><source src="demo.mp4" type="video/mp4"></video>
+</section>
+
+<section>
+  <h2>Made for work that runs while you are away</h2>
+  <div class="cols">
+    <div><h3>You approve one exact command</h3><p>The approval is tied to a fingerprint of the command. If one character changes, it needs a new approval. One approval covers one run.</p></div>
+    <div><h3>A crash does not lose the work</h3><p>Every finished step is saved. Restart the server in the middle of a run and it continues from the last one.</p></div>
+    <div><h3>A second agent checks the first</h3><p>A separate critic scores each result, and can use another company's model. You can overrule it.</p></div>
+    <div><h3>Spending has a ceiling</h3><p>Each model call is estimated and checked against your limits before it is sent.</p></div>
+    <div><h3>No open port on your computer</h3><p>The program on your machine connects outward, and has its own list of allowed commands that the server cannot change.</p></div>
+    <div><h3>Your choice of model</h3><p>OpenAI, Anthropic, Gemini and others with your own key. Local models, such as those in Ollama, work experimentally.</p></div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="split">
+    <div>
+      <h2>Try it on your machine</h2>
+      <p class="lead">You need Docker with Compose 2.24.4 or newer. The first build takes several minutes.</p>
+      <p>Ready for real work? Run <code>./setup.sh</code> and add a model key. <a href="https://github.com/OlegGitH/Rori/blob/main/docs/getting-started.md">Getting started</a> explains each step.</p>
+    </div>
+    <div>
+      <pre class="code" id="cmd">git clone https://github.com/OlegGitH/Rori.git
+cd Rori
+make demo</pre>
+      <button class="btn" id="copy">Copy commands</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="split">
+    <div><h2>What it does not do</h2><p class="lead">Rori is early. Know these limits before you rely on it.</p></div>
+    <ul class="limits">
+      <li><b>An approved command is not sandboxed.</b> It runs with all the rights of the agent's account.</li>
+      <li><b>No independent security audit</b> has been done yet.</li>
+      <li><b>One host.</b> The supported setup is Docker Compose on a single machine.</li>
+      <li><b>The critic is also a model.</b> It can be wrong, and its verdict is advice.</li>
+      <li><b>No browser automation.</b> Agents cannot log in to websites or fill in forms.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Help build it</h2>
+  <p class="lead">Rori has one maintainer and room for more people. Try the demo and say where you got stuck, test a local model, or take a first issue. You can set up in about 15 minutes, without Docker.</p>
+  <div class="cta"><a class="btn main" href="https://github.com/OlegGitH/Rori/blob/main/CONTRIBUTING.md">How to contribute</a><a class="btn" href="https://github.com/OlegGitH/Rori/discussions">Ask a question</a></div>
+</section>
+</main>
+<footer><a href="https://github.com/OlegGitH/Rori/blob/main/docs/security-and-authority.md">Security model</a><a href="https://github.com/OlegGitH/Rori/blob/main/LICENSE">Apache 2.0 licence</a><a href="https://github.com/OlegGitH/Rori/blob/main/GOVERNANCE.md">Governance</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),pre=document.querySelector('.gate pre'),first='git push origin fix/retry-logic',other='git push --force origin main';let approved=null,used=false;
+const fp=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const say=(html,no)=>{$('state').innerHTML=html;$('state').className='state'+(no?' no':'')};
+const show=async()=>{$('hash').textContent='SHA-256 '+await fp(pre.textContent)};
+$('yes').onclick=()=>{if(used&&approved===pre.textContent)return say('<b>Already used.</b> One approval covers one run.',1);approved=pre.textContent;used=true;say('<b>Approved.</b> The computer runs this command once and returns a signed receipt.')};
+$('no').onclick=()=>say('<b>Denied.</b> There is nothing left to run.',1);
+$('change').onclick=async()=>{pre.textContent=pre.textContent===first?other:first;await show();say(approved&&approved!==pre.textContent?'<b>New fingerprint.</b> Your earlier approval does not cover this command.':'<b>New fingerprint.</b> This is a different request now.',1)};
+$('copy').onclick=async e=>{try{await navigator.clipboard.writeText($('cmd').textContent);e.target.textContent='Copied'}catch{getSelection().selectAllChildren($('cmd'));e.target.textContent='Selected, press Ctrl+C'}setTimeout(()=>e.target.textContent='Copy commands',2000)};
+if(crypto.subtle)show();
+</script>
+</body>
+</html>
