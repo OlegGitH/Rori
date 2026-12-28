@@ -41,6 +41,8 @@ compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d paro -c "UPDATE 
 
 auth="Authorization: Bearer $RORI_API_TOKEN"
 api_base="http://127.0.0.1:${api_port}"
+# A fast machine can reach the API's rate limit; curl then waits as Retry-After says.
+request() { curl --fail --silent --show-error --retry 8 --retry-max-time 90 -H "$auth" "$@"; }
 
 workers_up() {
   compose up -d --wait --scale worker=2 worker
@@ -54,10 +56,10 @@ expire_attempts() {
 }
 create_run() {
   title=$1
-  session=$(curl --fail --silent --show-error -H "$auth" -H 'Content-Type: application/json' -d "{\"title\":\"$title\"}" "$api_base/v1/sessions")
+  session=$(request -H 'Content-Type: application/json' -d "{\"title\":\"$title\"}" "$api_base/v1/sessions")
   session_id=$(printf '%s' "$session" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
   key="crash-${title}-$(date +%s)-$$"
-  submitted=$(curl --fail --silent --show-error -H "$auth" -H 'Content-Type: application/json' -H "Idempotency-Key: $key" -d "{\"session_id\":\"$session_id\",\"message\":\"Investigate durable recovery and return a reviewed result.\"}" "$api_base/v1/runs")
+  submitted=$(request -H 'Content-Type: application/json' -H "Idempotency-Key: $key" -d "{\"session_id\":\"$session_id\",\"message\":\"Investigate durable recovery and return a reviewed result.\"}" "$api_base/v1/runs")
   printf '%s' "$submitted" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])'
 }
 wait_event_count() {
@@ -66,22 +68,22 @@ wait_event_count() {
   expected=$3
   deadline=$(( $(date +%s) + 120 ))
   while :; do
-    events=$(curl --fail --silent --show-error -H "$auth" "$api_base/v1/runs/$event_run_id/events?after=0")
+    events=$(request "$api_base/v1/runs/$event_run_id/events?after=0")
     if printf '%s' "$events" | python3 -c "import json,sys; raise SystemExit(0 if sum(e['type'] == '$event_type' for e in json.load(sys.stdin)) >= $expected else 1)"; then return; fi
     test "$(date +%s)" -lt "$deadline" || { echo "timed out waiting for $expected $event_type events on $event_run_id" >&2; exit 1; }
-    sleep 0.1
+    sleep 0.25
   done
 }
 # A run also completes when its specialist failed and nothing was reviewed, so
 # its final status alone proves little.
 assert_reviewed() {
-  curl --fail --silent --show-error -H "$auth" "$api_base/v1/jobs?run_id=$1&limit=100" | python3 scripts/check_reviewed_run.py "$1"
+  request "$api_base/v1/jobs?run_id=$1&limit=100" | python3 scripts/check_reviewed_run.py "$1"
 }
 wait_completed() {
   completed_run_id=$1
   deadline=$(( $(date +%s) + 150 ))
   while :; do
-    if run=$(curl --fail --silent --show-error -H "$auth" "$api_base/v1/runs/$completed_run_id" 2>/dev/null); then
+    if run=$(request "$api_base/v1/runs/$completed_run_id" 2>/dev/null); then
       status=$(printf '%s' "$run" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')
       case "$status" in
         completed) printf '%s' "$run" | python3 -c 'import json,sys; assert json.load(sys.stdin)["answer"].strip()'; assert_reviewed "$completed_run_id"; return ;;
@@ -89,7 +91,7 @@ wait_completed() {
       esac
     fi
     test "$(date +%s)" -lt "$deadline" || { echo "timed out waiting for recovered run $completed_run_id" >&2; exit 1; }
-    sleep 0.25
+    sleep 0.5
   done
 }
 
@@ -98,7 +100,7 @@ wait_completed() {
 compose up -d --wait api
 before_first=$(create_run before-first-generation)
 sleep 1
-queued=$(curl --fail --silent --show-error -H "$auth" "$api_base/v1/runs/$before_first")
+queued=$(request "$api_base/v1/runs/$before_first")
 printf '%s' "$queued" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"] == "queued"'
 workers_up
 wait_completed "$before_first"

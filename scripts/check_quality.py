@@ -30,7 +30,7 @@ def check_web(summary):
     for name,minimum in {'statements':75,'branches':75,'functions':70}.items():
         metric=summary.get('total',{}).get(name,{})
         if not isinstance(metric.get('pct'),(int,float)) or metric['pct']<minimum:errors.append('Web '+name+' coverage missing or below'+str(minimum)+'%')
-    for area in ['services','features','hooks','stores','lib']:
+    for area in ['services','features','hooks','components','lib']:
         if not any('/src/'+area+'/' in str(p).replace('\\','/') for p in summary if p!='total'):errors.append('Representative web coverage scope missing: '+area)
     return errors
 
