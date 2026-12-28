@@ -19,7 +19,7 @@ jobs:
   publish:
     # A fork has its own Pages settings; do not publish there by surprise.
     if: github.repository == 'OlegGitH/Rori'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

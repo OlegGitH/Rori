@@ -59,7 +59,7 @@ def npm_packages():
             continue
         name = location.split("node_modules/")[-1]
         # Platform builds differ between machines, so refer to their source.
-        if "os" in package or "cpu" in package or not (ROOT / "web" / location).is_dir():
+        if "os" in package or "cpu" in package or package.get("optional") or not (ROOT / "web" / location).is_dir():
             content = [f"Platform-specific or optional package. Licence text and source: https://www.npmjs.com/package/{name}"]
         else:
             content = texts(ROOT / "web" / location) or [f"The package ships no licence file. Source: https://www.npmjs.com/package/{name}"]

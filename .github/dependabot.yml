@@ -1,6 +1,6 @@
-# Vulnerable dependencies should be found when they are published, not when
-# someone next runs the security workflow. Grouped weekly updates keep the
-# noise bounded; the security workflow still gates every pull request.
+# Grouped weekly updates keep the noise bounded; the security workflow still gates
+# every pull request. Major versions need a person to read the migration notes, so
+# they are not proposed automatically. Security updates ignore these limits.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -13,12 +13,17 @@ updates:
     schedule: { interval: weekly }
     groups:
       npm-minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+  # Workflow actions must also change in scripts/ci-tool-pins.json, so they come
+  # in one pull request that a maintainer completes.
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
   - package-ecosystem: docker
-    directory: /
+    directories: [/, /web]
     schedule: { interval: weekly }
-  - package-ecosystem: docker
-    directory: /web
-    schedule: { interval: weekly }
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
