@@ -280,7 +280,8 @@ func requireNoConfig(path string) error {
 }
 
 func writeConfig(path string, configuration config) error {
-	encoded, err := json.MarshalIndent(configuration, "", "  ")
+	// The device key is meant to be stored here, in a file only its owner can read.
+	encoded, err := json.MarshalIndent(configuration, "", "  ") // #nosec G117
 	if err != nil {
 		return err
 	}
@@ -333,7 +334,8 @@ func installBinary() (string, error) {
 	}
 	defer input.Close()
 	temporary := destination + ".new"
-	output, err := os.OpenFile(temporary, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0755)
+	// This is the program itself, so it must be executable.
+	output, err := os.OpenFile(temporary, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0755) // #nosec G302
 	if err != nil {
 		return "", err
 	}

@@ -70,7 +70,8 @@ func serveAPI(ctx context.Context, server httpLifecycle, dispatch func(context.C
 		dispatch(serviceCtx)
 	}()
 	shutdownDone := make(chan error, 1)
-	go func() {
+	// serviceCtx has ended by the time shutdown starts, so it needs a fresh context.
+	go func() { // #nosec G118
 		<-serviceCtx.Done()
 		state.set(phaseStopping)
 		shutdownCtx, stop := context.WithTimeout(context.Background(), shutdownTimeout)

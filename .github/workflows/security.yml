@@ -37,8 +37,11 @@ jobs:
         with: { node-version: '24.24' }
       - name: Go vulnerability database
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.7.0 ./...
+      # Running approved commands (G204) and reading files the operator configured
+      # (G304, G703) is what Rori does; internal/device and its tests hold those
+      # limits. Gitleaks looks for real credentials, so G101 only adds SQL names.
       - name: Go SAST
-        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.29.0 -exclude-dir=web -fmt=sarif -out=gosec.sarif ./...
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.29.0 -exclude=G101,G204,G304,G703 -exclude-dir=web -fmt=sarif -out=gosec.sarif ./...
       - name: Print the SAST findings in the log
         if: failure() && hashFiles('gosec.sarif') != ''
         run: |

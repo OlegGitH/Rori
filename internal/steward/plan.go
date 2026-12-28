@@ -302,7 +302,7 @@ func Choose(policy Policy, role, tier, seed string, rate float64) (routes []stri
 	if float64(draw%10_000)/10_000 >= rate {
 		return routes, ""
 	}
-	explored = slot.Explore[int(draw/10_000)%len(slot.Explore)]
+	explored = slot.Explore[draw/10_000%uint64(len(slot.Explore))]
 	ordered := []string{explored}
 	for _, reference := range routes {
 		if reference != explored {

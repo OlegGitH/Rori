@@ -229,7 +229,7 @@ func (c *client) notify(ctx context.Context, method string) error {
 	if err != nil {
 		return err
 	}
-	response.Body.Close()
+	_ = response.Body.Close()
 	if response.StatusCode >= 300 {
 		return &HTTPError{Status: response.StatusCode}
 	}
