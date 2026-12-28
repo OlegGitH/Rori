@@ -138,6 +138,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: binaries
@@ -150,4 +152,7 @@ jobs:
           (cd dist && sha256sum --check SHA256SUMS)
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          # Written notes come first; GitHub adds the list of merged changes below them.
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then flags+=(--notes-file "$notes"); fi
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rori $GITHUB_REF_NAME" --generate-notes "${flags[@]}"
