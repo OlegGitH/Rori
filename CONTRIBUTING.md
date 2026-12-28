@@ -54,7 +54,7 @@ able to explain it. Pull requests that nobody has tested will be closed.
 | Tool | Version |
 | --- | --- |
 | Docker with Compose v2 | Required for PostgreSQL, Redis and Temporal |
-| Go | 1.25 or newer (CI uses 1.26.10) |
+| Go | 1.26 or newer (CI uses 1.26.12) |
 | Node.js | 24 (CI uses 24.22.1) |
 | Python 3 | For test reports and some scripts |
 

@@ -1,5 +1,5 @@
 # Go cross-compiles, so every platform is built natively without emulation.
-FROM --platform=$BUILDPLATFORM golang:1.26.10-bookworm@sha256:632dff7351799a5a9954a48dc06670ade72ee44e8c351cdc0e5a57af2fea21af AS source
+FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS source
 ARG GO_BUILD_PARALLELISM=2
 ENV GOMAXPROCS=${GO_BUILD_PARALLELISM}
 WORKDIR /src
