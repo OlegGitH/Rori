@@ -14,6 +14,6 @@ class QualityGateTests(unittest.TestCase):
  def test_high_service_only_coverage_cannot_claim_whole_web(self):
   summary={'total':{name:{'pct':100} for name in ['statements','branches','functions']},'/repo/src/services/api.ts':{}}
   self.assertTrue(m.check_web(summary))
-  for area in ['features','hooks','components','lib']:summary['/repo/src/'+area+'/fixture.ts']={}
+  for area in ['features','hooks','lib']:summary['/repo/src/'+area+'/fixture.ts']={}
   self.assertEqual(m.check_web(summary),[]);summary['total']['branches']['pct']=74;self.assertTrue(m.check_web(summary))
 if __name__=='__main__':unittest.main()

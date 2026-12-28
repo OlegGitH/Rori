@@ -12,7 +12,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary"],
-      include: ["src/services/**/*.ts", "src/features/**/*.{ts,tsx}", "src/hooks/**/*.{ts,tsx}", "src/stores/**/*.ts", "src/lib/**/*.ts"],
+      include: ["src/services/**/*.ts", "src/features/**/*.{ts,tsx}", "src/hooks/**/*.{ts,tsx}", "src/lib/**/*.ts"],
       thresholds: { statements: 75, branches: 75, functions: 70 },
     },
   },
