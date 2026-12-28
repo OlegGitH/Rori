@@ -155,4 +155,11 @@ jobs:
           # Written notes come first; GitHub adds the list of merged changes below them.
           notes=".github/release-notes/$GITHUB_REF_NAME.md"
           if [ -f "$notes" ]; then flags+=(--notes-file "$notes"); fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rori $GITHUB_REF_NAME" --generate-notes "${flags[@]}"
+          # Publishing a release on the website also creates the tag; complete that
+          # release instead of failing on it.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            if [ -f "$notes" ]; then gh release edit "$GITHUB_REF_NAME" --notes-file "$notes"; fi
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Rori $GITHUB_REF_NAME" --generate-notes "${flags[@]}"
+          fi
