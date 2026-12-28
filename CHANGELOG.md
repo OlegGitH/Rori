@@ -7,7 +7,9 @@ settings and database schemas may change between minor versions. The
 
 ## [Unreleased]
 
-Planned as **0.3.0**, the first public release.
+## [0.3.0] - 2026-12-28
+
+The first public release. Building it from source needs Go 1.26.
 
 ### Removed
 
@@ -73,4 +75,5 @@ Back up before you upgrade an installation that used any of these.
   sessions as sign-in problems.
 - Connection pools of short-lived outbound clients are released after use.
 
-[Unreleased]: https://github.com/OlegGitH/Rori/commits/main
+[Unreleased]: https://github.com/OlegGitH/Rori/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/OlegGitH/Rori/releases/tag/v0.3.0
