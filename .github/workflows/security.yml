@@ -39,6 +39,10 @@ jobs:
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.7.0 ./...
       - name: Go SAST
         run: go run github.com/securego/gosec/v2/cmd/gosec@v2.29.0 -exclude-dir=web -fmt=sarif -out=gosec.sarif ./...
+      - name: Print the SAST findings in the log
+        if: failure() && hashFiles('gosec.sarif') != ''
+        run: |
+          jq -r '.runs[].results[] | "\(.ruleId)  \(.locations[0].physicalLocation | "\(.artifactLocation.uri):\(.region.startLine)")  \(.message.text)"' gosec.sarif | sort -u
       - uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8 # v3
         if: always() && env.PUBLISH_FINDINGS == 'true' && hashFiles('gosec.sarif') != ''
         with: { sarif_file: gosec.sarif, category: gosec }
