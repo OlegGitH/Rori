@@ -463,5 +463,21 @@ events as JSON lines. `-timeout` (five minutes by default) detaches the CLI and 
 run. If a submission fails, repeat it with the printed `-session` and `-request-id` so it is not
 submitted twice.
 
+For scripts, combine `-json` with `-prompt`:
+
+```sh
+rori -json -prompt "What is 2 + 2?"
+```
+
+Standard output contains one JSON object when the run finishes, for example:
+
+```json
+{"session_id":"session-1","run_id":"run-1","status":"completed","answer":"4"}
+```
+
+A completed run exits with zero. A `failed` or `canceled` run still prints the object but exits
+with a non-zero code. Progress, errors and `-trace -` events go to standard error. If the CLI
+detaches before receiving a final result, it exits with a non-zero code without printing a result.
+
 The CLI requires only the API URL and bearer token. It never needs a provider
 credential.

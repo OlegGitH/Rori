@@ -108,36 +108,36 @@ func (c *Client) drainEvents(ctx context.Context, id string, seq *int64, trace i
 		}
 	}
 }
-func (c *Client) Wait(ctx context.Context, id string, trace io.Writer) (string, error) {
+
+// Wait returns the final run, including failed and canceled runs.
+// An error means the client could not finish waiting or collecting events.
+func (c *Client) Wait(ctx context.Context, id string, trace io.Writer) (*state.Run, error) {
 	var seq int64
 	for {
 		if err := c.drainEvents(ctx, id, &seq, trace); err != nil {
-			return "", detach(id, err)
+			return nil, detach(id, err)
 		}
 		data, err := c.Do(ctx, "GET", "/v1/runs/"+url.PathEscape(id), "", nil)
 		if err != nil {
-			return "", detach(id, err)
+			return nil, detach(id, err)
 		}
 		var run state.Run
 		if err = json.Unmarshal(data, &run); err != nil {
-			return "", err
+			return nil, err
 		}
 		switch run.Status {
 		case "completed", "failed", "canceled":
 			// Completion may have committed after the earlier event poll.
 			if err = c.drainEvents(ctx, id, &seq, trace); err != nil {
-				return "", err
+				return nil, err
 			}
-			if run.Status == "completed" {
-				return run.Answer, nil
-			}
-			return "", fmt.Errorf("run %s %s: %s", id, run.Status, run.Error)
+			return &run, nil
 		}
 		timer := time.NewTimer(c.PollInterval)
 		select {
 		case <-ctx.Done():
 			timer.Stop()
-			return "", detach(id, ctx.Err())
+			return nil, detach(id, ctx.Err())
 		case <-timer.C:
 		}
 	}
