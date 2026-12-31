@@ -32,9 +32,9 @@ func TestWaitReconnectsAndCollectsFinalEvents(t *testing.T) {
 	defer server.Close()
 	c, _ := New(server.URL, "token")
 	var trace bytes.Buffer
-	answer, err := c.Wait(context.Background(), "run", &trace)
-	if err != nil || answer != "saved result" || !strings.Contains(trace.String(), "run.completed") {
-		t.Fatalf("answer %q trace %q error %v", answer, trace.String(), err)
+	run, err := c.Wait(context.Background(), "run", &trace)
+	if err != nil || run == nil || run.Status != "completed" || run.Answer != "saved result" || !strings.Contains(trace.String(), "run.completed") {
+		t.Fatalf("run %+v trace %q error %v", run, trace.String(), err)
 	}
 }
 func TestWaitTimeoutNeverCancelsBackend(t *testing.T) {

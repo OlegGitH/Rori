@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -18,6 +20,7 @@ func TestCLIHelpAndValidation(t *testing.T) {
 		want string
 	}{
 		{[]string{"-help"}, ""},
+		{[]string{"-json"}, "-json requires -prompt"},
 		{[]string{"-prompt", "hi"}, "RORI_API_TOKEN is required"},
 		{[]string{"-timeout", "0"}, "timeout must be positive"},
 		{[]string{"unexpected"}, "unexpected arguments"},
@@ -127,5 +130,90 @@ func TestRecordCommandRejectsInvalidOperationsBeforeNetwork(t *testing.T) {
 		if err = recordCommand(client, t.Context(), test.table, test.verb, test.payload, &bytes.Buffer{}); err == nil {
 			t.Fatalf("accepted invalid command %#v", test)
 		}
+	}
+}
+
+func TestPromptOutput(t *testing.T) {
+	t.Setenv("RORI_API_TOKEN", "test-token")
+	const answer = "line one\n\"line two\""
+	for _, tc := range []struct {
+		name, status, wantErr string
+		jsonMode, resume      bool
+	}{
+		{"completed", "completed", "", true, false},
+		{"failed", "failed", "run r1 failed: model unavailable", true, true},
+		{"canceled", "canceled", "run r1 canceled", true, false},
+		{"text", "completed", "", false, false},
+		{"text failure", "failed", "run r1 failed", false, false},
+		{"detached", "", "detached from run r1", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			wantAnswer := ""
+			if tc.status == "completed" {
+				wantAnswer = answer
+			}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				switch r.Method + " " + r.URL.Path {
+				case "POST /v1/sessions":
+					if tc.resume {
+						t.Error("created a new session when resuming")
+					}
+					_, _ = w.Write([]byte(`{"id":"s1"}`))
+				case "GET /v1/sessions/s1":
+					_, _ = w.Write([]byte(`{"id":"s1"}`))
+				case "POST /v1/runs":
+					_, _ = w.Write([]byte(`{"id":"r1"}`))
+				case "GET /v1/runs/r1":
+					if tc.status == "" {
+						http.Error(w, "unavailable", http.StatusServiceUnavailable)
+						return
+					}
+					result := map[string]string{"status": tc.status, "answer": wantAnswer}
+					if tc.status == "failed" {
+						result["error"] = "model unavailable"
+					}
+					_ = json.NewEncoder(w).Encode(result)
+				default:
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+					http.NotFound(w, r)
+				}
+			}))
+			defer server.Close()
+
+			args := []string{"-server", server.URL, "-prompt", "hello"}
+			if tc.jsonMode {
+				args = append(args, "-json")
+			}
+			if tc.resume {
+				args = append(args, "-session", "s1")
+			}
+			var out, diagnostics bytes.Buffer
+			err := run(t.Context(), args, strings.NewReader(""), &out, &diagnostics)
+			if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
+				t.Fatalf("error = %v, want %q", err, tc.wantErr)
+			}
+			if !strings.Contains(diagnostics.String(), "Run: r1") {
+				t.Errorf("missing progress on stderr: %q", diagnostics.String())
+			}
+			switch {
+			case tc.status == "" || (!tc.jsonMode && err != nil):
+				if out.Len() != 0 {
+					t.Errorf("unexpected stdout: %q", out.String())
+				}
+			case !tc.jsonMode:
+				if out.String() != answer+"\n" {
+					t.Errorf("text output: %q", out.String())
+				}
+			default:
+				var got map[string]string
+				if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+					t.Fatalf("expected one JSON object, got %q: %v", out.String(), err)
+				}
+				want := map[string]string{"session_id": "s1", "run_id": "r1", "status": tc.status, "answer": wantAnswer}
+				if !maps.Equal(got, want) {
+					t.Errorf("got %v, want %v", got, want)
+				}
+			}
+		})
 	}
 }

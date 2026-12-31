@@ -45,6 +45,7 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	objective := f.String("objective", "", "associate new runs with an objective ID/reference")
 	modelName := f.String("model", "", "override the backend default model for new runs")
 	prompt := f.String("prompt", "", "submit one question and wait for the result")
+	jsonOutput := f.Bool("json", false, "write the final -prompt result as one JSON object")
 	requestID := f.String("request-id", "", "idempotency key for retrying an uncertain submission (use the same -session)")
 	timeout := f.Duration("timeout", 5*time.Minute, "how long the CLI waits; timeout detaches without canceling work")
 	tracePath := f.String("trace", "", "append run events as JSONL to a file, or - for stderr")
@@ -56,6 +57,9 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	}
 	if f.NArg() != 0 {
 		return errors.New("unexpected arguments; use -prompt")
+	}
+	if *jsonOutput && *prompt == "" {
+		return errors.New("-json requires -prompt")
 	}
 	if *timeout <= 0 {
 		return errors.New("timeout must be positive")
@@ -104,11 +108,26 @@ func run(ctx context.Context, args []string, in io.Reader, out, errOut io.Writer
 	wait := func(id string) error {
 		waitCtx, cancel := context.WithTimeout(ctx, *timeout)
 		defer cancel()
-		answer, err := client.Wait(waitCtx, id, trace)
+		result, err := client.Wait(waitCtx, id, trace)
 		if err != nil {
 			return err
 		}
-		_, err = fmt.Fprintln(out, answer)
+		if *jsonOutput {
+			if err := json.NewEncoder(out).Encode(map[string]string{
+				"session_id": *session,
+				"run_id":     id,
+				"status":     result.Status,
+				"answer":     result.Answer,
+			}); err != nil {
+				return err
+			}
+		}
+		if result.Status != "completed" {
+			return fmt.Errorf("run %s %s: %s", id, result.Status, result.Error)
+		}
+		if !*jsonOutput {
+			_, err = fmt.Fprintln(out, result.Answer)
+		}
 		return err
 	}
 	ask := func(message string) error {
