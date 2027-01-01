@@ -29,11 +29,11 @@ jobs:
       pull-requests: read
       security-events: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version: '1.26.12', cache: true }
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: '24.24' }
       - name: Go vulnerability database
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.7.0 ./...
@@ -46,12 +46,12 @@ jobs:
         if: failure() && hashFiles('gosec.sarif') != ''
         run: |
           jq -r '.runs[].results[] | "\(.ruleId)  \(.locations[0].physicalLocation | "\(.artifactLocation.uri):\(.region.startLine)")  \(.message.text)"' gosec.sarif | sort -u
-      - uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8 # v3
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v3
         if: always() && env.PUBLISH_FINDINGS == 'true' && hashFiles('gosec.sarif') != ''
         with: { sarif_file: gosec.sarif, category: gosec }
       - name: Secrets in the history
         if: always()
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITLEAKS_VERSION: '8.30.1'
@@ -76,12 +76,12 @@ jobs:
           - { name: backend, context: . }
           - { name: console, context: web }
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # Attestations cannot be loaded into the local image store; the release
       # workflow adds them to the images it publishes.
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
           load: true
@@ -99,6 +99,6 @@ jobs:
         if: failure() && hashFiles('trivy.sarif') != ''
         run: |
           jq -r '.runs[].results[] | "\(.ruleId)  \(.message.text | gsub("\n"; "  "))"' trivy.sarif | sort -u
-      - uses: github/codeql-action/upload-sarif@4bfa242aa49c5f7c6770b98670d354a7dfac05f8 # v3
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v3
         if: always() && env.PUBLISH_FINDINGS == 'true' && hashFiles('trivy.sarif') != ''
         with: { sarif_file: trivy.sarif, category: 'trivy-${{ matrix.name }}' }
